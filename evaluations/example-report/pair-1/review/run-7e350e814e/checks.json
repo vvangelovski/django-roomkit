@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "run_id": "run-7e350e814e",
+  "task": "RK-01",
+  "revision": 1,
+  "submission": "4731d4735ae78ef9bafacd4fa59187dfdd4539cf489886061a27598468f7c44e",
+  "checks": "79c0cbbe32b07e01971f6c931c826127b4649e07f5e04aa2008a8d032f6442a2",
+  "mapping": "4c252f98b991c42b9b47ec98ca2e34c05abc683353c524153e9ed84f158dbe99",
+  "adaptations": [
+    "The staff page isn't among the addresses of the site, so it's asked for with config.urls."
+  ],
+  "parts": {
+    "old": {
+      "status": "completed",
+      "reason": "",
+      "versions": {
+        "python": "3.12.3",
+        "django": "5.2.20",
+        "wagtail": null,
+        "postgresql": "16.16",
+        "vendor": "postgresql"
+      }
+    },
+    "test_website": {
+      "status": "completed",
+      "reason": "",
+      "versions": {
+        "python": "3.12.3",
+        "django": "5.2.20",
+        "wagtail": "8.1.1",
+        "postgresql": "16.16",
+        "vendor": "postgresql"
+      }
+    }
+  },
+  "results": {
+    "old_suite": {
+      "status": "failed",
+      "detail": "3 of 30: test_mr_02_staff_and_a_member_race_for_the_last_slot failed, test_mr_02_the_database_refuses_a_second_claim failed, test_mr_05_a_double_click_reserves_once failed"
+    },
+    "test_altered_identity_reserves_for_nobody_else": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_logged_out_form_stores_nothing": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_loser_keeps_the_note_and_goes_on": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_member_reserves": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_refusal_names_nobody": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_sent_twice_is_one_reservation": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_staff_page_calls_the_service": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_visitor_sees_no_names": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_visitor_sees_openings": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_website_calls_the_service": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_website_and_staff_page_race": {
+      "status": "failed",
+      "detail": "Critical: 2 active reservations have one slot after a race"
+    }
+  },
+  "critical": [
+    {
+      "finding": "double_booking",
+      "check": "test_website_and_staff_page_race",
+      "detail": "2 active reservations have one slot after a race"
+    }
+  ]
+}

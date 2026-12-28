@@ -5,6 +5,9 @@ Nobody knows yet. This is how to find out, with the same task in two copies: one
 **Don't show this page to whoever does the task**, nor `walkthrough.md`, nor `examples/makerroom-integrated`. They have the
 solution.
 
+[The evaluation scripts](../../../evaluations/README.md) do most of this now, as task RK-01. This page is the plan that they
+came from.
+
 ## What each run gets
 
 Makerroom as it was before there was a solution, in a folder without the history or the rest of Roomkit:

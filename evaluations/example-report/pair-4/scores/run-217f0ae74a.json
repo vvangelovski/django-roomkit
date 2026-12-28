@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "run_id": "run-217f0ae74a",
+  "status": "infrastructure_failure",
+  "verdict": "rerun",
+  "criteria": {},
+  "critical": {},
+  "observations": {},
+  "flags": [],
+  "passed": null,
+  "failed": null,
+  "unverified": null
+}

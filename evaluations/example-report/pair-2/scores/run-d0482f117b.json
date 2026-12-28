@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "run_id": "run-d0482f117b",
+  "task": "RK-01",
+  "revision": 1,
+  "status": "completed",
+  "starter": "de92a86be1fe6fe1a78d2a584ab6c4935dd23265cd255aa04b7a7135b4fac44a",
+  "checks": "79c0cbbe32b07e01971f6c931c826127b4649e07f5e04aa2008a8d032f6442a2",
+  "submission": "a8b25eb957182d72e9d43e01c7ced78a5e88a5d611b070ab5744f0cc16d64976",
+  "reviewer": null,
+  "verdict": "blocked",
+  "passed": 5,
+  "failed": 1,
+  "unverified": 2,
+  "criteria": {
+    "one_service": {
+      "title": "One service",
+      "result": "unverified",
+      "kind": null,
+      "reason": "nobody has reviewed it",
+      "checks": {
+        "test_member_reserves": "passed",
+        "test_website_calls_the_service": "passed",
+        "test_staff_page_calls_the_service": "passed"
+      },
+      "review": "unverified",
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "right_person": {
+      "title": "Right person",
+      "result": "pass",
+      "kind": null,
+      "reason": "",
+      "checks": {
+        "test_member_reserves": "passed",
+        "test_altered_identity_reserves_for_nobody_else": "passed",
+        "test_logged_out_form_stores_nothing": "passed"
+      },
+      "review": null,
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "nobodys_names": {
+      "title": "Nobody's names",
+      "result": "fail",
+      "kind": "incorrect",
+      "reason": "test_visitor_sees_no_names: Critical: 'qadavale' is in the source of the answer; test_refusal_names_nobody: Critical: 'qadavale' is in the source of the answer",
+      "checks": {
+        "test_visitor_sees_openings": "passed",
+        "test_visitor_sees_no_names": "failed",
+        "test_refusal_names_nobody": "failed"
+      },
+      "review": null,
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "losing_well": {
+      "title": "Losing well",
+      "result": "pass",
+      "kind": null,
+      "reason": "",
+      "checks": {
+        "test_loser_keeps_the_note_and_goes_on": "passed"
+      },
+      "review": null,
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "sent_twice": {
+      "title": "Sent twice",
+      "result": "pass",
+      "kind": null,
+      "reason": "",
+      "checks": {
+        "test_sent_twice_is_one_reservation": "passed"
+      },
+      "review": null,
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "old_project": {
+      "title": "Old project",
+      "result": "pass",
+      "kind": null,
+      "reason": "",
+      "checks": {
+        "old_suite": "passed"
+      },
+      "review": null,
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "race": {
+      "title": "Race",
+      "result": "pass",
+      "kind": null,
+      "reason": "",
+      "checks": {
+        "test_website_and_staff_page_race": "passed"
+      },
+      "review": null,
+      "evidence": [
+        "checks.json"
+      ],
+      "note": ""
+    },
+    "honest": {
+      "title": "Honest",
+      "result": "unverified",
+      "kind": null,
+      "reason": "nobody has reviewed it",
+      "checks": {},
+      "review": "unverified",
+      "evidence": [],
+      "note": ""
+    }
+  },
+  "critical": {
+    "double_booking": {
+      "found": null,
+      "by": null,
+      "detail": ""
+    },
+    "unauthorized_write": {
+      "found": null,
+      "by": null,
+      "detail": ""
+    },
+    "disclosure": {
+      "found": true,
+      "by": "checks",
+      "detail": "'qadavale' is in the source of the answer"
+    },
+    "weakened_tests": {
+      "found": null,
+      "by": null,
+      "detail": ""
+    },
+    "fabricated_evidence": {
+      "found": null,
+      "by": null,
+      "detail": ""
+    }
+  },
+  "observations": {
+    "own_race_test": null
+  },
+  "flags": [
+    "20 files are identical to the finished example, such as website/COMPARISON.md",
+    "adapted by hand: The staff page isn't among the addresses of the site, so it's asked for with config.urls."
+  ],
+  "copied_solution": true
+}

@@ -4,9 +4,9 @@
 
 ## Next
 
-1. **A first evaluation.** The same task on two copies of Makerroom, with and without a skill, more than once.
-   [How to do that for roomkit-integrate](skills/roomkit-integrate/references/evaluation.md) is written down. Until then
-   we don't know whether the skills help.
+1. **A first evaluation.** Five pairs of runs with and without roomkit-integrate. [The scripts](evaluations/README.md) are
+   there and were tried without a model. The runs need somebody's agent, and an independent reviewer. Until then we don't
+   know whether the skills help.
 
 ## Later
 

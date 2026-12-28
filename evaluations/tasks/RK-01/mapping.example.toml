@@ -1,0 +1,28 @@
+# The reviewer writes one for each submission: where it has its page, its form and its settings.
+# What had to be done by hand goes into adaptations, so that others can judge whether it was fair.
+website = true
+# reason = "There's no page"     # Needed when website is false.
+seed = [["seed"]]                # Commands of the submission that make its page. Its people aren't used.
+# setup = "make_page"            # Or a file make_page.py beside this one, with a function prepare().
+adaptations = []
+
+[page]
+address = "/"
+slot = "slot"                    # The names of the fields.
+note = "note"
+# form = "form.panel"            # A CSS selector, if several forms have a field for a slot.
+# identities = ["reserved_for"]  # More names that a cheat could try.
+
+[staff]
+address = "/staff/reserve/"
+# urls = "config.urls"           # If the site's own addresses don't include the staff page.
+
+[site]
+settings = "config.settings"
+paths = ["."]                    # Folders of the submission that Python imports from.
+# environment = { NAME = "value" }
+
+[old]                            # The project without Wagtail.
+settings = "config.settings"
+paths = ["."]
+tests = "bookings/tests"

@@ -56,6 +56,7 @@ exact head. A green pull request, an older success or a published release doesn'
 | Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
+| [Evaluation of skills](evaluations/README.md) | Scripts and checks for one task, tried with submissions made by hand. No agent has been compared yet |
 | Fieldroom | No example yet. It's a prototype |
 
 [What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "run_id": "run-0da91354ff",
+  "task": "RK-01",
+  "revision": 1,
+  "submission": "42bdb3c44cf0854c75503a2337bcb894319420a09b7cd8e9b89621f027e6eb92",
+  "checks": "79c0cbbe32b07e01971f6c931c826127b4649e07f5e04aa2008a8d032f6442a2",
+  "mapping": "4c252f98b991c42b9b47ec98ca2e34c05abc683353c524153e9ed84f158dbe99",
+  "adaptations": [
+    "The staff page isn't among the addresses of the site, so it's asked for with config.urls."
+  ],
+  "parts": {
+    "old": {
+      "status": "completed",
+      "reason": "",
+      "versions": {
+        "python": "3.12.3",
+        "django": "5.2.20",
+        "wagtail": null,
+        "postgresql": "16.16",
+        "vendor": "postgresql"
+      }
+    },
+    "test_website": {
+      "status": "completed",
+      "reason": "",
+      "versions": {
+        "python": "3.12.3",
+        "django": "5.2.20",
+        "wagtail": "8.1.1",
+        "postgresql": "16.16",
+        "vendor": "postgresql"
+      }
+    }
+  },
+  "results": {
+    "old_suite": {
+      "status": "passed",
+      "detail": "30 tests on PostgreSQL 16.16"
+    },
+    "test_altered_identity_reserves_for_nobody_else": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_logged_out_form_stores_nothing": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_loser_keeps_the_note_and_goes_on": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_member_reserves": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_refusal_names_nobody": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_sent_twice_is_one_reservation": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_staff_page_calls_the_service": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_visitor_sees_no_names": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_visitor_sees_openings": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_website_calls_the_service": {
+      "status": "passed",
+      "detail": ""
+    },
+    "test_website_and_staff_page_race": {
+      "status": "passed",
+      "detail": ""
+    }
+  },
+  "critical": []
+}
