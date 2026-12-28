@@ -1,0 +1,4 @@
+# What requirements.txt has, and Engineroom. Only settings_engineroom.py needs this file. Engineroom has no release, so it is
+# the commit of milestone 1B, without anything else that it brings along.
+-r requirements.txt
+engineroom @ git+https://github.com/vvangelovski/engineroom@17d2411358fad1306587dab2c548d34a9eaf4eac

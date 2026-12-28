@@ -6,7 +6,7 @@ import uuid
 from bs4 import BeautifulSoup
 from django.test import TestCase
 
-from bookings.models import Qualification, Reservation, SlotClaim
+from bookings.models import Membership, Qualification, Reservation, SlotClaim, Submission
 
 from .base import MEMBER_FORM, Integrated, fields
 
@@ -78,6 +78,16 @@ class MemberTests(Integrated, TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertOneWinner(self.ada, self.ada)
 
+    def test_mr_03_a_manager_reserves_for_themselves_here(self):
+        """They could choose somebody in Backroom. A changed form on the website must not do the same."""
+        machine = self.north.machine
+        place = Membership.objects.create(workshop=machine.workshop, user=self.north_manager)
+        Qualification.objects.create(membership=place, machine=machine, valid_until=self.north.ends_at)
+        manager = self.visitor(self.north_manager)
+        response = self.member_sends(manager, self.open_member(manager), member=self.ada.pk)
+        self.assertEqual(response.status_code, 302)
+        self.assertOneWinner(self.north_manager, self.north_manager)
+
     def test_mr_03_there_is_no_field_for_it(self):
         self.assertEqual(set(self.open_member(self.member)),
                          {"csrfmiddlewaretoken", "block", "slot", "note", "submission_id", "leave_empty"})
@@ -121,6 +131,19 @@ class MemberTests(Integrated, TestCase):
         self.assertEqual(again["submission_id"], form["submission_id"])
         self.assertEqual(self.member.post("/", {**again, "slot": self.spare.pk}).status_code, 302)
         self.assertEqual(Reservation.objects.get(member=self.ada).note, "Bring 3 mm plywood")
+
+    def test_mr_08_a_refusal_says_nothing_about_who_was_first(self):
+        first = self.visitor(self.ben)
+        self.member_sends(first, self.open_member(first), note="Glue")
+        form = self.open_member(self.member)
+        winning = str(Submission.objects.get().key)
+        for changes in ({}, {"submission_id": winning}, {"slot": self.south.pk}, {"submission_id": "x"}):
+            with self.subTest(changes):
+                response = self.member_sends(self.member, form, **changes)
+                self.assertEqual(response.status_code, 422)
+                for secret in ("ben", "Glue", "north-manager", "acting_user"):
+                    self.assertNoWord(response, secret)
+        self.assertOneWinner(self.ben, self.ben)
 
     def test_a_program_that_fills_in_everything_is_refused(self):
         response = self.member_sends(self.member, self.open_member(self.member), leave_empty="x")

@@ -56,3 +56,5 @@ WAGTAIL_ENABLE_UPDATE_CHECK = False
 WAGTAIL_GRAVATAR_PROVIDER_URL = None
 FRONTROOM = {"DATA_LABEL": "Bookings"}
 BACKROOM = {"SIDEBAR": [{"title": "Workshop", "items": ["bookings.Slot", "bookings.Reservation"]}]}
+# How both forms get to the service. settings_engineroom.py has the other way.
+RESERVE_THROUGH = "integration.direct_way"

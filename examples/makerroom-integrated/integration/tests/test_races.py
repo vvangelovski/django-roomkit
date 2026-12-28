@@ -43,7 +43,7 @@ class RaceTests(Racing, Integrated, TransactionTestCase):
                 self.assertEqual([answer.status_code for answer in answers], [302, 302])
                 self.assertEqual(Reservation.objects.count(), 1)
 
-    def test_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing(self):
+    def test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing(self):
         staff = self.visitor(self.north_manager)
         form = self.open_staff(staff)
         with self.holding(Slot.objects.filter(pk=self.north.pk)):

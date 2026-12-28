@@ -1,11 +1,11 @@
 """What each interface adds to Makerroom's forms. The fields and the rules stay in bookings."""
 
-from django.core.exceptions import ValidationError
 from frontroom.forms import PublicFormMixin
 
-from bookings import services
 from bookings.forms import ReservationForm, StaffReservationForm
 from bookings.models import Slot
+
+from .reserving import way
 
 
 class SlotReservationForm(StaffReservationForm):
@@ -35,11 +35,7 @@ class MemberReservationForm(PublicFormMixin, ReservationForm):
 
     def save(self):
         data = self.cleaned_data
-        try:
-            return services.reserve(
-                actor=self.user, member=self.user, slot_id=data["slot"].pk,
-                submission_id=data["submission_id"], note=data["note"],
-            )
-        except services.ReservationError as error:
-            # Frontroom shows this with the form, and everything they typed in it.
-            raise ValidationError(str(error)) from None
+        # Frontroom shows a ValidationError with the form, and everything they typed in it.
+        return way.reserve_for_self(
+            user=self.user, slot=data["slot"], submission_id=data["submission_id"], note=data["note"],
+        )
