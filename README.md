@@ -4,8 +4,8 @@
 
 Guides, agent skills and tested examples for building Django applications with
 [Backroom](https://github.com/vvangelovski/django-backroom), [Frontroom](https://github.com/vvangelovski/frontroom),
-[Engineroom](https://github.com/vvangelovski/engineroom) and [Fieldroom](https://github.com/vvangelovski/fieldroom),
-and for looking after those four projects. It also helps when a project needs none of them.
+[Engineroom](https://github.com/vvangelovski/engineroom), [Fieldroom](https://github.com/vvangelovski/fieldroom)
+and [Ledgerroom](https://github.com/vvangelovski/ledgerroom). Roomkit tracks all five projects. It also helps when a project needs none of them.
 
 Nothing here runs in your application. There is no package to install, and nothing calls an AI service.
 
@@ -33,7 +33,7 @@ Which repository needs attention, and what is the evidence? You need Python 3.12
 
 ```sh
 python3 -m ops.health --fixture ops/fixtures/mixed --out build/fixture   # made-up projects, no network
-python3 -m ops.health --live --out build/live                            # reads the four projects from GitHub
+python3 -m ops.health --live --out build/live                            # reads the five projects from GitHub
 ```
 
 Both write `report.json` and `report.md`. [This is what one looks like](ops/golden/mixed/report.md), and
@@ -58,7 +58,7 @@ show that the packages work together or that a skill helps. The report says apar
 
 | Part | State |
 |---|---|
-| Health report | Works from fixtures and with the four repositories. Shows which combinations were tried, and how many real pairs there are |
+| Health report | Works from fixtures and with the five repositories. Shows which combinations were tried, and how many real pairs there are |
 | Skills [roomkit-plan](skills/roomkit-plan/SKILL.md), [roomkit-integrate](skills/roomkit-integrate/SKILL.md), [roomkit-test](skills/roomkit-test/SKILL.md), [roomkit-upgrade](skills/roomkit-upgrade/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
 | [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the newest packages with two probes, finds the one change that breaks each, and tries the way back. By hand, or on GitHub each Monday |
 | [Preview of Django 6.2](compatibility/README.md#the-next-django-before-its-released) | Changes only Django in a combination that works, by hand. [The first one](compatibility/previews/README.md) found nothing that breaks. That's no support |
@@ -66,7 +66,8 @@ show that the packages work together or that a skill helps. The report says apar
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
 | [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet, and [the plan for the first five pairs](evaluations/pilot/RK-01.md) is fixed |
-| Fieldroom | No example yet. It's a prototype. [A small probe](compatibility/probes/fieldroom_snapshot/run.py) reads through its Django package |
+| Fieldroom | Read-only booking history in Makerroom. [A small probe](compatibility/probes/fieldroom_snapshot/run.py) reads through its Django package |
+| Ledgerroom | [Test all five pinned commits](compatibility/README.md#five-projects) with booking and cancellation events |
 
 [The logos](logos/README.md) of Roomkit and the four projects are here too.
 

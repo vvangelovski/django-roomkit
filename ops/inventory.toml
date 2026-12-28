@@ -33,3 +33,8 @@ skill_paths = []
 slug = "vvangelovski/fieldroom"
 test_workflows = [".github/workflows/ci.yml"]
 skill_paths = []
+
+[[projects]]
+slug = "vvangelovski/ledgerroom"
+test_workflows = [".github/workflows/tests.yml"]
+skill_paths = []

@@ -53,9 +53,9 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaises(InventoryError):
             load_inventory(Path("/nowhere/inventory.toml"))
 
-    def test_the_real_inventory_names_the_four_projects(self):
+    def test_the_real_inventory_names_the_five_projects(self):
         slugs = [p.slug for p in load_inventory(Path(__file__).parents[1] / "inventory.toml")]
         self.assertEqual(slugs, [
             "vvangelovski/django-backroom", "vvangelovski/frontroom",
-            "vvangelovski/engineroom", "vvangelovski/fieldroom",
+            "vvangelovski/engineroom", "vvangelovski/fieldroom", "vvangelovski/ledgerroom",
         ])

@@ -119,3 +119,11 @@ jobs:
           PGHOST: localhost
           PGUSER: postgres
           PGPASSWORD: postgres
+      - name: Verify the five Git pins together in a fresh environment
+        working-directory: .
+        env:
+          MAKERROOM_DATABASE: postgres
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: bash compatibility/test-rooms.sh

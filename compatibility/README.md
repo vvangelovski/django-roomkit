@@ -199,3 +199,23 @@ package. What it shows is about that example at that commit. Makerroom has no ca
 ## Add a row
 
 Run it from a commit, save the output in `evidence/`, and say in `limitations` what it doesn't show.
+
+## Five projects
+
+[rooms.txt](rooms.txt) pins the five upstream commits for one Makerroom scenario.
+From the Roomkit root with Python 3.12 and Git, run the following against a disposable
+PostgreSQL database with permission to create test databases. Set PGPASSWORD if needed.
+
+```sh
+MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres bash compatibility/test-rooms.sh
+```
+
+Omit the database variables for SQLite, which skips races. The script installs the pins in
+a temporary environment, verifies the installed Git revisions and runs the integrated tests.
+Keep the existing downstream pair and Engineroom comparison requirements separate.
+When refreshing a pin, rerun the whole scenario and record a new evidence row.
+
+The optional settings route a Frontroom booking through Engineroom and record the booking
+and Backroom cancellation in Ledgerroom inside Makerroom's transactions. Fieldroom reads
+only the member's own event types and stream names. Credentials exist only during tests.
+Use a fresh database. There is no history backfill, device test or archive verification here.
