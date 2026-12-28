@@ -513,19 +513,26 @@ def _installed(installed: dict) -> list[str]:
             if isinstance(item, dict) else f"{name} {safe(item)}" for name, item in installed.items()]
 
 
+def _versions(packages: dict | None) -> dict[str, str]:
+    """What was really there. A channel can leave a version to pip."""
+    return {str(name): item["version"] + (f" at {item['commit'][:7]}" if item["commit"] else "")
+            for name, item in (packages or {}).items() if isinstance(item, dict)}
+
+
 def load_findings(path: Path) -> dict:
     """For the health report."""
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
         if report["schema_version"] != SCHEMA_VERSION:
             raise DownstreamError(f"{path} has schema {report['schema_version']}, and this reads {SCHEMA_VERSION}. Make it again")
-        databases = {run["id"]: run["database"] for run in report["runs"]}
+        runs = {run["id"]: run for run in report["runs"]}
         return {"observed_at": str(report["observed_at"]), "roomkit": report["roomkit"], "findings": [
             {"channel": str(item["channel"]), "status": str(item["status"]), "statement": str(item["statement"]),
              "packages": item["packages"] and {str(name): str(value) for name, value in item["packages"].items()},
              "known_good": str(item["last_known_good"]["row"]),
              "probes": [{"probe": str(probe["probe"]), "status": str(probe["status"]), "outcome": str(probe["candidate"]["outcome"]),
-                         "database": databases[probe["candidate"]["run"]],
+                         "database": runs[probe["candidate"]["run"]]["database"],
+                         "installed": _versions(runs[probe["candidate"]["run"]]["installed"]),
                          "changed": [str(change["package"]) for change in probe["changes"] if change["alone"]["outcome"] in BROKEN]}
                         for probe in item["probes"]],
              "recoveries": [{key: recovery[key] for key in ("package", "from", "to", "complete")} for recovery in item["recoveries"]]}

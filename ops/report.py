@@ -78,7 +78,7 @@ def evidence_section(report: dict) -> list[str]:
         lines += ["| " + " | ".join([
             safe(row["id"]), safe(row["date"]), safe(row["status"]),
             safe(", ".join(f"{name.rpartition('/')[2]} {sha[:7]}" for name, sha in row["revisions"].items())) or "none",
-            safe(row["database"]), "yes" if row["current"] else "no, history", safe(row["summary"])]) + " |" for row in rows]
+            safe(row["database"]), {True: "yes", False: "no, history", None: "unknown"}[row["current"]], safe(row["summary"])]) + " |" for row in rows]
     else:
         lines.append("None.")
     lines += ["", "### Skills", "", "| Task | Revision | Skill | Real pairs | Valid | Reviewed | Older revisions | Rehearsal, synthetic |",
@@ -101,6 +101,8 @@ def _finding(finding: dict) -> list[str]:
         lines.append(f"- Versions: {', '.join(f'{safe(name)} {safe(version)}' for name, version in finding['packages'].items())}. "
                      f"Known good: {safe(finding['known_good'])}")
     lines += [f"- {safe(probe['probe'])}: {safe(probe['outcome'])}, on {safe(probe['database'] or 'an unknown database')}"
+              + (f", with {', '.join(f'{safe(name)} {safe(version)}' for name, version in probe['installed'].items())}"
+                 if probe["installed"] else "")
               for probe in finding["probes"]]
     lines += [f"- {'Verified recovery' if item['complete'] else 'Tried, and no recovery'}: {safe(item['package'])} "
               f"from {safe(item['from'])} to {safe(item['to'])}" for item in finding["recoveries"]]
@@ -163,8 +165,9 @@ def _section(repository: dict) -> list[str]:
     row = f", row {safe(compatibility['evidence'])}" if compatibility["evidence"] else ""
     if compatibility["status"] == "unverified" and row:
         moved = compatibility["moved_since"]
-        row += (f" worked with {compatibility['last_verified_sha'][:7]}, and {safe(' and '.join(moved))} "
-                f"{'has' if len(moved) == 1 else 'have'} moved since")
+        row += f" worked with {compatibility['last_verified_sha'][:7]}, and " + (
+            f"{safe(' and '.join(moved))} {'has' if len(moved) == 1 else 'have'} moved since" if moved
+            else "nobody could read whether anything moved since")
     lines.append(f"- Compatibility of this commit: {compatibility['status']}{row}")
     lines += [f"- Gap: {safe(gap['request'])}: {safe(gap['reason'])}" for gap in repository["gaps"]]
     return lines

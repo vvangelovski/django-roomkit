@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from ops import report as reporting
+from ops.collect import compatibility
 from ops.studies import StudiesError, compatibility_history, load_studies, moved, open_questions
 
 FIXTURE = Path(__file__).parents[1] / "fixtures/mixed/evaluations"
@@ -84,6 +85,13 @@ class CurrentTests(unittest.TestCase):
         heads = {"vvangelovski/frontroom": NEW}
         rows = compatibility_history([self.row("A", OLD), self.row("B", NEW), self.row("C", NEW, "blocked")], heads)
         self.assertEqual([(row["id"], row["current"]) for row in rows], [("C", True), ("B", True), ("A", False)])
+
+    def test_a_head_that_nobody_could_read_makes_no_row_history(self):
+        row = self.row("A", OLD)
+        self.assertIsNone(compatibility_history([row], {"vvangelovski/frontroom": None})[0]["current"])
+        self.assertIsNone(compatibility_history([row | {"revisions": {}}], {})[0]["current"])
+        found = compatibility("vvangelovski/frontroom", {"vvangelovski/frontroom": None}, [row])
+        self.assertEqual((found["evidence"], found["moved_since"]), ("A", []))
 
     def test_a_downstream_run_ages_when_a_branch_moves(self):
         finding = {"channel": "development", "packages": {"frontroom": OLD, "backroom": NEW, "django": "5.2"}}

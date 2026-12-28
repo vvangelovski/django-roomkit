@@ -25,16 +25,16 @@ Tried at 2026-12-28T12:00:00Z (UTC).
 **pinned: works.** Everything that the probes look at works.
 
 - Versions: frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774, backroom 0.1.0b9, django 5.2.20, wagtail 8.1.1. Known good: RC-4
-- frontroom\_backroom: works, on SQLite 3.45.1
-- makerroom: works, on PostgreSQL 16.16 \(Ubuntu 16.16-0ubuntu0.24.04.1\)
+- frontroom\_backroom: works, on SQLite 3.45.1, with Django 5.2.20, wagtail 8.1.1, django-backroom 0.1.0b9, frontroom 0.1.0a1 at 2dd068b
+- makerroom: works, on PostgreSQL 16.16 \(Ubuntu 16.16-0ubuntu0.24.04.1\), with Django 5.2.20, wagtail 8.1.1, django-backroom 0.1.0b9, frontroom 0.1.0a1 at 2dd068b
 
 **released: unavailable.** Not tried: frontroom isn't published on PyPI, and its main branch isn't a release. This is no regression.
 
 **development: incompatible.** frontroom\_backroom: works. makerroom: behavior differs, twice, and the known good versions work here. Changing only frontroom from 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 to 61cc56bd7749c6f88cb00b47a963381d4764d732 is enough to break it \(behavior differs\). Verified recovery: the failing combination with only frontroom going back from 61cc56bd7749c6f88cb00b47a963381d4764d732 to 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 works in every probe \(frontroom\_backroom: works, makerroom: works\). This doesn't say which side has to change.
 
 - Versions: frontroom 61cc56bd7749c6f88cb00b47a963381d4764d732, backroom d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7, django 5.2.20, wagtail 8.1.1. Known good: RC-4
-- frontroom\_backroom: works, on SQLite 3.45.1
-- makerroom: behavior differs, on PostgreSQL 16.16 \(Ubuntu 16.16-0ubuntu0.24.04.1\)
+- frontroom\_backroom: works, on SQLite 3.45.1, with Django 5.2.20, wagtail 8.1.1, django-backroom 0.1.0b9 at d3ed156, frontroom 0.1.0a1 at 61cc56b
+- makerroom: behavior differs, on PostgreSQL 16.16 \(Ubuntu 16.16-0ubuntu0.24.04.1\), with Django 5.2.20, wagtail 8.1.1, django-backroom 0.1.0b9 at d3ed156, frontroom 0.1.0a1 at 61cc56b
 - Verified recovery: frontroom from 61cc56bd7749c6f88cb00b47a963381d4764d732 to 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774
 
 ### Combinations tried before

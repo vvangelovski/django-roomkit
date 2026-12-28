@@ -192,6 +192,8 @@ class HealthTests(unittest.TestCase):
         text = (self.out / "report.md").read_text()
         self.assertLess(text.index("### Combinations tried now"), text.index("## example/broken-tests"))
         self.assertIn("Verified recovery: frontroom from", text)
+        # What pip put there, because a channel can leave that open.
+        self.assertIn("Django 5.2.20, wagtail 8.1.1, django-backroom 0.1.0b9 at d3ed156, frontroom 0.1.0a1 at 61cc56b", text)
         self.assertIn("Green tests above answer neither", text)
 
     def test_a_report_that_cannot_be_used(self):

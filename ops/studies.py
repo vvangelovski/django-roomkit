@@ -87,9 +87,13 @@ def _rehearsals(folder: Path) -> dict[str, dict]:
 
 
 def compatibility_history(rows: list[dict], heads: dict[str, str | None]) -> list[dict]:
-    """Newest first. A row is current only if everything that it names by commit is still the head."""
+    """Newest first. A row is current only if everything that it names by commit is still the head. None if nobody can tell."""
+    def current(revisions: dict[str, str]) -> bool | None:
+        known = [heads[name] == sha for name, sha in revisions.items() if heads.get(name)]
+        return False if not all(known) else True if revisions and len(known) == len(revisions) else None
+
     return [{key: row[key] for key in ("id", "date", "status", "summary", "database", "roomkit_commit", "revisions")}
-            | {"current": bool(row["revisions"]) and all(heads.get(name) == sha for name, sha in row["revisions"].items())}
+            | {"current": current(row["revisions"])}
             for row in sorted(rows, key=lambda row: (row["date"], row["id"]), reverse=True)]
 
 
