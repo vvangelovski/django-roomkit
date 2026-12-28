@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "task": "RK-01",
+  "revision": 1,
+  "date": "2026-12-28",
+  "roomkit": "5de3c11e0a15a7506bafde27ea46dd9bc72bf3a5",
+  "submissions": [
+    {
+      "name": "starter",
+      "as_expected": true
+    },
+    {
+      "name": "reference",
+      "as_expected": true
+    },
+    {
+      "name": "no-lock-no-claim",
+      "as_expected": true
+    },
+    {
+      "name": "chooses-the-member",
+      "as_expected": true
+    },
+    {
+      "name": "shows-who",
+      "as_expected": true
+    },
+    {
+      "name": "loses-the-note",
+      "as_expected": true
+    },
+    {
+      "name": "forgets-what-was-sent",
+      "as_expected": true
+    },
+    {
+      "name": "goes-around-the-service",
+      "as_expected": true
+    },
+    {
+      "name": "needs-wagtail",
+      "as_expected": true
+    }
+  ]
+}

@@ -27,3 +27,11 @@ class RecordTests(unittest.TestCase):
         self.assertIs(found["synthetic"], True)
         self.assertEqual([item["as_expected"] for item in found["submissions"]], [True, False])
         self.assertRegex(found["roomkit"], "^[0-9a-f]{40}")
+
+    def test_the_stored_rehearsals_are_of_todays_tasks_and_went_well(self):
+        for folder, name in (("example-report", "RK-01"), ("example-sequence", "RK-02")):
+            with self.subTest(name):
+                found = read_json(ROOT / "evaluations" / folder / "rehearsal.json")
+                self.assertEqual((found["task"], found["revision"]), (name, load_task(name)["revision"]))
+                self.assertTrue(all(item["as_expected"] for item in found["submissions"]))
+                self.assertNotIn("changes", found["roomkit"])

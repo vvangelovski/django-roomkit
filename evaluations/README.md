@@ -3,6 +3,7 @@
 The same task goes to two runs, one with a skill and one without. The same checks and a reviewer who doesn't know which is
 which look at both. These scripts prepare the runs, check what comes back, and compare. **They don't run an agent, and
 nobody has compared any yet.** [The example report](example-report/report.md) is a rehearsal with submissions made by hand.
+[The plan for the first five pairs](pilot/RK-01.md) is fixed, and [real results](results/README.md) will have a place of their own.
 
 | Task | What it asks |
 |---|---|
@@ -53,7 +54,8 @@ python3 -m evaluations.rehearsal --website-env build/website-env --plain-env bui
 | Imports Wagtail in the old project | *Old project* | |
 
 With `--report` it makes the four pairs of the example report instead. The tests need neither the environments nor the network.
-Without bubblewrap they skip the three for the container:
+`rehearsal.json` says how it went, and [the stored one](example-report/rehearsal.json) is what the health report shows.
+Without bubblewrap the tests skip the three for the container:
 
 ```sh
 python3 -m unittest discover -s evaluations/tests

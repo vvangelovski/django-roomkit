@@ -51,15 +51,67 @@ def to_markdown(report: dict) -> str:
             _count(repository["pull_requests"]),
             safe(repository["attention"]["action"]),
         ]) + " |")
-    if downstream := report.get("downstream"):
-        lines += ["", "## Downstream", "",
-                  "A repository whose own tests pass can still be in a combination that doesn't work. "
-                  f"Tried at {safe(downstream['observed_at'])} (UTC).", ""]
-        lines += [f"- {safe(finding['channel'])}: **{safe(finding['status'])}**. {safe(finding['statement'])}"
-                  for finding in downstream["findings"]]
+    if "studies" in report:
+        lines += evidence_section(report)
     for repository in repositories:
         lines += ["", *_section(repository)]
     return "\n".join(lines) + "\n"
+
+
+def evidence_section(report: dict) -> list[str]:
+    """What the tests of a single repository can't show."""
+    lines = ["", "## Do they work together, and do the skills help?", "",
+             "Green tests above answer neither. These come from runs that somebody made and wrote down.", "",
+             "### Combinations tried now", ""]
+    if downstream := report.get("downstream"):
+        roomkit = f", with Roomkit {safe(downstream['roomkit'][:7])}" if downstream["roomkit"] else ""
+        lines += [f"Tried at {safe(downstream['observed_at'])} (UTC){roomkit}."]
+        for finding in downstream["findings"]:
+            lines += ["", *_finding(finding)]
+    else:
+        lines.append("None. `--downstream FILE` adds the result of `python3 -m ops.downstream`.")
+    rows = report["compatibility_rows"]
+    lines += ["", "### Combinations tried before", ""]
+    if rows:
+        lines += ["Each is about its own commits. Only a current one says something about today's.", "",
+                  "| Row | Date | Result | Commits | Database | Current | |", "|---|---|---|---|---|---|---|"]
+        lines += ["| " + " | ".join([
+            safe(row["id"]), safe(row["date"]), safe(row["status"]),
+            safe(", ".join(f"{name.rpartition('/')[2]} {sha[:7]}" for name, sha in row["revisions"].items())) or "none",
+            safe(row["database"]), "yes" if row["current"] else "no, history", safe(row["summary"])]) + " |" for row in rows]
+    else:
+        lines.append("None.")
+    lines += ["", "### Skills", "", "| Task | Revision | Skill | Real pairs | Valid | Reviewed | Older revisions | Rehearsal, synthetic |",
+              "|---|---|---|---|---|---|---|---|"]
+    for study in report["studies"]:
+        counts = [str(study[key]) for key in ("pairs", "pairs_valid", "pairs_reviewed", "pairs_of_other_revisions")]
+        lines.append("| " + " | ".join([
+            safe(study["id"]), str(study["revision"]), safe(study["skill"] or "none, it isn't in pairs"),
+            *(counts if study["skill"] else ["n/a"] * 4), _rehearsal(study["rehearsal"])]) + " |")
+    lines += ["", "A rehearsal tries the evaluator with submissions made by hand. It says nothing about a skill.", "", "### Not known", ""]
+    lines += [f"- {safe(question)}" for question in report["open_questions"]] or ["Nothing is on the list."]
+    return lines
+
+
+def _finding(finding: dict) -> list[str]:
+    moved = finding["moved_since"]
+    since = "" if not moved else f" {' and '.join(map(safe, moved))} moved since, so this is history."
+    lines = [f"**{safe(finding['channel'])}: {safe(finding['status'])}.** {safe(finding['statement'])}{since}", ""]
+    if finding["packages"]:
+        lines.append(f"- Versions: {', '.join(f'{safe(name)} {safe(version)}' for name, version in finding['packages'].items())}. "
+                     f"Known good: {safe(finding['known_good'])}")
+    lines += [f"- {safe(probe['probe'])}: {safe(probe['outcome'])}, on {safe(probe['database'] or 'an unknown database')}"
+              for probe in finding["probes"]]
+    lines += [f"- {'Verified recovery' if item['complete'] else 'Tried, and no recovery'}: {safe(item['package'])} "
+              f"from {safe(item['from'])} to {safe(item['to'])}" for item in finding["recoveries"]]
+    return lines if lines[-1] else lines[:-1]
+
+
+def _rehearsal(item: dict | None) -> str:
+    if not item:
+        return "none on record"
+    return (f"{item['as_expected']} of {item['submissions']} as expected, {safe(item['date'])}, Roomkit {safe(item['roomkit'][:7])}"
+            + ("" if item["current"] else ", **for another revision**"))
 
 
 def _commit(sha: str | None, url: str | None) -> str:

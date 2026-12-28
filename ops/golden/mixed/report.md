@@ -14,6 +14,38 @@ Tests are those of the default branch at the exact commit. Checks of pull reques
 | [example/rerunning](https://github.com/example/rerunning) | pending | [fffffff](https://github.com/example/rerunning/commit/ffffffffffffffffffffffffffffffffffffffff) | 0 | Wait for the tests of main, and collect again. |
 | [example/healthy](https://github.com/example/healthy) | passed | [2222222](https://github.com/example/healthy/commit/2222222222222222222222222222222222222222) | 0 | Nothing to do. |
 
+## Do they work together, and do the skills help?
+
+Green tests above answer neither. These come from runs that somebody made and wrote down.
+
+### Combinations tried now
+
+None. `--downstream FILE` adds the result of `python3 -m ops.downstream`.
+
+### Combinations tried before
+
+Each is about its own commits. Only a current one says something about today's.
+
+| Row | Date | Result | Commits | Database | Current | |
+|---|---|---|---|---|---|---|
+| EX-1 | 2026-01-10 | integration-verified | healthy 2222222, renamed-branch 1111111 | PostgreSQL 16 | yes | A made-up pair at the commits that are today's heads. |
+| EX-2 | 2026-01-09 | blocked | healthy 4444444 | PostgreSQL 16 | no, history | A made-up pair that didn't work, before one of them changed. |
+
+### Skills
+
+| Task | Revision | Skill | Real pairs | Valid | Reviewed | Older revisions | Rehearsal, synthetic |
+|---|---|---|---|---|---|---|---|
+| EX-01 | 1 | example-skill | 0 | 0 | 0 | 0 | 2 of 2 as expected, 2026-01-10, Roomkit 3333333 |
+| EX-02 | 2 | none, it isn't in pairs | n/a | n/a | n/a | n/a | none on record |
+
+A rehearsal tries the evaluator with submissions made by hand. It says nothing about a skill.
+
+### Not known
+
+- Whether today's packages work together. No downstream report was given to this one.
+- Whether example-skill helps. EX-01, revision 1 has 0 of 5 valid pairs with an independent review.
+- Whether the evaluator of EX-02, revision 2 works. No rehearsal is on record.
+
 ## example/broken-tests
 
 Next step (high): Fix ci.yml on main: The latest run ended with failure. [Evidence](https://github.com/example/broken-tests/actions/runs/1001)
@@ -54,7 +86,7 @@ Other workflows, which don't count as tests:
 
 - Latest release: none
 - Skills: none in the inventory
-- Compatibility of this commit: unverified
+- Compatibility of this commit: integration-verified, row EX-1
 
 ## example/stale-success
 
@@ -106,4 +138,4 @@ Tests of main: **passed**. 1 of 1 test workflows: passed.
 
 - Latest release: [v0.1.0b1](https://github.com/example/healthy/releases/tag/v0.1.0b1) (prerelease)
 - Skills: skills/healthy/SKILL.md (present)
-- Compatibility of this commit: unverified
+- Compatibility of this commit: integration-verified, row EX-1

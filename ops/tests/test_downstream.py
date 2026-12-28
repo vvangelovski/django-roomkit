@@ -185,11 +185,14 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(self.report("--downstream", str(GOLDEN / "downstream.json")), 0)
         after = json.loads((self.out / "report.json").read_text())
         found = after.pop("downstream")
+        # It answers one of the open questions, and asks others.
+        self.assertNotEqual(after.pop("open_questions"), before.pop("open_questions"))
         self.assertEqual(after, before)
         self.assertEqual([item["status"] for item in found["findings"]], ["works", "unavailable", "incompatible"])
         text = (self.out / "report.md").read_text()
-        self.assertLess(text.index("## Downstream"), text.index("## example/broken-tests"))
-        self.assertIn("A repository whose own tests pass can still be in a combination that doesn't work", text)
+        self.assertLess(text.index("### Combinations tried now"), text.index("## example/broken-tests"))
+        self.assertIn("Verified recovery: frontroom from", text)
+        self.assertIn("Green tests above answer neither", text)
 
     def test_a_report_that_cannot_be_used(self):
         (self.out / "bad.json").write_text('{"schema_version": 99}')

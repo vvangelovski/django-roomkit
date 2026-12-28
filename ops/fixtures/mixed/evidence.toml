@@ -1,0 +1,36 @@
+# Made up, like everything in this folder.
+
+[[rows]]
+id = "EX-1"
+roomkit_commit = "3333333333333333333333333333333333333333"
+status = "integration-verified"
+date = 2026-01-10
+summary = "A made-up pair at the commits that are today's heads."
+scenarios = ["EX"]
+python = "3.12"
+django = "5.2"
+database = "PostgreSQL 16"
+packages = {}
+command = "none"
+evidence = "none"
+limitations = "Nothing ran."
+[rows.revisions]
+"example/healthy" = "2222222222222222222222222222222222222222"
+"example/renamed-branch" = "1111111111111111111111111111111111111111"
+
+[[rows]]
+id = "EX-2"
+roomkit_commit = "3333333333333333333333333333333333333333"
+status = "blocked"
+date = 2026-01-09
+summary = "A made-up pair that didn't work, before one of them changed."
+scenarios = ["EX"]
+python = "3.12"
+django = "5.2"
+database = "PostgreSQL 16"
+packages = {}
+command = "none"
+evidence = "none"
+limitations = "Nothing ran."
+[rows.revisions]
+"example/healthy" = "4444444444444444444444444444444444444444"

@@ -34,12 +34,13 @@ or it skips the tests of the starter. If you touch the checks of a task, run
 
 - Don't change a skill because of a score and then use the same task to show that it's better.
 - What's in the folders `evaluations/example-*` is synthetic, and so are the patches in
-  `evaluations/tasks/RK-02/synthetic`. Results of real runs go somewhere else, and say which model it was.
+  `evaluations/tasks/RK-02/synthetic`. Results of real runs go into `evaluations/results`, and say which model it was.
 
 ## The health report
 
 - Fixtures are made up, in `ops/fixtures`. The live mode uses the same code for everything but the request itself.
 - If the output changes on purpose, make the golden report again and read the difference:
-  `python3 -m ops.health --fixture ops/fixtures/mixed --out ops/golden/mixed`
+  `python3 -m ops.health --fixture ops/fixtures/mixed --out ops/golden/mixed`, and the same with
+  `--downstream ops/golden/downstream/downstream.json --out ops/golden/with-downstream`
 - The same for `ops/golden/downstream`: `python3 -m ops.downstream --probes ops/fixtures/downstream --out ops/golden/downstream`.
 - A change to the fields of `report.json` or `downstream.json` that could break a reader needs a new `SCHEMA_VERSION`.
