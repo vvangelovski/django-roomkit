@@ -52,3 +52,7 @@ exact head. A green pull request, an older success or a published release doesn'
 | Engineroom and Fieldroom | No example yet. Both are prototypes |
 
 [What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE)
