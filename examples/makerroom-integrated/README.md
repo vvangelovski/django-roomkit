@@ -71,6 +71,21 @@ people at the same moment.** With the variables above, all of them run, in a dat
 For the race, both people first get their form from the real pages. The test then locks the slot, sends both forms to
 their own addresses, and waits until PostgreSQL reports that both are blocked. It doesn't say who has to win.
 
+### Through Engineroom
+
+Reserving can also go through [Engineroom](https://github.com/vvangelovski/engineroom), with the same pages, database and tests.
+**[The comparison](COMPARISON.md) says why that isn't the default.** Use an environment of its own, so that the other one stays
+without it:
+
+```sh
+python3.12 -m venv build/engineroom
+. build/engineroom/bin/activate
+pip install -r requirements-engineroom.txt
+python manage.py test --settings integration.settings_engineroom
+```
+
+`--settings` works with `runserver` too. Nothing in a request can choose the way.
+
 ### In a browser
 
 [walkthrough.js](walkthrough.js) does the four steps above with two sessions in Chromium. It also cancels a reservation in
@@ -91,6 +106,7 @@ the website does more before it gets to the slot. The second way shows the messa
 |---|---|
 | [bookings/services.py](../makerroom/bookings/services.py) | Every rule, for both |
 | [admin.py](integration/admin.py) | Backroom: what a manager sees, and two buttons |
+| [direct_way.py](integration/direct_way.py) | From both forms to the service. [engineroom_way.py](integration/engineroom_way.py) is the other way |
 | [forms.py](integration/forms.py) | What each interface adds to the form that was there |
 | [blocks.py](integration/blocks.py) | The website: the list for everybody, and the form for whoever is logged in |
 | [openings.html](integration/templates/integration/openings.html) | Only the list updates itself |

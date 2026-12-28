@@ -10,9 +10,10 @@
 
 ## Later
 
-- One operation of Makerroom through Engineroom, compared with calling the service directly.
+- Engineroom with a caller that isn't a page, such as a terminal at a machine. For two pages,
+  [the comparison](examples/makerroom-integrated/COMPARISON.md) says that it doesn't pay.
 - Fieldroom, once it has something on its default branch to try.
-- A skill for testing across interfaces, and one for upgrades.
+- A skill for upgrades.
 - A runbook for a dependency upgrade that fails.
 - A weekly advisory run with newer versions of the packages.
 

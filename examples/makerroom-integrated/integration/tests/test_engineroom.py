@@ -181,6 +181,34 @@ class DisclosureTests(ExposureCase):
             self.assertNotIn(secret, shown)
 
 
+class ConflictTests(ExposureCase):
+    def test_a_conflict_doesnt_say_which_one_it_was(self):
+        """Why only SlotTaken is a conflict here. With two, both would give a page the same answer."""
+
+        class TwoConflicts(ModelResource):
+            key, model = "slots", Slot
+
+            def scope(self, ctx):
+                return Slot.objects.bookable()
+
+            @operation(key="reserve", version=1, allowed=lambda ctx, slot: True,
+                       conflict=(services.SlotTaken, services.SubmissionReused))
+            def reserve(self, ctx, slot, values):
+                raise reason
+
+        engine = Engine()
+        engine.register(TwoConflicts)
+        exposure = engine.expose(name="any", resource="slots", actors=("user",), fields=(), operations=("reserve",))
+        outcomes = []
+        for reason in (services.SlotTaken, services.SubmissionReused):
+            outcomes.append(exposure.execute(
+                context(self.ada, "north"), self.north.pk, operation="reserve", version=1,
+            ))
+        self.assertEqual(outcomes[0].status, Status.CONFLICT)
+        self.assertEqual(outcomes[0], outcomes[1])
+        self.assertEqual((outcomes[0].errors, outcomes[0].form), ({}, None))
+
+
 class OneOperationTests(ExposureCase):
     """Why there are two operations. With one, the website gets the input for staff, and it works there."""
 
