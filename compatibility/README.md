@@ -53,7 +53,7 @@ PyPI and GitHub, and a PostgreSQL on which it can make a database:
 ```sh
 export MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres
 python3.12 -m ops.downstream --channel pinned --channel released --channel development --out build/downstream
-python3.12 -m ops.downstream --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream
+python3.12 -m ops.downstream --baseline RC-4 --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream
 ```
 
 | Channel | Tries | If it fails |
@@ -69,7 +69,7 @@ diagnosis of its own**, in the same place and on the same day:
 | Run | Shows |
 |---|---|
 | As tried, and then once more with exact versions | Whether the failure comes back. If not, the result is `unknown` |
-| Known good | Whether anything can be said here at all. If it fails too, the probe is `inconclusive`, and no package is named |
+| Known good | Whether anything can be said here at all. If it fails too, the probe is `inconclusive`, and no package is named. It's the newest row that works, or that of `--baseline` |
 | Known good with only one package changed | Whether that change is *enough to break it* |
 | As tried with only one package going back | Whether that *recovers* it. This isn't the same as the line above, and only this one is called a recovery |
 
@@ -94,5 +94,23 @@ whoever loses a slot gets a server error. The smallest change that helps is one 
 [The workflow](../.github/workflows/downstream.yml) does this by hand from GitHub's page, with read-only rights, and keeps the
 reports for 30 days: `gh workflow run downstream.yml --ref main`. A weekly run is in it as a comment, for a maintainer to turn on. It never commits, opens an issue or
 blocks anything. `python3 -m ops.health … --downstream build/downstream/downstream.json` adds the findings to the health report.
+
+## Engineroom, by hand
+
+These two aren't in `ops.downstream` and nothing runs them by itself, until enough runs by hand have shown that their results can be
+trusted. Both need the same as above.
+
+```sh
+python3.12 compatibility/probes/two_ways/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7
+python3.12 compatibility/probes/engineroom_discovery/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7
+```
+
+| | Where the evidence comes from | Shows |
+|---|---|---|
+| [two_ways](probes/two_ways/run.py) | **Makerroom**, with pages | The example's tests pass directly and through Engineroom, and 30 steps on both pages leave the same words, the same form and the same rows |
+| [engineroom_discovery](probes/engineroom_discovery/run.py) | **Engineroom's own example**, with a terminal | An empty queue, a job assigned meanwhile, a mistake at one field, a third choice that the same client shows, and nobody else seeing the job |
+
+The second one types at Engineroom's public commands and reads what they print. It uses no recorded messages, and looks at nothing inside the
+package. What it shows is about that example at that commit. Makerroom has no caller of that kind, and Engineroom calls the format of its messages an experiment.
 
 To add a row, run it from a commit, save the output in `evidence/`, and say in `limitations` what it doesn't show.

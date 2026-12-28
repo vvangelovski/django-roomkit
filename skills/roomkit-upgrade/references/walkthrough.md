@@ -45,7 +45,7 @@ from earlier the same day.
 | Makerroom, **somebody loses the slot** | Server error |
 
 ```sh
-python3.12 -m ops.downstream --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream
+python3.12 -m ops.downstream --baseline RC-4 --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream
 ```
 
 It runs the failing probe again, and once with the versions that work, in the same place. Then it tries each change alone, and each

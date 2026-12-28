@@ -155,20 +155,22 @@ def _other_source(installed: dict, wanted: dict[str, str]) -> str | None:
 # What to try.
 
 
-def known_good(rows: list[dict]) -> dict:
-    """The newest row of the table in which both packages went through an application and it worked."""
+def known_good(rows: list[dict], name: str | None = None) -> dict:
+    """The newest row of the table in which both packages went through an application and it worked, or the one with that name."""
     slugs = set(PACKAGES.values())
-    fitting = [row for row in rows if row["status"] == "integration-verified" and set(row["revisions"]) == slugs]
+    fitting = [row for row in rows if row["status"] == "integration-verified" and set(row["revisions"]) == slugs
+               and name in (None, row["id"])]
     if not fitting:
-        raise DownstreamError("the compatibility table has no row with only Frontroom and Backroom that works")
+        raise DownstreamError(f"the compatibility table has no row {f'{name} ' if name else ''}with only Frontroom and Backroom that works")
     row = max(enumerate(fitting), key=lambda item: (item[1]["date"], item[0]))[1]
-    version = re.match(r"\d[0-9a-z.]*", row["packages"].get("django-backroom", ""))
-    if not version or "wagtail" not in row["packages"]:
-        raise DownstreamError(f"{row['id']} doesn't say which Backroom and Wagtail it had")
-    return {"row": row["id"], "date": row["date"], "packages": {
-        "frontroom": row["revisions"][PACKAGES["frontroom"]], "backroom": version[0],
-        "django": row["django"], "wagtail": row["packages"]["wagtail"],
-    }}
+    found = {}
+    for package, slug in PACKAGES.items():
+        # What came from the index is a version, because nobody compared it with the commit.
+        version = re.match(r"(\d[0-9a-z.]*) from PyPI", row["packages"].get(ON_INDEX[package], ""))
+        found[package] = version[1] if version else row["revisions"][slug]
+    if "wagtail" not in row["packages"]:
+        raise DownstreamError(f"{row['id']} doesn't say which Wagtail it had")
+    return {"row": row["id"], "date": row["date"], "packages": {**found, "django": row["django"], "wagtail": row["packages"]["wagtail"]}}
 
 
 def latest_release(name: str) -> str:
@@ -423,8 +425,9 @@ def _installed_version(run: dict, name: str) -> str | None:
 
 
 def build(channels: list[str], rows: list[dict], run: Callable, observed_at: str, *, release: Callable = latest_release,
-          head: Callable = head_of, custom: dict[str, str] | None = None, roomkit: str | None = None) -> dict:
-    good, runs, resolved = known_good(rows), Runs(run), {}
+          head: Callable = head_of, custom: dict[str, str] | None = None, roomkit: str | None = None,
+          baseline: str | None = None) -> dict:
+    good, runs, resolved = known_good(rows, baseline), Runs(run), {}
 
     def once(ask: Callable) -> Callable:
         """A branch can move while this runs, so every channel gets the same answer, and the report has it."""
@@ -536,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--channel", action="append", choices=CHANNELS, default=[], help="can be given more than once")
     parser.add_argument("--try", dest="custom", action="append", default=[], metavar="PACKAGE=VERSION",
                         help="change this in the known good combination: frontroom, backroom, django or wagtail")
+    parser.add_argument("--baseline", metavar="ROW", help="another row of the compatibility table than the newest that works")
     parser.add_argument("--probes", type=Path, metavar="FOLDER", help="use stored results; needs no network")
     parser.add_argument("--timeout", type=float, default=600, metavar="SECONDS", help="for each step of a probe")
     parser.add_argument("--out", type=Path, required=True, metavar="FOLDER", help="where downstream.json and downstream.md go")
@@ -555,11 +559,12 @@ def main(argv: list[str] | None = None) -> int:
         if options.probes:
             stored = Stored(options.probes)
             report = build(channels, rows, stored, stored.channels["observed_at"], release=stored.release, head=stored.head,
-                           custom=custom)
+                           custom=custom, baseline=options.baseline)
         else:
             if sys.version_info[:2] != (3, 12):
                 raise DownstreamError("the probes were written for Python 3.12: python3.12 -m ops.downstream …")
-            report = build(channels, rows, Runner(options.timeout), now, custom=custom, roomkit=own_revision())
+            report = build(channels, rows, Runner(options.timeout), now, custom=custom, roomkit=own_revision(),
+                           baseline=options.baseline)
         write_files(options.out, {FILES[0]: json.dumps(report, indent=2) + "\n", FILES[1]: to_markdown(report)})
     except (DownstreamError, EvidenceError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)

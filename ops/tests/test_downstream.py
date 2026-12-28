@@ -96,9 +96,20 @@ class ChannelTests(unittest.TestCase):
         self.assertEqual((GOOD["row"], GOOD["packages"]["backroom"]), ("RC-4", "0.1.0b9"))
         self.assertTrue(GOOD["packages"]["frontroom"].startswith("2dd068b"))
         table = load_evidence(ROOT.parent / "compatibility/evidence.toml")
-        self.assertEqual(d.known_good(table)["packages"], GOOD["packages"])
+        self.assertEqual(d.known_good(table, "RC-4")["packages"], GOOD["packages"])
         with self.assertRaises(d.DownstreamError):
             d.known_good([{**row, "status": "blocked"} for row in table])
+
+    def test_a_release_is_a_version_and_anything_else_a_commit(self):
+        row = {**ROWS[-1], "id": "X", "packages": {**ROWS[-1]["packages"], "frontroom": "0.1.0b1 from PyPI", "django-backroom": "0.1.0b9 from GitHub"}}
+        packages = d.known_good([*ROWS, row])["packages"]
+        self.assertEqual((packages["frontroom"], packages["backroom"]), ("0.1.0b1", row["revisions"]["vvangelovski/django-backroom"]))
+
+    def test_an_older_row_can_be_the_baseline(self):
+        newer = {**ROWS[-1], "id": "X"}
+        self.assertEqual((d.known_good([*ROWS, newer])["row"], d.known_good([*ROWS, newer], "RC-4")["row"]), ("X", "RC-4"))
+        with self.assertRaisesRegex(d.DownstreamError, "RC-9"):
+            d.known_good(ROWS, "RC-9")
 
     def test_the_stored_results_match_the_golden_report(self):
         out = Path(self.enterContext(tempfile.TemporaryDirectory()))
