@@ -33,6 +33,7 @@ from ops.report import remove, safe, write_files
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 2
 FILES = ("downstream.json", "downstream.md")
+OUTPUT = "output"  # The folder beside them with what each run printed.
 CHANNELS = ("pinned", "released", "development")
 PACKAGES = {"frontroom": "vvangelovski/frontroom", "backroom": "vvangelovski/django-backroom"}
 ON_INDEX = {"frontroom": "frontroom", "backroom": "django-backroom", "django": "Django", "wagtail": "wagtail"}
@@ -53,6 +54,7 @@ PROBES = {
 WORKS, RESOLUTION, PACKAGING, SETUP = "works", "resolution failed", "packaging failed", "setup failed"
 BEHAVIOR, TIMED_OUT, UNAVAILABLE, NO_EVIDENCE = "behavior differs", "timed out", "unavailable", "no evidence"
 INFRASTRUCTURE, OTHER_VERSION = "infrastructure failed", "unexpected version"
+FAILED = {"failed", "error", "unexpected success"}  # How a single test can end, if it's no success.
 BROKEN = {RESOLUTION, PACKAGING, SETUP, BEHAVIOR}
 # What a probe or a channel can come to. The worst one of the probes is that of the channel.
 STATUSES = ("incompatible", "inconclusive", "unknown", "unavailable", "works")
@@ -104,10 +106,10 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
         # With another version than the one that was asked for, a failure says nothing about that one.
         if result.get("installed") and (other := _other_source(result["installed"], wanted)):
             return _outcome(OTHER_VERSION, other)
-        if last["kind"] == "tests" and (ran := re.search(r"^Ran (\d+) tests?", output, re.MULTILINE)):
-            failed = sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+) \(", output, re.MULTILINE)))
+        if last["kind"] == "tests" and (tests := collected(last)):
+            failed = sorted({test["name"] for test in tests if test["status"] in FAILED and test["name"].startswith("test_")})
             if failed:
-                return _outcome(BEHAVIOR, f"{len(failed)} of {ran[1]} tests failed.", failed)
+                return _outcome(BEHAVIOR, f"{len(failed)} of {last['collected']['ran']} tests failed.", failed)
         if found := re.search(rf"^.*(?:{NO_DATABASE}).*$", output, re.MULTILINE):
             return _outcome(INFRASTRUCTURE, found[0].strip()[:300])
         return _outcome(SETUP, f"It didn't get past: {last['name']}. {_last_error(output)}".strip())
@@ -115,13 +117,32 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
         return _outcome(NO_EVIDENCE, f"The probe ended after: {last['name']}, before any test.")
     if other := _other_source(result.get("installed") or {}, wanted):
         return _outcome(OTHER_VERSION, other)
-    # The whole run passed, so a test that began and wasn't skipped is one that passed. What it logs can hide its "ok".
-    missing = [name for name in PROBES[probe]["tests"]
-               if not re.search(rf"^{name} \(", output, re.MULTILINE)
-               or re.search(rf"^{name} \([^\n]*\)(?:\n[^\n]*)? \.\.\. skipped", output, re.MULTILINE)]
-    if missing:
-        return _outcome(NO_EVIDENCE, f"Nothing failed, but this didn't run: {', '.join(missing)}.")
-    return _outcome(WORKS, re.search(r"^Ran .*$", output, re.MULTILINE)[0] + ".")
+    # What the test runner wrote down, and never what the output looks like: other lines can hide a test there, or look like one.
+    tests = collected(last)
+    if tests is None:
+        return _outcome(NO_EVIDENCE, "The tests ended well, and left no usable list of what ran.")
+    if any(test["status"] in FAILED for test in tests):
+        return _outcome(NO_EVIDENCE, "The command ended well, and its list of tests has a failure.")
+    if missing := [f"{name} ({ended})" for name, ended in required(probe, tests).items() if ended != "passed"]:
+        return _outcome(NO_EVIDENCE, f"Nothing failed, but this didn't pass: {', '.join(missing)}.")
+    count = {ended: sum(test["status"] == ended for test in tests) for ended in dict.fromkeys(test["status"] for test in tests)}
+    return _outcome(WORKS, f"Ran {last['collected']['ran']} tests: {', '.join(f'{number} {ended}' for ended, number in count.items())}.")
+
+
+def collected(stage: dict) -> list[dict] | None:
+    """How each test ended, as compatibility/probes/collecting wrote it down. None if that isn't there or can't be read."""
+    data = stage.get("collected")
+    if not isinstance(data, dict) or not isinstance(data.get("ran"), int) or not isinstance(data.get("tests"), list):
+        return None
+    if not all(isinstance(test, dict) and isinstance(test.get("name"), str) and isinstance(test.get("status"), str) for test in data["tests"]):
+        return None
+    return data["tests"]
+
+
+def required(probe: str, tests: list[dict]) -> dict[str, str]:
+    """How the tests ended that a probe is about. One that was found twice, or skipped in part, has to have passed each time."""
+    ended = {name: sorted({test["status"] for test in tests if test["name"] == name}) for name in PROBES[probe]["tests"]}
+    return {name: " and ".join(statuses) or "didn't run" for name, statuses in ended.items()}
 
 
 def _outcome(outcome: str, reason: str, failed: list[str] | None = None) -> dict:
@@ -234,8 +255,8 @@ def command(probe: str, packages: dict[str, str]) -> list[str]:
 class Runner:
     """Runs a probe in an environment that's made for it and deleted afterwards."""
 
-    def __init__(self, timeout: float, python: str = sys.executable) -> None:
-        self.timeout, self.python = timeout, python
+    def __init__(self, timeout: float, python: str = sys.executable, output: Path | None = None) -> None:
+        self.timeout, self.python, self.output = timeout, python, output
 
     def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict | None:
         print(f"Trying {probe} with {', '.join(f'{n} {v[:12]}' for n, v in packages.items())}{', once more' if again else ''}", flush=True)
@@ -243,7 +264,11 @@ class Runner:
             target = Path(folder) / "result.json"
             parts = [self.python, *command(probe, packages)[1:], "--json", str(target), "--timeout", str(self.timeout)]
             subprocess.run(parts, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-            return json.loads(target.read_text()) if target.exists() else None
+            result = json.loads(target.read_text()) if target.exists() else None
+        if self.output:
+            text = "".join(f"== {stage['name']}: {stage['status']}\n{stage['output'].rstrip()}\n" for stage in (result or {}).get("stages", []))
+            write_files(self.output, {f"{run_id(probe, packages, again)}.txt": text or "The probe left no result.\n"})
+        return result
 
 
 class Stored:
@@ -275,6 +300,11 @@ class Stored:
         return found["value"]
 
 
+def run_id(probe: str, packages: dict[str, str], again: bool = False) -> str:
+    digest = hashlib.sha256(json.dumps({name: packages[name] for name in ON_INDEX}).encode()).hexdigest()[:8]
+    return f"{probe}-{digest}{'-again' if again else ''}"
+
+
 class Runs:
     """Every run of this report, once each, however often it's asked for."""
 
@@ -283,17 +313,18 @@ class Runs:
 
     def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict:
         packages = {name: packages[name] for name in ON_INDEX}
-        digest = hashlib.sha256(json.dumps(packages).encode()).hexdigest()[:8]
-        name = f"{probe}-{digest}{'-again' if again else ''}"
+        name = run_id(probe, packages, again)
         if name not in self.done:
             result = self.run(probe, packages, again)
             installed = {key: item if isinstance(item, str) else {part: value for part, value in item.items() if part != "file"}
                          for key, item in ((result or {}).get("installed") or {}).items()}
             imported = {key: re.sub(r"^.*?/(?=env/)", "", item["file"])
                         for key, item in ((result or {}).get("installed") or {}).items() if isinstance(item, dict)}
+            stages = (result or {}).get("stages") or [{}]
             self.done[name] = {
                 "id": name, "probe": probe, "packages": packages, **classify(probe, result, packages),
                 "installed": installed, "imported_from": imported, "database": _database(result),
+                "required_tests": required(probe, collected(stages[-1]) or []),
                 "stages": [{key: stage[key] for key in ("name", "status", "seconds")} for stage in (result or {}).get("stages", [])],
                 "command": PROBES[probe].get("needs", "") + " ".join(command(probe, packages)),
             }
@@ -498,6 +529,7 @@ def to_markdown(report: dict) -> str:
         lines += ["", f"#### {run['id']}: {run['outcome']}", "", safe(run["reason"])]
         if run["failed_tests"]:
             lines += ["", "Failed:", "", *(f"- {safe(name)}" for name in run["failed_tests"])]
+        lines += ["", "Has to pass: " + ", ".join(f"{safe(name)} {safe(ended)}" for name, ended in run["required_tests"].items()) + "."]
         if run["installed"]:
             lines += ["", "Installed: " + ", ".join([*_installed(run["installed"]), safe(run["database"] or "unknown database")]) + "."]
         lines += ["", "```sh", run["command"], "```"]
@@ -554,6 +586,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         # First, so that nobody reads an older report as the result of a run that didn't end.
         remove(options.out, FILES)
+        remove(options.out / OUTPUT, tuple(path.name for path in (options.out / OUTPUT).glob("*.txt")))
         custom = {}
         for item in options.custom:
             name, _, value = item.partition("=")
@@ -570,7 +603,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if sys.version_info[:2] != (3, 12):
                 raise DownstreamError("the probes were written for Python 3.12: python3.12 -m ops.downstream …")
-            report = build(channels, rows, Runner(options.timeout), now, custom=custom, roomkit=own_revision(),
+            report = build(channels, rows, Runner(options.timeout, output=options.out / OUTPUT), now, custom=custom, roomkit=own_revision(),
                            baseline=options.baseline)
         write_files(options.out, {FILES[0]: json.dumps(report, indent=2) + "\n", FILES[1]: to_markdown(report)})
     except (DownstreamError, EvidenceError, OSError) as error:

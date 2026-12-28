@@ -43,6 +43,15 @@ jobs:
           PGPASSWORD: postgres
       - if: always()
         run: test ! -f build/downstream/downstream.md || cat build/downstream/downstream.md >> "$GITHUB_STEP_SUMMARY"
+      # The end of what each run printed, for whoever can't download the artifact. The sign in front keeps GitHub from
+      # taking a line of a package's tests for a command.
+      - if: always()
+        run: |
+          for file in build/downstream/output/*.txt; do
+            test -f "$file" || continue
+            echo "== $file"
+            tail -n 40 "$file" | sed 's/^/| /'
+          done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

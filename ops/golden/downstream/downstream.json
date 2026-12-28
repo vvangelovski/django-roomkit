@@ -211,7 +211,7 @@
         "wagtail": "8.1.1"
       },
       "outcome": "works",
-      "reason": "Ran 6 tests in 1.000s.",
+      "reason": "Ran 6 tests: 6 passed.",
       "failed_tests": [],
       "installed": {
         "python": "3.12.3",
@@ -243,6 +243,9 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_both_directions": "passed"
+      },
       "stages": [
         {
           "name": "install",
@@ -297,7 +300,7 @@
         "wagtail": "8.1.1"
       },
       "outcome": "works",
-      "reason": "Ran 6 tests in 1.000s.",
+      "reason": "Ran 6 tests: 6 passed.",
       "failed_tests": [],
       "installed": {
         "python": "3.12.3",
@@ -329,6 +332,9 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_both_directions": "passed"
+      },
       "stages": [
         {
           "name": "install",
@@ -383,7 +389,7 @@
         "wagtail": "8.1.1"
       },
       "outcome": "works",
-      "reason": "Ran 6 tests in 1.000s.",
+      "reason": "Ran 6 tests: 6 passed.",
       "failed_tests": [],
       "installed": {
         "python": "3.12.3",
@@ -415,6 +421,9 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_both_directions": "passed"
+      },
       "stages": [
         {
           "name": "install",
@@ -507,6 +516,10 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "error"
+      },
       "stages": [
         {
           "name": "install",
@@ -590,6 +603,10 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "error",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "error"
+      },
       "stages": [
         {
           "name": "install",
@@ -672,6 +689,10 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "error"
+      },
       "stages": [
         {
           "name": "install",
@@ -716,7 +737,7 @@
         "wagtail": "8.1.1"
       },
       "outcome": "works",
-      "reason": "Ran 48 tests in 1.000s.",
+      "reason": "Ran 48 tests: 48 passed, 1 skipped.",
       "failed_tests": [],
       "installed": {
         "python": "3.12.3",
@@ -748,6 +769,10 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "passed"
+      },
       "stages": [
         {
           "name": "install",
@@ -792,7 +817,7 @@
         "wagtail": "8.1.1"
       },
       "outcome": "works",
-      "reason": "Ran 48 tests in 1.000s.",
+      "reason": "Ran 48 tests: 48 passed, 1 skipped.",
       "failed_tests": [],
       "installed": {
         "python": "3.12.3",
@@ -824,6 +849,10 @@
         "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
       },
       "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "passed"
+      },
       "stages": [
         {
           "name": "install",

@@ -22,7 +22,14 @@ BOTH = {"frontroom": OLD_FRONTROOM, "backroom": OLD_BACKROOM}
 
 
 def stage(kind, status, output, name=None):
-    return {"name": name or kind, "kind": kind, "status": status, "exit": int(status != "ok"), "seconds": 1, "output": output}
+    """For tests, the output is a list of those that failed and of those that passed."""
+    collected = None
+    if isinstance(output, tuple):
+        tests = [{"name": name, "id": f"x.{name}", "status": ended, "reason": ""}
+                 for names, ended in zip(output, ("failed", "passed"), strict=True) for name in names]
+        collected, output = {"ran": len(tests), "tests": tests}, ""
+    return {"name": name or kind, "kind": kind, "status": status, "exit": int(status != "ok"), "seconds": 1, "output": output,
+            "collected": collected}
 
 
 class World:
@@ -43,16 +50,16 @@ class World:
         if end is None:
             names = d.PROBES[probe]["tests"]
             return {"complete": True, "installed": installed, "stages": [stage(
-                "tests", "ok", "".join(f"{name} (x) ... ok\n" for name in names) + f"Ran {len(names)} tests in 1s\n")]}
+                "tests", "ok", ((), names))]}
         kind, status, output = end
         if kind == "installed":
             return {"complete": True, "installed": {**installed, "Django": {**installed["Django"], "version": output}},
-                    "stages": [stage("tests", status, "FAIL: test_x (x)\nRan 1 test in 1s\n")]}
+                    "stages": [stage("tests", status, (("test_x",), ()))]}
         return {"complete": False, "installed": None if kind == "install" else installed, "stages": [stage(kind, status, output)]}
 
 
 def failing(*names):
-    return ("tests", "failed", "".join(f"FAIL: {name} (x)\n" for name in names) + "Ran 9 tests in 1s\n")
+    return ("tests", "failed", (names, ()))
 
 
 def old_frontroom(end):

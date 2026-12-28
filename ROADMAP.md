@@ -11,7 +11,7 @@ The tools for these are here and were tried. The answers aren't.
 |---|---|---|
 | Does roomkit-integrate help? | [A fixed plan](evaluations/pilot/RK-01.md), packets, checks, a rehearsal with nine submissions made by hand | **0 of 5 pairs.** Somebody's agent and budget, and an independent reviewer |
 | What does a later request break? | [RK-02](evaluations/README.md#several-requests-one-after-the-other-rk-02), a rehearsal with eight lines, and a comparison of two | One real run |
-| Can the downstream check be trusted without somebody watching? | One real incompatibility found and recovered from, [on one computer](compatibility/README.md) | It has never run on GitHub. Then several runs by hand, before the weekly one is turned on |
+| Can the downstream check be trusted without somebody watching? | One real incompatibility found and recovered from, [on one computer](compatibility/README.md) | The first run on GitHub found a mistake in the check itself, which is corrected. Several more by hand, before the weekly one is turned on |
 
 If the pilot finds nothing, or that the skill is in the way, that's an answer too. No skill changes while it runs.
 
