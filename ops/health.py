@@ -19,6 +19,7 @@ from pathlib import Path
 from ops import report as reporting
 from ops import transport
 from ops.collect import collect
+from ops.downstream import DownstreamError, load_findings
 from ops.evidence import EvidenceError, load_evidence
 from ops.inventory import InventoryError, load_inventory
 
@@ -31,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--fixture", type=Path, metavar="FOLDER", help="use made-up responses; needs no network")
     mode.add_argument("--live", action="store_true", help="read GitHub; GITHUB_TOKEN is optional")
     parser.add_argument("--out", type=Path, required=True, metavar="FOLDER", help="where report.json and report.md go")
+    parser.add_argument("--downstream", type=Path, metavar="FILE", help="add the findings of a downstream.json")
     options = parser.parse_args(argv)
 
     try:
@@ -48,9 +50,12 @@ def main(argv: list[str] | None = None) -> int:
             evidence = load_evidence(ROOT.parent / "compatibility/evidence.toml")
         options.out.mkdir(parents=True, exist_ok=True)
         reporting.remove(options.out)
+        findings = load_findings(options.downstream) if options.downstream else None
         report = collect(projects, source, observed_at, evidence)
+        if findings:
+            report["downstream"] = findings
         reporting.write(report, options.out)
-    except (InventoryError, EvidenceError, transport.FixtureError, OSError) as error:
+    except (InventoryError, EvidenceError, DownstreamError, transport.FixtureError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
@@ -58,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         attention = repository["attention"]
         print(f"{attention['severity']:<6} {repository['identity']['slug']}: {repository['verification']['status']}. "
               f"{_printable(attention['action'])}")
+    for finding in report.get("downstream", {}).get("findings", []):
+        print(f"downstream {_printable(finding['channel'])}: {_printable(finding['status'])}")
     print(f"Wrote {options.out / 'report.json'} and {options.out / 'report.md'}")
     if not report["complete"]:
         print("Some evidence couldn't be read. The report lists the gaps.", file=sys.stderr)

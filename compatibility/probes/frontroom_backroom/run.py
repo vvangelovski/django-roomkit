@@ -7,62 +7,47 @@ checks that come with the site and test_crossing.py. It exits with 0 only if all
 """
 
 import argparse
-import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import venv
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from stages import Stages, add_options, requirements  # noqa: E402
+
 DJANGO, WAGTAIL = "5.2.20", "8.1.1"
-SHOW = """
-import json, sys, backroom, django, frontroom, wagtail
-from importlib.metadata import distribution, version
-origin = distribution("frontroom").read_text("direct_url.json")
-print(json.dumps({
-    "python": sys.version.split()[0], "django": version("Django"), "wagtail": version("wagtail"),
-    "backroom": [version("django-backroom"), backroom.__file__],
-    "frontroom": [version("frontroom"), frontroom.__file__, json.loads(origin)["vcs_info"]["commit_id"]],
-}, indent=2))
-"""
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
-    parser.add_argument("--frontroom", required=True, help="a full commit SHA")
-    parser.add_argument("--backroom", required=True, help="a version on PyPI")
+    add_options(parser, DJANGO, WAGTAIL)
     options = parser.parse_args()
-    if not re.fullmatch(r"[0-9a-f]{40}", options.frontroom):
-        parser.error("--frontroom has to be a full SHA, because a branch moves")
-    if not re.fullmatch(r"[0-9a-z.]+", options.backroom):
-        parser.error("--backroom has to be a version")
+    try:
+        wanted = requirements(options)
+    except ValueError as error:
+        parser.error(str(error))
 
     with tempfile.TemporaryDirectory(prefix="roomkit-probe-") as folder:
         work = Path(folder)
+        stages = Stages("frontroom_backroom", options, work, database=False)
+        step = stages.step
         venv.create(work / "env", with_pip=True)
         python = work / "env/bin/python"
-
-        def step(name, *command, cwd=work):
-            print(f"== {name}", flush=True)
-            result = subprocess.run(command, cwd=cwd, check=False)
-            if result.returncode:
-                sys.exit(f"Failed at: {name}")
-
-        step("install", python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
-             f"Django=={DJANGO}", f"wagtail=={WAGTAIL}", f"django-backroom=={options.backroom}",
-             f"frontroom @ git+https://github.com/vvangelovski/frontroom@{options.frontroom}")
-        step("what is imported", python, "-c", SHOW)
-        step("resolved packages", python, "-m", "pip", "freeze")
+        step("install", "install", python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *wanted.values())
+        stages.installed(python)
+        step("resolved packages", "setup", python, "-m", "pip", "freeze")
+        stages.database(python)
         site = work / "site"
-        step("make a site", work / "env/bin/frontroom", "new", site, "--name", "Probe", "--data", "tools",
+        step("make a site", "setup", work / "env/bin/frontroom", "new", site, "--name", "Probe", "--data", "tools",
              "--copy-app", HERE / "tools")
         add_block(site)
-        step("migrations", python, "manage.py", "makemigrations", "tools", "website", cwd=site)
-        step("system check", python, "manage.py", "check", cwd=site)
-        step("tests", python, "manage.py", "test", "website", cwd=site)
-    print("Works.")
+        step("migrations", "setup", python, "manage.py", "makemigrations", "tools", "website", cwd=site)
+        step("system check", "setup", python, "manage.py", "check", cwd=site)
+        step("tests", "tests", python, "manage.py", "test", "website", "-v", "2", cwd=site)
+        stages.finish()
 
 
 def add_block(site):

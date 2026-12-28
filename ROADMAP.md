@@ -4,18 +4,20 @@
 
 ## Next
 
-1. **A first evaluation.** The same task on two copies of Makerroom, with and without a skill, more than once.
-   [How to do that for roomkit-integrate](skills/roomkit-integrate/references/evaluation.md) is written down. Until then
-   we don't know whether the skills help.
+1. **A first evaluation.** Five pairs of runs with and without roomkit-integrate. [The scripts](evaluations/README.md) are
+   there and were tried without a model. The runs need somebody's agent, and an independent reviewer. Until then we don't
+   know whether the skills help.
+
+2. **The other four steps of RK-02.** [They're specified](evaluations/tasks/RK-02/FUTURE.md), up to changing an old rule while keeping
+   what was stored under it. They're worth building once somebody has gone through the first two for real.
 
 ## Later
 
 - Engineroom with a caller that isn't a page, such as a terminal at a machine. For two pages,
   [the comparison](examples/makerroom-integrated/COMPARISON.md) says that it doesn't pay.
 - Fieldroom, once it has something on its default branch to try.
-- A skill for upgrades.
-- A runbook for a dependency upgrade that fails.
-- A weekly advisory run with newer versions of the packages.
+- Engineroom in the [downstream check](compatibility/README.md#look-for-what-broke), and the weekly run turned on, once the runs by hand have
+  shown that its findings can be trusted.
 
 ## Not planned
 

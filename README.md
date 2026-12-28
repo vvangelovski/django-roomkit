@@ -21,6 +21,8 @@ Nothing here runs in your application. There is no package to install, and nothi
 5. To prove that it holds when two people want the same thing, or send it twice, use
    [the testing skill](skills/roomkit-test/SKILL.md).
 
+6. Before you take a new version of a package, or go back to an old one, use [the upgrade skill](skills/roomkit-upgrade/SKILL.md).
+
 [Part of an AGENTS.md](templates/AGENTS.fragment.md) can go into the instructions of your own project.
 
 ## Maintain Django Rooms
@@ -52,10 +54,12 @@ exact head. A green pull request, an older success or a published release doesn'
 | Part | State |
 |---|---|
 | Health report | Works from fixtures and with the four repositories |
-| Skills [roomkit-plan](skills/roomkit-plan/SKILL.md), [roomkit-integrate](skills/roomkit-integrate/SKILL.md), [roomkit-test](skills/roomkit-test/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
+| Skills [roomkit-plan](skills/roomkit-plan/SKILL.md), [roomkit-integrate](skills/roomkit-integrate/SKILL.md), [roomkit-test](skills/roomkit-test/SKILL.md), [roomkit-upgrade](skills/roomkit-upgrade/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
+| [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the pair Frontroom and Backroom, and finds the one change that breaks it. By hand; a weekly run is only proposed |
 | Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
+| [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet |
 | Fieldroom | No example yet. It's a prototype |
 
 [What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).

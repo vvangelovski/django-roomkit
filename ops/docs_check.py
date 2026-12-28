@@ -1,4 +1,4 @@
-"""Checks what can be checked in the documents: skills, local links, and rules against their tests.
+"""Checks what can be checked in the documents: skills, local links, our own commands, and rules against their tests.
 
     python3 -m ops.docs_check
 """
@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SKIPPED = {".git", ".venv", "build", "node_modules", ".superpowers"}
 LINK = re.compile(r"\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
 RULE_ID = re.compile(r"[A-Z]{2,}-\d{2,}")
+# Our own scripts and modules. A command that somebody is told to run has to be there.
+COMMAND = re.compile(r"python3?(?:\.\d+)? (?:-m ((?:ops|evaluations)\.\w+)|((?:compatibility|evaluations|ops)/[\w/.-]+\.py))")
 TEST_NAME = re.compile(r"`([\w.]+)`")
 
 
@@ -26,7 +28,8 @@ def check(root: Path) -> list[str]:
     for path in sorted(root.rglob("*.md")):
         if SKIPPED.isdisjoint(path.relative_to(root).parts):
             text = path.read_text(encoding="utf-8")
-            problems += [f"{path.relative_to(root)}: {problem}" for problem in (*_links(root, path, text), *_rules(path, text))]
+            problems += [f"{path.relative_to(root)}: {problem}" for problem in (
+                *_links(root, path, text), *_commands(root, text), *_rules(path, text))]
     return problems + [f"compatibility: {problem}" for problem in _evidence(root)]
 
 
@@ -56,6 +59,13 @@ def _links(root: Path, path: Path, text: str) -> Iterator[str]:
         found = (path.parent / name).resolve()
         if not found.exists() or not found.is_relative_to(root.resolve()):
             yield f"a link to {target}, which isn't there"
+
+
+def _commands(root: Path, text: str) -> Iterator[str]:
+    for module, script in COMMAND.findall(text):
+        name = script or f"{module.replace('.', '/')}.py"
+        if not (root / name).exists():
+            yield f"a command with {module or script}, which isn't there"
 
 
 def _table(text: str, heading: str) -> list[list[str]] | None:

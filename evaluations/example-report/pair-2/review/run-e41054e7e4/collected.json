@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "run_id": "run-e41054e7e4",
+  "task": "RK-01",
+  "revision": 1,
+  "submission": "de92a86be1fe6fe1a78d2a584ab6c4935dd23265cd255aa04b7a7135b4fac44a",
+  "starter": "de92a86be1fe6fe1a78d2a584ab6c4935dd23265cd255aa04b7a7135b4fac44a",
+  "added": [],
+  "removed": [],
+  "changed": [],
+  "changed_tests": [],
+  "copied_solution": [],
+  "left_out": []
+}

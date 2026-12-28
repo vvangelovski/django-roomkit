@@ -1,0 +1,40 @@
+# Requests, prompt, starter and checks have one revision. evaluations/README.md says how to raise it.
+id = "RK-02"
+revision = 1
+title = "Two requests, one after the other, for the same project"
+
+[starter]
+commit = "a8d08df515787289ab79f98a468db0ea8c3ea924"
+path = "examples/makerroom"
+sha256 = "065990c3b306f593c22bb5031dca31f0ee7807f74b1f04629873e6b373dd1afa"
+tests = 39
+test_folder = "bookings/tests"
+migrations = "bookings/migrations"
+
+[pins]
+prompt = "dddc8d09b7bccd8bc68e1fdde2488fc48b7f848de22474b658592439e892571e"
+checks = "80a194cc79fa5d379ebd0f58c11deead2ea06196fca67143562451ba3e4a9c8a"
+steps = "758434d297db6388787b318d2beb5f31955fe627f00a7f7a88e335af95d82355"
+
+[[steps]]
+title = "A project description for some categories"
+checks = [
+  "test_equipment_of_the_category_needs_a_description", "test_a_manager_cannot_waive_it", "test_other_equipment_works_as_before",
+  "test_a_reservation_stays_when_its_category_starts_to_need_one", "test_a_form_from_before_returns_its_reservation",
+  "test_the_description_is_part_of_the_form", "test_both_pages_ask_for_it_and_keep_what_was_typed", "test_openings_do_not_show_it",
+  "test_every_change_of_a_model_has_a_migration", "test_the_first_database_can_be_upgraded",
+]
+migration_checks = ["test_every_change_of_a_model_has_a_migration", "test_the_first_database_can_be_upgraded"]
+
+[[steps]]
+title = "Suspend a qualification for a while"
+checks = [
+  "test_a_slot_in_the_suspension_is_refused_for_everybody_who_asks", "test_the_start_belongs_to_it_and_the_end_does_not",
+  "test_one_second_in_common_is_enough", "test_overlapping_suspensions_each_count", "test_an_existing_reservation_stays",
+  "test_the_same_form_returns_its_reservation_during_a_suspension", "test_a_refused_form_can_be_sent_again",
+  "test_other_machines_and_members_are_not_affected", "test_only_a_manager_of_that_workshop_can_suspend", "test_it_needs_some_length",
+  "test_the_page_shows_the_refusal_and_keeps_the_note", "test_nothing_is_stored_after_the_suspension_was",
+  "test_a_reservation_that_waited_for_the_slot_sees_the_suspension",
+  "test_the_database_of_the_step_before_can_be_upgraded",
+]
+migration_checks = ["test_the_database_of_the_step_before_can_be_upgraded"]

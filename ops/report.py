@@ -51,6 +51,12 @@ def to_markdown(report: dict) -> str:
             _count(repository["pull_requests"]),
             safe(repository["attention"]["action"]),
         ]) + " |")
+    if downstream := report.get("downstream"):
+        lines += ["", "## Downstream", "",
+                  "A repository whose own tests pass can still be in a combination that doesn't work. "
+                  f"Tried at {safe(downstream['observed_at'])} (UTC).", ""]
+        lines += [f"- {safe(finding['channel'])}: **{safe(finding['status'])}**. {safe(finding['statement'])}"
+                  for finding in downstream["findings"]]
     for repository in repositories:
         lines += ["", *_section(repository)]
     return "\n".join(lines) + "\n"

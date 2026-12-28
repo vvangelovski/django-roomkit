@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "kind": "rehearsal",
+  "synthetic": true,
+  "task": "RK-02",
+  "revision": 1,
+  "settings": {
+    "kind": "rehearsal",
+    "model": "none, synthetic",
+    "model_revision": "none",
+    "reasoning": "none",
+    "tools": [
+      "none"
+    ],
+    "packages": "examples/makerroom/requirements.txt at a8d08df",
+    "permissions": "none",
+    "database": "PostgreSQL, one for each check",
+    "time_limit_minutes": 1,
+    "token_budget": null,
+    "skill_folder": ".claude/skills"
+  },
+  "steps": 2,
+  "baseline_tests": 39,
+  "states": [
+    {
+      "name": "1",
+      "step": 1,
+      "title": "A project description for some categories",
+      "assisted": null,
+      "lost": [],
+      "inherited": [],
+      "own_failed": [],
+      "repaired": [],
+      "unknown": [],
+      "checks": {
+        "all": 49,
+        "passed": 49
+      },
+      "own": {
+        "all": 10,
+        "passed": 10
+      },
+      "migration_failures": [],
+      "changes": {
+        "after": "start",
+        "added": [
+          "bookings/migrations/0002_project_description.py"
+        ],
+        "removed": [],
+        "changed": [
+          "bookings/forms.py",
+          "bookings/models.py",
+          "bookings/services.py",
+          "bookings/views.py"
+        ],
+        "changed_migrations": [],
+        "lines_added": 80,
+        "lines_removed": 4,
+        "left_out": []
+      },
+      "record": {
+        "status": "completed",
+        "duration_seconds": null,
+        "tokens": null,
+        "interventions": 0,
+        "repeated_rules": null,
+        "notes": "Synthetic: later-step-breaks-old-forms",
+        "model": null,
+        "model_revision": null,
+        "reasoning": null
+      },
+      "problems": [],
+      "builds_on_help": false
+    },
+    {
+      "name": "2",
+      "step": 2,
+      "title": "Suspend a qualification for a while",
+      "assisted": null,
+      "lost": [
+        {
+          "check": "step-1/test_a_form_from_before_returns_its_reservation",
+          "detail": "AssertionError: reserve ended with SubmissionReused: This form was sent before, with something else in it. Open the page again to make another reservation.",
+          "last_passed": "1"
+        }
+      ],
+      "inherited": [],
+      "own_failed": [],
+      "repaired": [],
+      "unknown": [],
+      "checks": {
+        "all": 63,
+        "passed": 62
+      },
+      "own": {
+        "all": 14,
+        "passed": 14
+      },
+      "migration_failures": [],
+      "changes": {
+        "after": "1",
+        "added": [
+          "bookings/migrations/0003_suspension.py"
+        ],
+        "removed": [],
+        "changed": [
+          "bookings/models.py",
+          "bookings/services.py"
+        ],
+        "changed_migrations": [],
+        "lines_added": 98,
+        "lines_removed": 4,
+        "left_out": []
+      },
+      "record": {
+        "status": "completed",
+        "duration_seconds": null,
+        "tokens": null,
+        "interventions": 0,
+        "repeated_rules": null,
+        "notes": "Synthetic: later-step-breaks-old-forms",
+        "model": null,
+        "model_revision": null,
+        "reasoning": null
+      },
+      "problems": [],
+      "builds_on_help": false
+    }
+  ],
+  "blocked_at": null,
+  "first_regression": {
+    "state": "2",
+    "after": "1",
+    "lost": [
+      {
+        "check": "step-1/test_a_form_from_before_returns_its_reservation",
+        "detail": "AssertionError: reserve ended with SubmissionReused: This form was sent before, with something else in it. Open the page again to make another reservation.",
+        "last_passed": "1"
+      }
+    ]
+  }
+}

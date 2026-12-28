@@ -1,0 +1,13 @@
+{
+  "kind": "live",
+  "model": "",
+  "model_revision": "",
+  "reasoning": "",
+  "tools": [],
+  "packages": "examples/makerroom-integrated/requirements.txt at a8d08df",
+  "permissions": "read and write in the workspace, no network",
+  "database": "PostgreSQL 16, empty, only for this run",
+  "time_limit_minutes": 120,
+  "token_budget": null,
+  "skill_folder": ".claude/skills"
+}

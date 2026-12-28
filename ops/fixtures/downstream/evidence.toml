@@ -1,0 +1,19 @@
+# RC-4 as it was, so that new rows don't change the golden report.
+
+[[rows]]
+id = "RC-4"
+roomkit_commit = "a7c9c90ef1009f0754d600b55b179d445281fd1b"
+status = "integration-verified"
+date = 2026-12-28
+summary = "Makerroom with both: a manager in Backroom and a member on a Wagtail page race for one slot on PostgreSQL, and one gets it."
+scenarios = ["MR-01", "MR-02", "MR-03", "MR-04", "MR-05", "MR-06"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b9 from PyPI", frontroom = "0.1.0a1 from GitHub", wagtail = "8.1.1", psycopg = "3.3.11" }
+command = "cd examples/makerroom-integrated && MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python manage.py test -v 2"
+evidence = "compatibility/evidence/RC-4.txt"
+limitations = "The tests use Django's test client. A browser was tried apart from them, twice, with Chromium 159 only and Django's development server. No phone, no screen reader, no other browser. Backroom's commit is that of the tag v0.1.0b9, and the package from PyPI wasn't compared with it."
+[rows.revisions]
+"vvangelovski/frontroom" = "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
