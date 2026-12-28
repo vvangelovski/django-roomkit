@@ -102,6 +102,8 @@ def verify_pins(task: dict) -> None:
     actual = {"checks": checks_hash(task["folder"])}
     if (task["folder"] / "PROMPT.md").exists():
         actual["prompt"] = sha256((task["folder"] / "PROMPT.md").read_bytes())
+    if (task["folder"] / "steps").exists():
+        actual["steps"] = tree_hash(manifest(task["folder"] / "steps"))
     for name, digest in actual.items():
         if task["pins"].get(name) != digest:
             raise EvaluationError(

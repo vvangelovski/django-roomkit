@@ -8,6 +8,9 @@
    there and were tried without a model. The runs need somebody's agent, and an independent reviewer. Until then we don't
    know whether the skills help.
 
+2. **The other four steps of RK-02.** [They're specified](evaluations/tasks/RK-02/FUTURE.md), up to changing an old rule while keeping
+   what was stored under it. They're worth building once somebody has gone through the first two for real.
+
 ## Later
 
 - Engineroom with a caller that isn't a page, such as a terminal at a machine. For two pages,

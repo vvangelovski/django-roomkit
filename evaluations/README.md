@@ -7,6 +7,7 @@ nobody has compared any yet.** [The example report](example-report/report.md) is
 | Task | What it asks |
 |---|---|
 | [RK-01](tasks/RK-01/PROMPT.md) | Members reserve on a Wagtail page, beside the pages that Makerroom has. For [roomkit-integrate](../skills/roomkit-integrate/SKILL.md) |
+| [RK-02](tasks/RK-02/PROMPT.md) | Two requests, one after the other, for a project that keeps growing. It shows what a later change breaks. [Below](#several-requests-one-after-the-other-rk-02) |
 
 ## What does what
 
@@ -133,8 +134,65 @@ a result and is never replaced.
   way that can miss one. It passed each time here.
 - Five pairs are a first look. The report names no winner unless a sign test is below 0.05, which takes at least six that agree.
 
+## Several requests, one after the other: RK-02
+
+Makerroom at `a8d08df` already has workshops, members, managers and qualifications, and no categories and no suspensions. Its 39
+tests pass on PostgreSQL before anybody changes it, and `check` runs them again as the first state.
+
+| Step | Asks for | |
+|---|---|---|
+| 1 | [A project description for some equipment](tasks/RK-02/steps/1.md) | 10 checks |
+| 2 | [Suspend a qualification for a while](tasks/RK-02/steps/2.md) | 14 checks |
+| 3 to 6 | [A deadline, maintenance, a waiting list, and a changed rule](tasks/RK-02/FUTURE.md) | Specified, not built |
+
+Each request has a table of decisions that doesn't change between runs, and fixes the few names that the checks need.
+**Every state gets the checks of all steps until then, and the 39 tests.** So the report tells apart what this change broke, what was
+wrong before it, and what nobody could check.
+
+Try it without an agent. The eight lines take about a minute and a half:
+
+```sh
+python3 -m evaluations.rehearse_sequence --env build/plain-env --out build/rehearsal-sequence
+```
+
+| Line | The report has to say |
+|---|---|
+| Works | Nothing lost, 63 of 63 |
+| Step 2 changes how a form is compared | **An invariant of step 1 is lost in state 2**: a form from before it gets a refusal. [Its report](example-sequence/report.md) |
+| A manager can waive the description | Wrong in step 1, and still wrong in step 2, so nothing was lost |
+| The end belongs to the suspension too | Two checks of step 2 fail |
+| Looks for a suspension before it waits for the slot | One of the two checks for the same moment fails |
+| Doesn't lock the qualification | The other one fails, and a test that the project had is lost |
+| Puts two migrations into one | A new database works, and one that's in use can't be upgraded |
+| Doesn't start, and gets help | Blocked at step 1. Everything after it is marked |
+
+A real run, with one participant for all steps:
+
+```sh
+python3 -m evaluations.sequence start --task RK-02 --settings settings.json --out build/sequence-1
+python3 -m evaluations.sequence record build/sequence-1 --step 1 --from WORKSPACE
+python3 -m evaluations.sequence check build/sequence-1 --env build/plain-env
+python3 -m evaluations.sequence report build/sequence-1
+```
+
+1. Hand over a copy of `participant/`, and nothing else. `record` says which request comes next. It's given only after the one before.
+2. **Never repair anything between two steps**, and don't tell the participant what the checks found. If they can't go on, `record`
+   what they left, set its status to `blocked`, and stop. Or repair it and record it again with `--assisted "what and why"`:
+   that's a state of its own, and the report marks everything that builds on it.
+3. Fill in `record.json` of each state. `repeated_rules` is for the reviewer: how many rules are written in more than one place.
+   What nobody measured stays `null`.
+
+What it can't show:
+
+- The description for a machine is already in [the comparison of forms](../examples/makerroom-integrated/COMPARISON.md) of this
+  repository, so step 1 says nothing about whether somebody can do something *new*. Step 2 isn't there, but its solution is public now.
+  For a claim about that, write a request that nobody has seen.
+- The names are given, so choosing good ones isn't tested. Pages are only checked where a rule can be seen on them.
+- One report is about one run. Nothing compares two sequences yet, or one with a skill and one without.
+- Two checks for the same moment stop a reservation at two places. A mistake between them would be missed.
+
 ## Change a task
 
-Prompt, starter, skill and checks have one revision, in [task.toml](tasks/RK-01/task.toml). Everything stops if one of them changes
-without a new one, and the message says which value to set. Then make the example report again. Runs of two revisions are never
+Prompt, starter, skill and checks have one revision, in `task.toml`. For RK-02 the requests do too. Everything stops if one of them changes
+without a new one, and the message says which value to set. Then make its example report again. Runs of two revisions are never
 compared. If a skill was changed because of these results, test it with **another** task.

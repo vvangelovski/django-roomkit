@@ -69,6 +69,8 @@ def check_settings(settings: dict) -> dict:
 
 def prepare_pair(task: dict, settings: dict, out: Path, first: str | None = None) -> list[dict]:
     verify_pins(task)
+    if "skill" not in task:
+        raise EvaluationError(f"{task['id']} isn't about one skill. Use evaluations.sequence")
     if out.exists() and any(out.iterdir()):
         raise EvaluationError(f"{out} isn't empty, and nothing in it is overwritten. Choose a new folder.")
     first = first or secrets.choice(CONDITIONS)

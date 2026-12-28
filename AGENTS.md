@@ -13,7 +13,7 @@ python3 -m ops.docs_check
 
 They need Python 3.12 or newer, no packages and no network. The second needs the whole history (`git fetch --unshallow`),
 or it skips the tests of the starter. If you touch the checks of a task, run
-[the rehearsal](evaluations/README.md#try-it-without-an-agent) too. If you touch the example, run
+[the rehearsal](evaluations/README.md#try-it-without-an-agent) too, or [that of RK-02](evaluations/README.md#several-requests-one-after-the-other-rk-02). If you touch the example, run
 [its tests](examples/makerroom/README.md#tests) too, with PostgreSQL, and those of
 [the version with Backroom and Frontroom](examples/makerroom-integrated/README.md#tests), which uses the same service. That one has
 [a second way](examples/makerroom-integrated/README.md#through-engineroom), with Engineroom, for the same tests.
@@ -33,7 +33,8 @@ or it skips the tests of the starter. If you touch the checks of a task, run
 - A new skill answers a question that keeps coming up, and has a way to check its advice.
 
 - Don't change a skill because of a score and then use the same task to show that it's better.
-- What's in `evaluations/example-report` is synthetic. Results of real runs go somewhere else, and say which model it was.
+- What's in `evaluations/example-report` and `evaluations/example-sequence` is synthetic, and so are the patches in
+  `evaluations/tasks/RK-02/synthetic`. Results of real runs go somewhere else, and say which model it was.
 
 ## The health report
 
