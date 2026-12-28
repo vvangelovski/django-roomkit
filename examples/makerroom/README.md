@@ -36,7 +36,7 @@ To see a conflict, open "Reserve" as `ada` in one browser and as `ben` in anothe
 python manage.py test
 ```
 
-This uses SQLite and skips two tests, because SQLite has no row locks. **Without them, nothing is proven about two people
+This uses SQLite and skips [the races](bookings/tests/test_races.py), because SQLite has no row locks. **Without them, nothing is proven about two people
 at the same moment.** With a PostgreSQL that you can create databases on, all of them run:
 
 ```sh
@@ -50,6 +50,9 @@ The tests make a database `test_makerroom` and delete it again. `PGPORT` and `PG
 [The test](bookings/tests/test_races.py) locks the slot, sends a manager's and a member's request on connections of
 their own, and waits until PostgreSQL reports that both are blocked. Then it lets go. One gets the slot, and the other
 gets the form back with a message.
+
+The same file has a manager who loses the workshop while they reserve or cancel, in both orders.
+[racing.py](bookings/tests/racing.py) is the part that holds and waits.
 
 ## What to look at
 

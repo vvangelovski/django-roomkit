@@ -1,0 +1,10 @@
+{% extends "backroom/base.html" %}{% load backroom %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {# To the address without what came after it: there Backroom keeps how the list looked when it was opened. #}
+  <form method="post" action="{{ request.path }}" data-reserve>
+    {% csrf_token %}
+    {% form form %}
+    <button class="br-button br-button-primary">Reserve</button>
+  </form>
+{% endblock %}

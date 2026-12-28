@@ -1,0 +1,30 @@
+<h2>{{ value.heading }}</h2>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% if is_sent %}<p role="status">Your reservation is stored.</p>{% endif %}
+{# Only this part updates itself. What people fill in or press is beside it. #}
+<div id="openings-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+  <ul>
+    {% for slot in records %}
+    <li>{{ slot }}: {% if slot.taken %}Taken{% else %}Open{% endif %}</li>
+    {% empty %}
+    <li>There are no slots to reserve.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% if form %}
+  {% include "frontroom/form.html" with title="Reserve for yourself" button="Reserve" %}
+  {% if own %}
+  <h2>Your reservations</h2>
+  <ul>
+    {% for reservation in own %}
+    <li>
+      {{ reservation.slot }}
+      <form method="post" action="{% url 'cancel' reservation.pk %}" data-cancel>{% csrf_token %}<button>Cancel it</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<p>You are {{ request.user }}. <button>Log out</button></p></form>
+{% else %}
+  <p><a href="{% url 'wagtailadmin_login' %}?next={{ request.path|urlencode }}">Log in to reserve</a></p>
+{% endif %}

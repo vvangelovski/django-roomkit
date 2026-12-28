@@ -15,7 +15,7 @@ class PageTests(Seeded, TestCase):
         page = self.client.get("/")
         self.assertContains(page, "Taken")
         self.assertContains(page, "Open")
-        self.assertNotContains(page, "ada")
+        self.assertNoWord(page, "ada")
 
     def test_times_are_those_of_the_workshop(self):
         # 08:00 UTC, in Skopje and in Lisbon.
@@ -58,7 +58,7 @@ class PageTests(Seeded, TestCase):
         self.client.force_login(self.south_manager)
         page = self.client.get("/staff/reserve/")
         self.assertNotContains(page, "Laser cutter")
-        self.assertNotContains(page, "cleo")
+        self.assertNoWord(page, "cleo")
         response = self.post_staff(self.client)
         self.assertEqual(response.status_code, 200)
         self.assertIn("slot", response.context["form"].errors)
@@ -69,6 +69,20 @@ class PageTests(Seeded, TestCase):
         intent = uuid.uuid4()
         for _ in range(2):
             self.assertRedirects(self.post_member(self.client, submission_id=intent), "/")
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_mr_05_a_retry_after_losing_the_workshop_shows_nothing(self):
+        self.client.force_login(self.north_manager)
+        intent = uuid.uuid4()
+        self.assertRedirects(self.post_staff(self.client, submission_id=intent), "/")
+        self.north_manager.managed_workshops.clear()
+        self.assertEqual(self.post_staff(self.client, submission_id=intent).status_code, 403)
+        # With another workshop, the page is still theirs, and the record isn't.
+        self.north_manager.managed_workshops.add(self.south.machine.workshop)
+        page = self.post_staff(self.client, submission_id=intent)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "Laser cutter")
+        self.assertNoWord(page, "ada")
         self.assertEqual(Reservation.objects.count(), 1)
 
     def test_mr_06_an_old_page_loses_and_keeps_what_was_typed(self):

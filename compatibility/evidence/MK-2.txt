@@ -1,0 +1,43 @@
+Found 39 test(s).
+test_cancelling_needs_a_post_and_the_right_person (bookings.tests.test_pages.PageTests.test_cancelling_needs_a_post_and_the_right_person) ... ok
+test_mr_01_both_pages_refuse_a_qualification_that_ends_too_early (bookings.tests.test_pages.PageTests.test_mr_01_both_pages_refuse_a_qualification_that_ends_too_early) ... ok
+test_mr_02_both_pages_lead_to_one_reservation (bookings.tests.test_pages.PageTests.test_mr_02_both_pages_lead_to_one_reservation) ... ok
+test_mr_03_members_have_no_staff_page (bookings.tests.test_pages.PageTests.test_mr_03_members_have_no_staff_page) ... ok
+test_mr_03_the_member_is_who_is_logged_in (bookings.tests.test_pages.PageTests.test_mr_03_the_member_is_who_is_logged_in) ... ok
+test_mr_04_a_manager_neither_sees_nor_reserves_elsewhere (bookings.tests.test_pages.PageTests.test_mr_04_a_manager_neither_sees_nor_reserves_elsewhere) ... ok
+test_mr_05_a_retry_after_losing_the_workshop_shows_nothing (bookings.tests.test_pages.PageTests.test_mr_05_a_retry_after_losing_the_workshop_shows_nothing) ... ok
+test_mr_05_sending_the_form_twice_reserves_once (bookings.tests.test_pages.PageTests.test_mr_05_sending_the_form_twice_reserves_once) ... ok
+test_mr_06_an_old_page_loses_and_keeps_what_was_typed (bookings.tests.test_pages.PageTests.test_mr_06_an_old_page_loses_and_keeps_what_was_typed) ... ok
+test_times_are_those_of_the_workshop (bookings.tests.test_pages.PageTests.test_times_are_those_of_the_workshop) ... ok
+test_visitors_have_to_log_in_to_reserve (bookings.tests.test_pages.PageTests.test_visitors_have_to_log_in_to_reserve) ... ok
+test_visitors_see_openings_and_no_names (bookings.tests.test_pages.PageTests.test_visitors_see_openings_and_no_names) ... ok
+test_a_second_run_changes_nothing (bookings.tests.test_pages.SeedTests.test_a_second_run_changes_nothing) ... ok
+test_refuses_to_run_without_debug (bookings.tests.test_pages.SeedTests.test_refuses_to_run_without_debug) ... ok
+test_a_failure_halfway_leaves_nothing (bookings.tests.test_services.ClaimTests.test_a_failure_halfway_leaves_nothing) ... ok
+test_a_past_or_unpublished_slot_is_not_available (bookings.tests.test_services.ClaimTests.test_a_past_or_unpublished_slot_is_not_available) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (bookings.tests.test_services.ClaimTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_mr_02_a_second_reservation_is_a_conflict (bookings.tests.test_services.ClaimTests.test_mr_02_a_second_reservation_is_a_conflict) ... ok
+test_mr_02_the_database_refuses_a_second_claim (bookings.tests.test_services.ClaimTests.test_mr_02_the_database_refuses_a_second_claim) ... ok
+test_only_the_member_or_their_workshops_manager_can_cancel (bookings.tests.test_services.ClaimTests.test_only_the_member_or_their_workshops_manager_can_cancel) ... ok
+test_mr_01_a_qualification_for_another_workshop_does_not_count (bookings.tests.test_services.EligibilityTests.test_mr_01_a_qualification_for_another_workshop_does_not_count) ... ok
+test_mr_01_a_qualification_has_to_last_through_the_slot (bookings.tests.test_services.EligibilityTests.test_mr_01_a_qualification_has_to_last_through_the_slot) ... ok
+test_mr_01_staff_cannot_waive_it (bookings.tests.test_services.EligibilityTests.test_mr_01_staff_cannot_waive_it) ... ok
+test_mr_05_a_manager_who_lost_the_workshop_gets_nothing_from_a_retry (bookings.tests.test_services.ReplayTests.test_mr_05_a_manager_who_lost_the_workshop_gets_nothing_from_a_retry) ... ok
+test_mr_05_a_retry_after_cancelling_does_not_reserve_again (bookings.tests.test_services.ReplayTests.test_mr_05_a_retry_after_cancelling_does_not_reserve_again) ... ok
+test_mr_05_a_retry_for_oneself_still_works_after_leaving_the_workshop (bookings.tests.test_services.ReplayTests.test_mr_05_a_retry_for_oneself_still_works_after_leaving_the_workshop) ... ok
+test_mr_05_a_retry_returns_the_first_outcome (bookings.tests.test_services.ReplayTests.test_mr_05_a_retry_returns_the_first_outcome) ... ok
+test_mr_05_ids_belong_to_an_actor (bookings.tests.test_services.ReplayTests.test_mr_05_ids_belong_to_an_actor) ... ok
+test_mr_05_the_same_id_with_another_payload_is_refused (bookings.tests.test_services.ReplayTests.test_mr_05_the_same_id_with_another_payload_is_refused) ... ok
+test_mr_03_a_member_cannot_act_for_another (bookings.tests.test_services.ScopeTests.test_mr_03_a_member_cannot_act_for_another) ... ok
+test_mr_04_a_manager_cannot_act_in_another_workshop (bookings.tests.test_services.ScopeTests.test_mr_04_a_manager_cannot_act_in_another_workshop) ... ok
+test_mr_02_staff_and_a_member_race_for_the_last_slot (bookings.tests.test_races.RaceTests.test_mr_02_staff_and_a_member_race_for_the_last_slot) ... ok
+test_mr_05_a_double_click_reserves_once (bookings.tests.test_races.RaceTests.test_mr_05_a_double_click_reserves_once) ... ok
+test_a_manager_who_cancels_first_has_cancelled (bookings.tests.test_races.RevocationTests.test_a_manager_who_cancels_first_has_cancelled) ... ok
+test_a_manager_who_loses_the_workshop_first_cannot_cancel (bookings.tests.test_races.RevocationTests.test_a_manager_who_loses_the_workshop_first_cannot_cancel) ... ok
+test_a_manager_who_loses_the_workshop_first_cannot_reserve (bookings.tests.test_races.RevocationTests.test_a_manager_who_loses_the_workshop_first_cannot_reserve) ... ok
+test_a_manager_who_reserves_first_has_reserved (bookings.tests.test_races.RevocationTests.test_a_manager_who_reserves_first_has_reserved) ... ok
+test_a_member_can_cancel_while_their_manager_loses_the_workshop (bookings.tests.test_races.RevocationTests.test_a_member_can_cancel_while_their_manager_loses_the_workshop) ... ok
+A manager reserves one slot and cancels another, and loses the workshop, all at once. ... ok
+Ran 39 tests in 3.216s
+OK
+exit status 0

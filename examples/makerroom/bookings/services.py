@@ -1,9 +1,13 @@
-"""The only code that reserves and frees slots. Every page, for members and for staff, calls it."""
+"""The only code that reserves and frees slots. Every page, for members and for staff, calls it.
+
+Locks are always taken in this order, so that nobody waits in a circle: the slot, the actor's place among the
+workshop's managers, the qualification. Whoever takes a workshop away from a manager only needs the second.
+"""
 
 from django.db import IntegrityError, transaction
 
 from . import clock
-from .models import Qualification, Reservation, Slot, SlotClaim, Submission
+from .models import Qualification, Reservation, Slot, SlotClaim, Submission, Workshop
 
 
 class ReservationError(Exception):
@@ -36,7 +40,8 @@ def reserve(*, actor, member, slot_id, submission_id, note=""):
     """Reserves a slot for a member, who is the actor or somebody in a workshop that the actor manages.
 
     A repeated submission returns the first reservation as it is now. Only success is remembered: after a
-    conflict, the same form can be corrected and sent again.
+    conflict, the same form can be corrected and sent again. A manager who has lost the workshop gets
+    NotAvailable, also for what they reserved before.
     """
     payload = {"slot": slot_id, "member": member.pk, "note": note}
     if earlier := _earlier(actor, submission_id, payload):
@@ -51,7 +56,7 @@ def reserve(*, actor, member, slot_id, submission_id, note=""):
         # The same form may have been sent twice at once, and the other one is done now.
         if earlier := _earlier(actor, submission_id, payload):
             return earlier
-        if slot is None:
+        if slot is None or not _may_act_for(actor, member.pk, slot, lock=True):
             raise NotAvailable
         if SlotClaim.objects.filter(slot=slot).exists():
             raise SlotTaken
@@ -81,11 +86,10 @@ def reserve(*, actor, member, slot_id, submission_id, note=""):
 def cancel(*, actor, reservation_id):
     """Frees the slot. Cancelling again changes nothing."""
     with transaction.atomic():
+        slot = Slot.objects.select_for_update().filter(reservations=reservation_id).first()
         reservation = Reservation.objects.filter(pk=reservation_id).first()
-        if reservation is None or not _may_cancel(actor, reservation):
+        if slot is None or not _may_act_for(actor, reservation.member_id, slot, lock=True):
             raise NotAvailable
-        Slot.objects.select_for_update().get(pk=reservation.slot_id)
-        reservation.refresh_from_db()
         if reservation.status == Reservation.Status.CONFIRMED:
             SlotClaim.objects.filter(reservation=reservation).delete()
             reservation.status = Reservation.Status.CANCELLED
@@ -94,14 +98,29 @@ def cancel(*, actor, reservation_id):
         return reservation
 
 
-def _may_cancel(actor, reservation):
-    return reservation.member_id == actor.pk or Slot.objects.managed_by(actor).filter(pk=reservation.slot_id).exists()
+def _may_act_for(actor, member_id, slot, *, lock=False):
+    """Whether the actor is the member, or manages the workshop of the slot.
+
+    With a lock, nobody can take the workshop away from them before this transaction ends. Ask only after
+    locking the slot: an answer from before the wait may be out of date.
+    """
+    if actor.pk == member_id:
+        return True
+    managers = Workshop.managers.through.objects.filter(workshop=slot.machine.workshop_id, user=actor)
+    if lock:
+        managers = managers.select_for_update()
+    return bool(managers)
 
 
 def _earlier(actor, submission_id, payload):
-    submission = Submission.objects.select_related("reservation").filter(actor=actor, key=submission_id).first()
+    submission = Submission.objects.select_related("reservation__slot__machine").filter(
+        actor=actor, key=submission_id,
+    ).first()
     if submission is None:
         return None
+    reservation = submission.reservation
+    if not _may_act_for(actor, reservation.member_id, reservation.slot):
+        raise NotAvailable
     if submission.payload != payload:
         raise SubmissionReused
-    return submission.reservation
+    return reservation
