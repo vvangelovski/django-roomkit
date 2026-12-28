@@ -15,7 +15,8 @@
 - Fieldroom, once it has something on its default branch to try.
 - A skill for upgrades.
 - A runbook for a dependency upgrade that fails.
-- A weekly advisory run with newer versions of the packages.
+- Engineroom in the [downstream check](compatibility/README.md#look-for-what-broke), and the weekly run turned on, once the runs by hand have
+  shown that its findings can be trusted.
 
 ## Not planned
 

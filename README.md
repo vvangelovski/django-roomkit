@@ -53,6 +53,7 @@ exact head. A green pull request, an older success or a published release doesn'
 |---|---|
 | Health report | Works from fixtures and with the four repositories |
 | Skills [roomkit-plan](skills/roomkit-plan/SKILL.md), [roomkit-integrate](skills/roomkit-integrate/SKILL.md), [roomkit-test](skills/roomkit-test/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
+| [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the pair Frontroom and Backroom, and finds the one change that breaks it. By hand; a weekly run is only proposed |
 | Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |

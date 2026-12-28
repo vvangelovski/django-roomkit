@@ -43,4 +43,38 @@ Backroom, a visitor sees it on a Wagtail page and asks for it, and staff see tha
 RC-4 needs PostgreSQL. [Its README](../examples/makerroom-integrated/README.md#with-postgresql) has every step,
 and [those for RC-5](../examples/makerroom-integrated/README.md#through-engineroom).
 
+## Look for what broke
+
+A row is history. Whether the pair *still* works is another question, and `ops.downstream` asks it. It needs Python 3.12, Git,
+PyPI and GitHub, and a PostgreSQL on which it can make a database:
+
+```sh
+export MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres
+python3.12 -m ops.downstream --channel pinned --channel released --channel development --out build/downstream
+python3.12 -m ops.downstream --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream
+```
+
+| Channel | Tries | If it fails |
+|---|---|---|
+| `pinned` | The newest row with only these two that works | It's the environment, the probe or a package that isn't pinned |
+| `released` | The newest release of Frontroom, with what pip finds for it | Frontroom isn't on PyPI, so this is **unavailable** today. Its main branch doesn't take its place |
+| `development` | The heads of both default branches, as exact commits, with the pinned Django and Wagtail | See below |
+
+Two probes run, and neither stands in for the other: a new site with one form (SQLite), and
+[Makerroom with its race](probes/makerroom/run.py) (PostgreSQL). Both use Django's test client, not a browser. When one fails, the
+known good pair runs again in the same place, and then each change alone. Only then does the report say which change is enough.
+Even that doesn't say which project has to change.
+
+`resolution failed`, `packaging failed`, `setup failed` and `behavior differs` are found problems. `unavailable`, `timed out` and
+`no evidence` aren't, and never count as a regression or as a success.
+
+**An example.** The second command above is Frontroom one commit before a form could refuse while saving. pip installs it
+without a word, the version is the same `0.1.0a1`, `manage.py check` is content, and the small probe passes. In Makerroom,
+whoever loses a slot gets a server error. The smallest change that helps is one commit:
+`8f3fbb9cbb14a5b2ff78a843248749116567ce7b`. Row RC-2 is the other kind: pip refuses, and nothing ever ran.
+
+[The workflow](../.github/workflows/downstream.yml) does this by hand from GitHub's page, with read-only rights, and keeps the
+reports for 30 days. A weekly run is in it as a comment, for a maintainer to turn on. It never commits, opens an issue or
+blocks anything. `python3 -m ops.health … --downstream build/downstream/downstream.json` adds the findings to the health report.
+
 To add a row, run it from a commit, save the output in `evidence/`, and say in `limitations` what it doesn't show.

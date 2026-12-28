@@ -40,4 +40,5 @@ or it skips the tests of the starter. If you touch the checks of a task, run
 - Fixtures are made up, in `ops/fixtures`. The live mode uses the same code for everything but the request itself.
 - If the output changes on purpose, make the golden report again and read the difference:
   `python3 -m ops.health --fixture ops/fixtures/mixed --out ops/golden/mixed`
-- A change to the fields of `report.json` that could break a reader needs a new `SCHEMA_VERSION`.
+- The same for `ops/golden/downstream`: `python3 -m ops.downstream --probes ops/fixtures/downstream --out ops/golden/downstream`.
+- A change to the fields of `report.json` or `downstream.json` that could break a reader needs a new `SCHEMA_VERSION`.

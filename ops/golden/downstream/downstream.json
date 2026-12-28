@@ -1,0 +1,655 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T12:00:00Z",
+  "advisory": true,
+  "findings": [
+    {
+      "channel": "pinned",
+      "last_known_good": {
+        "row": "RC-4",
+        "date": "2026-12-28",
+        "packages": {
+          "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+          "backroom": "0.1.0b9",
+          "django": "5.2.20",
+          "wagtail": "8.1.1"
+        }
+      },
+      "packages": {
+        "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+        "backroom": "0.1.0b9",
+        "django": "5.2.20",
+        "wagtail": "8.1.1"
+      },
+      "probes": [
+        {
+          "probe": "frontroom_backroom",
+          "shows": "Publish, view, submit and read by staff, on a new site. Django's test client, SQLite",
+          "packages": {
+            "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+            "backroom": "0.1.0b9",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "works",
+          "reason": "Ran 6 tests in 1.000s.",
+          "failed_tests": [],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "package index",
+              "commit": null
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "SQLite 3.45.1",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "make a site",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "migrations",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "ok",
+              "seconds": 1.0
+            }
+          ],
+          "command": "python3.12 compatibility/probes/frontroom_backroom/run.py --frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 --backroom 0.1.0b9 --django 5.2.20 --wagtail 8.1.1"
+        },
+        {
+          "probe": "makerroom",
+          "shows": "Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser",
+          "packages": {
+            "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+            "backroom": "0.1.0b9",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "works",
+          "reason": "Ran 48 tests in 1.000s.",
+          "failed_tests": [],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "package index",
+              "commit": null
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "ok",
+              "seconds": 1.0
+            }
+          ],
+          "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 --backroom 0.1.0b9 --django 5.2.20 --wagtail 8.1.1"
+        }
+      ],
+      "comparison": [],
+      "changes": [],
+      "status": "works",
+      "statement": "Everything that the probes look at works."
+    },
+    {
+      "channel": "released",
+      "last_known_good": {
+        "row": "RC-4",
+        "date": "2026-12-28",
+        "packages": {
+          "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+          "backroom": "0.1.0b9",
+          "django": "5.2.20",
+          "wagtail": "8.1.1"
+        }
+      },
+      "packages": null,
+      "probes": [],
+      "comparison": [],
+      "changes": [],
+      "status": "unavailable",
+      "statement": "Not tried: frontroom isn't published on PyPI, and its main branch isn't a release. This is no regression."
+    },
+    {
+      "channel": "development",
+      "last_known_good": {
+        "row": "RC-4",
+        "date": "2026-12-28",
+        "packages": {
+          "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+          "backroom": "0.1.0b9",
+          "django": "5.2.20",
+          "wagtail": "8.1.1"
+        }
+      },
+      "packages": {
+        "frontroom": "61cc56bd7749c6f88cb00b47a963381d4764d732",
+        "backroom": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7",
+        "django": "5.2.20",
+        "wagtail": "8.1.1"
+      },
+      "probes": [
+        {
+          "probe": "frontroom_backroom",
+          "shows": "Publish, view, submit and read by staff, on a new site. Django's test client, SQLite",
+          "packages": {
+            "frontroom": "61cc56bd7749c6f88cb00b47a963381d4764d732",
+            "backroom": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "works",
+          "reason": "Ran 6 tests in 1.000s.",
+          "failed_tests": [],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "https://github.com/vvangelovski/django-backroom",
+              "commit": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "61cc56bd7749c6f88cb00b47a963381d4764d732"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "SQLite 3.45.1",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "make a site",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "migrations",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "ok",
+              "seconds": 1.0
+            }
+          ],
+          "command": "python3.12 compatibility/probes/frontroom_backroom/run.py --frontroom 61cc56bd7749c6f88cb00b47a963381d4764d732 --backroom d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7 --django 5.2.20 --wagtail 8.1.1"
+        },
+        {
+          "probe": "makerroom",
+          "shows": "Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser",
+          "packages": {
+            "frontroom": "61cc56bd7749c6f88cb00b47a963381d4764d732",
+            "backroom": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "behavior differs",
+          "reason": "6 of 48 tests failed.",
+          "failed_tests": [
+            "test_mr_01_a_qualification_has_to_last_until_the_exact_end",
+            "test_mr_02_a_member_loses_to_staff_and_is_told",
+            "test_mr_02_backroom_and_the_website_race_for_one_slot",
+            "test_mr_05_other_content_under_the_same_id_is_refused",
+            "test_mr_06_an_old_page_loses_and_keeps_what_was_typed",
+            "test_mr_08_a_refusal_says_nothing_about_who_was_first"
+          ],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "https://github.com/vvangelovski/django-backroom",
+              "commit": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "61cc56bd7749c6f88cb00b47a963381d4764d732"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "failed",
+              "seconds": 1.0
+            }
+          ],
+          "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --frontroom 61cc56bd7749c6f88cb00b47a963381d4764d732 --backroom d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7 --django 5.2.20 --wagtail 8.1.1"
+        }
+      ],
+      "comparison": [
+        {
+          "probe": "makerroom",
+          "shows": "Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser",
+          "packages": {
+            "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+            "backroom": "0.1.0b9",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "works",
+          "reason": "Ran 48 tests in 1.000s.",
+          "failed_tests": [],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "package index",
+              "commit": null
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "ok",
+              "seconds": 1.0
+            }
+          ],
+          "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 --backroom 0.1.0b9 --django 5.2.20 --wagtail 8.1.1"
+        },
+        {
+          "probe": "makerroom",
+          "shows": "Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser",
+          "packages": {
+            "frontroom": "61cc56bd7749c6f88cb00b47a963381d4764d732",
+            "backroom": "0.1.0b9",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "behavior differs",
+          "reason": "5 of 48 tests failed.",
+          "failed_tests": [
+            "test_mr_01_a_qualification_has_to_last_until_the_exact_end",
+            "test_mr_02_a_member_loses_to_staff_and_is_told",
+            "test_mr_05_other_content_under_the_same_id_is_refused",
+            "test_mr_06_an_old_page_loses_and_keeps_what_was_typed",
+            "test_mr_08_a_refusal_says_nothing_about_who_was_first"
+          ],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "package index",
+              "commit": null
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "61cc56bd7749c6f88cb00b47a963381d4764d732"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "failed",
+              "seconds": 1.0
+            }
+          ],
+          "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --frontroom 61cc56bd7749c6f88cb00b47a963381d4764d732 --backroom 0.1.0b9 --django 5.2.20 --wagtail 8.1.1"
+        },
+        {
+          "probe": "makerroom",
+          "shows": "Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser",
+          "packages": {
+            "frontroom": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+            "backroom": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7",
+            "django": "5.2.20",
+            "wagtail": "8.1.1"
+          },
+          "outcome": "works",
+          "reason": "Ran 48 tests in 1.000s.",
+          "failed_tests": [],
+          "installed": {
+            "python": "3.12.3",
+            "Django": {
+              "version": "5.2.20",
+              "source": "package index",
+              "commit": null
+            },
+            "wagtail": {
+              "version": "8.1.1",
+              "source": "package index",
+              "commit": null
+            },
+            "django-backroom": {
+              "version": "0.1.0b9",
+              "source": "https://github.com/vvangelovski/django-backroom",
+              "commit": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+            },
+            "frontroom": {
+              "version": "0.1.0a1",
+              "source": "https://github.com/vvangelovski/frontroom",
+              "commit": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+            }
+          },
+          "imported_from": {
+            "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+            "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+            "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+            "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+          },
+          "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+          "stages": [
+            {
+              "name": "install",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "what is imported",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "resolved packages",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "database",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "system check",
+              "status": "ok",
+              "seconds": 1.0
+            },
+            {
+              "name": "tests",
+              "status": "ok",
+              "seconds": 1.0
+            }
+          ],
+          "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 --backroom d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7 --django 5.2.20 --wagtail 8.1.1"
+        }
+      ],
+      "changes": [
+        {
+          "package": "frontroom",
+          "from": "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774",
+          "to": "61cc56bd7749c6f88cb00b47a963381d4764d732",
+          "outcome": "behavior differs"
+        },
+        {
+          "package": "backroom",
+          "from": "0.1.0b9",
+          "to": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7",
+          "outcome": "works"
+        }
+      ],
+      "status": "incompatible",
+      "statement": "makerroom: behavior differs. Changing only frontroom from 2dd068bbc96d to 61cc56bd7749 is enough: behavior differs. Going back to 2dd068bbc96d works. That's where to look first. It doesn't say which side has to change."
+    }
+  ]
+}
