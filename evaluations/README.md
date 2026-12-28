@@ -1,9 +1,10 @@
 # Does a skill change the result?
 
 The same task goes to two runs, one with a skill and one without. The same checks and a reviewer who doesn't know which is
-which look at both. These scripts prepare the runs, check what comes back, and compare. **They don't run an agent, and
-nobody has compared any yet.** [The example report](example-report/report.md) is a rehearsal with submissions made by hand.
-[The plan for the first five pairs](pilot/RK-01.md) is fixed, and [real results](results/README.md) will have a place of their own.
+which look at both. These scripts prepare the runs, check what comes back, and compare. **Nobody has
+compared any real runs yet.** [The example report](example-report/report.md) is a rehearsal with submissions made by hand.
+[The plan for the first five pairs](pilot/RK-01.md) is fixed, [one program](pilot/OPERATOR.md) does the operator's part of it in
+containers, and [real results](results/README.md) will have a place of their own.
 
 | Task | What it asks |
 |---|---|
