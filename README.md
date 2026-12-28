@@ -1,3 +1,5 @@
+<p><img src="logos/roomkit/icon.svg" width="96" alt="Roomkit logo"></p>
+
 # Roomkit
 
 Guides, agent skills and tested examples for building Django applications with
@@ -65,6 +67,8 @@ show that the packages work together or that a skill helps. The report says apar
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
 | [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet, and [the plan for the first five pairs](evaluations/pilot/RK-01.md) is fixed |
 | Fieldroom | No example yet. It's a prototype. [A small probe](compatibility/probes/fieldroom_snapshot/run.py) reads through its Django package |
+
+[The logos](logos/README.md) of Roomkit and the four projects are here too.
 
 [What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).
 
