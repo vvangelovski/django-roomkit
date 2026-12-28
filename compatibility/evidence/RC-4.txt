@@ -16,7 +16,7 @@
 }
 == tests with SQLite
 Found 39 test(s).
-Ran 39 tests in 5.781s
+Ran 39 tests in 5.978s
 OK (skipped=3)
 == tests with PostgreSQL 16.16
 Found 39 test(s).
@@ -59,9 +59,9 @@ test_who_acted_and_for_whom_are_both_kept (integration.tests.test_staff.StaffTes
 test_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing (integration.tests.test_races.RaceTests.test_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing) ... ok
 test_mr_02_backroom_and_the_website_race_for_one_slot (integration.tests.test_races.RaceTests.test_mr_02_backroom_and_the_website_race_for_one_slot) ... ok
 test_mr_05_one_form_twice_at_once_reserves_once (integration.tests.test_races.RaceTests.test_mr_05_one_form_twice_at_once_reserves_once) ... ok
-Ran 39 tests in 11.389s
+Ran 39 tests in 12.103s
 OK
-== node walkthrough.js, with PostgreSQL
+== node walkthrough.js, with PostgreSQL, at 6e82c2f, which differs only in tests
 1. A visitor sees the openings, no names, and no form.
 2. The manager opens the form in Backroom. It has this slot: Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00
 3. ben opens the page of the website and chooses the same slot.
@@ -70,7 +70,7 @@ OK
 6. They choose the other slot in the same form, and get it.
 7. The manager cancels ada's. ben's list shows the slot as open by itself, and what ben is typing stays.
 8. No script errors and no server errors. Chromium 159.0.8154.112.
-== node walkthrough.js website-first, with PostgreSQL
+== node walkthrough.js website-first, with PostgreSQL, at 6e82c2f
 1. A visitor sees the openings, no names, and no form.
 2. The manager opens the form in Backroom. It has this slot: Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00
 3. ben opens the page of the website and chooses the same slot.

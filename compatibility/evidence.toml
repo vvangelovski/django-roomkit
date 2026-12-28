@@ -72,7 +72,7 @@ revisions = {}
 
 [[rows]]
 id = "MK-2"
-roomkit_commit = "6e82c2f4e08442bfbea4e18a0b9a77a80e818b9b"
+roomkit_commit = "a7c9c90ef1009f0754d600b55b179d445281fd1b"
 status = "example-verified"
 date = 2026-12-28
 summary = "As MK-1, after managers who lose a workshop were stopped from finishing or repeating anything."
@@ -88,7 +88,7 @@ revisions = {}
 
 [[rows]]
 id = "RC-4"
-roomkit_commit = "6e82c2f4e08442bfbea4e18a0b9a77a80e818b9b"
+roomkit_commit = "a7c9c90ef1009f0754d600b55b179d445281fd1b"
 status = "integration-verified"
 date = 2026-12-28
 summary = "Makerroom with both: a manager in Backroom and a member on a Wagtail page race for one slot on PostgreSQL, and one gets it."

@@ -38,6 +38,6 @@ test_a_manager_who_loses_the_workshop_first_cannot_reserve (bookings.tests.test_
 test_a_manager_who_reserves_first_has_reserved (bookings.tests.test_races.RevocationTests.test_a_manager_who_reserves_first_has_reserved) ... ok
 test_a_member_can_cancel_while_their_manager_loses_the_workshop (bookings.tests.test_races.RevocationTests.test_a_member_can_cancel_while_their_manager_loses_the_workshop) ... ok
 A manager reserves one slot and cancels another, and loses the workshop, all at once. ... ok
-Ran 39 tests in 2.942s
+Ran 39 tests in 3.216s
 OK
 exit status 0
