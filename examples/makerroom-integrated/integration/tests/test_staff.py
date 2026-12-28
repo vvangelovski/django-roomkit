@@ -81,7 +81,7 @@ class StaffTests(Integrated, TestCase):
             with self.subTest(page.request["PATH_INFO"]):
                 self.assertIn(page.status_code, (200, 422))
                 for secret in ("Laser cutter", "North", "ada", "cleo", "Glue"):
-                    self.assertNotContains(page, secret, status_code=page.status_code)
+                    self.assertNoWord(page, secret)
 
     def test_mr_04_addresses_of_another_workshop_lead_nowhere(self):
         self.staff_sends(self.staff, self.open_staff(self.staff))
@@ -93,7 +93,7 @@ class StaffTests(Integrated, TestCase):
                 with self.subTest(model=model, page=page):
                     response = south.get(reverse(f"admin:bookings_{model}_{page}", args=[pk]), follow=True)
                     self.assertNotContains(response, "Laser cutter", status_code=response.status_code)
-                    self.assertNotContains(response, "ada", status_code=response.status_code)
+                    self.assertNoWord(response, "ada")
         for address in (self.reserve_address(), self.cancel_address(reservation)):
             response = south.post(address, {"csrfmiddlewaretoken": token}, follow=True)
             self.assertNotContains(response, "Laser cutter", status_code=response.status_code)
@@ -148,7 +148,7 @@ class StaffTests(Integrated, TestCase):
         self.north_manager.managed_workshops.clear()
         response = self.staff.post(self.reserve_address(), {**form, "member": self.ada.pk}, follow=True)
         self.assertNotContains(response, "Laser cutter")
-        self.assertNotContains(response, "ada")
+        self.assertNoWord(response, "ada")
         self.assertEqual(Reservation.objects.count(), 1)
 
     def test_there_is_no_way_around_the_service(self):

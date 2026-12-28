@@ -1,4 +1,5 @@
 import datetime
+import re
 import uuid
 from unittest import mock
 
@@ -32,6 +33,12 @@ class Seeded:
 
     def assertNothingStored(self):
         self.assertEqual((Reservation.objects.count(), SlotClaim.objects.count()), (0, 0))
+
+    def assertNoWord(self, response, *words):
+        """Also not in the source. Only as whole words, because a random ID can have "ada" in it."""
+        source = response.content.decode()
+        for word in words:
+            self.assertIsNone(re.search(rf"\b{re.escape(word)}\b", source), f"{word} is on the page")
 
     def post_member(self, client, **data):
         return client.post("/reserve/", {"slot": self.north.pk, "note": "", "submission_id": uuid.uuid4(), **data})

@@ -23,7 +23,7 @@ class MemberTests(Integrated, TestCase):
         self.assertContains(page, "Taken")
         self.assertContains(page, "Open")
         for secret in ("ada", "Glue", "north-manager", "submission_id"):
-            self.assertNotContains(page, secret)
+            self.assertNoWord(page, secret)
         self.assertContains(page, "/cms/login/?next=/")
 
     def test_an_unpublished_slot_is_nowhere(self):
@@ -67,7 +67,7 @@ class MemberTests(Integrated, TestCase):
         self.assertEqual(self.staff_sends(staff, opened, member=self.ben.pk).status_code, 302)
         response = self.member_sends(self.member, form)
         self.assertContains(response, "just been taken", status_code=422)
-        self.assertNotContains(response, "ben", status_code=422)
+        self.assertNoWord(response, "ben")
         self.assertOneWinner(self.ben, self.north_manager)
 
     def test_mr_03_the_member_is_who_is_logged_in(self):

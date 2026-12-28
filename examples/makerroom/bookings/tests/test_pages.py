@@ -15,7 +15,7 @@ class PageTests(Seeded, TestCase):
         page = self.client.get("/")
         self.assertContains(page, "Taken")
         self.assertContains(page, "Open")
-        self.assertNotContains(page, "ada")
+        self.assertNoWord(page, "ada")
 
     def test_times_are_those_of_the_workshop(self):
         # 08:00 UTC, in Skopje and in Lisbon.
@@ -58,7 +58,7 @@ class PageTests(Seeded, TestCase):
         self.client.force_login(self.south_manager)
         page = self.client.get("/staff/reserve/")
         self.assertNotContains(page, "Laser cutter")
-        self.assertNotContains(page, "cleo")
+        self.assertNoWord(page, "cleo")
         response = self.post_staff(self.client)
         self.assertEqual(response.status_code, 200)
         self.assertIn("slot", response.context["form"].errors)
@@ -82,7 +82,7 @@ class PageTests(Seeded, TestCase):
         page = self.post_staff(self.client, submission_id=intent)
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, "Laser cutter")
-        self.assertNotContains(page, "ada")
+        self.assertNoWord(page, "ada")
         self.assertEqual(Reservation.objects.count(), 1)
 
     def test_mr_06_an_old_page_loses_and_keeps_what_was_typed(self):
