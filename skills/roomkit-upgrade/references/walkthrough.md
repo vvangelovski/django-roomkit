@@ -48,10 +48,10 @@ from earlier the same day.
 python3.12 -m ops.downstream --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream
 ```
 
-It runs the failing probe again with the versions that work, in the same place, and then with only this one changed:
+It runs the failing probe again, and once with the versions that work, in the same place. Then it tries each change alone, and each
+package going back alone. Only one changed here, so those are the same runs. The end of what it says, with the versions shortened:
 
-> makerroom: behavior differs. Changing only frontroom from 2dd068bbc96d to 61cc56bd7749 is enough: behavior differs. Going back to
-> 2dd068bbc96d works.
+> Verified recovery: the failing combination with only frontroom going back from 61cc56b to 2dd068b works in every probe.
 
 **The first that fails and the last that works.** Try the commit after it:
 

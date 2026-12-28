@@ -5,13 +5,15 @@
     python3 -m ops.downstream --probes RESULTS --out build/downstream      # without a network, from stored results
 
 Advisory: it reads and reports. Exit status: 0 if nothing is known to be broken, also if a channel isn't available;
-1 if a combination doesn't work or couldn't be judged; 2 if the input is invalid.
+1 if a combination doesn't work or couldn't be judged; 2 if the input is invalid, and then there's no report.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime
+import functools
+import hashlib
 import http.client
 import json
 import os
@@ -26,10 +28,11 @@ from pathlib import Path
 
 from ops.classify import SHA
 from ops.evidence import EvidenceError, load_evidence
-from ops.report import safe
+from ops.report import remove, safe, write_files
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+FILES = ("downstream.json", "downstream.md")
 CHANNELS = ("pinned", "released", "development")
 PACKAGES = {"frontroom": "vvangelovski/frontroom", "backroom": "vvangelovski/django-backroom"}
 ON_INDEX = {"frontroom": "frontroom", "backroom": "django-backroom", "django": "Django", "wagtail": "wagtail"}
@@ -49,17 +52,22 @@ PROBES = {
 
 WORKS, RESOLUTION, PACKAGING, SETUP = "works", "resolution failed", "packaging failed", "setup failed"
 BEHAVIOR, TIMED_OUT, UNAVAILABLE, NO_EVIDENCE = "behavior differs", "timed out", "unavailable", "no evidence"
+INFRASTRUCTURE, OTHER_VERSION = "infrastructure failed", "unexpected version"
 BROKEN = {RESOLUTION, PACKAGING, SETUP, BEHAVIOR}
+# What a probe or a channel can come to. The worst one of the probes is that of the channel.
+STATUSES = ("incompatible", "inconclusive", "unknown", "unavailable", "works")
 
 # The first that fits. Network troubles make pip say "no matching distribution" too, so they come first.
 INSTALL_ERRORS = (
-    (UNAVAILABLE, r"Temporary failure in name resolution|Could not resolve host|NewConnectionError|ProxyError|ConnectTimeout"
-                  r"|Read timed out|unable to access|Connection (?:refused|reset)|HTTP error 5\d\d|SSLError"),
+    (INFRASTRUCTURE, r"Temporary failure in name resolution|Could not resolve host|NewConnectionError|ProxyError|ConnectTimeout"
+                     r"|Read timed out|unable to access|Connection (?:refused|reset)|HTTP error 5\d\d|SSLError|No space left on device"),
     (UNAVAILABLE, r"not our ref|reference is not a tree|did not match any file|couldn't find remote ref|Repository not found"),
-    (RESOLUTION, r"ResolutionImpossible|conflicting dependencies|No matching distribution found|requires a different Python"),
+    (RESOLUTION, r"ResolutionImpossible|conflicting dependencies|requires a different [Pp]ython|require a different python version"
+                 r"|No matching distribution found"),
     (PACKAGING, r"metadata-generation-failed|Failed (?:to build|building)|does not appear to be a Python project"
                 r"|subprocess-exited-with-error|inconsistent (?:name|version)"),
 )
+NO_DATABASE = r"connection to server (?:at|on) .* failed|No space left on device"
 
 
 class DownstreamError(ValueError):
@@ -68,6 +76,10 @@ class DownstreamError(ValueError):
 
 class NotAvailable(Exception):
     """There's nothing to try, which says nothing about whether it would work."""
+
+
+class Unreachable(NotAvailable):
+    """Nobody could say whether there is, because the place to ask didn't answer."""
 
 
 # What a probe's result means.
@@ -85,17 +97,24 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
         if last["kind"] == "install":
             for outcome, pattern in INSTALL_ERRORS:
                 if found := re.search(rf"^.*(?:{pattern}).*$", output, re.MULTILINE):
+                    if outcome == RESOLUTION and _not_published(output, wanted):
+                        outcome = UNAVAILABLE
                     return _outcome(outcome, found[0].strip()[:300])
             return _outcome(NO_EVIDENCE, "The installation failed for a reason that isn't known here. Read its output.")
+        # With another version than the one that was asked for, a failure says nothing about that one.
+        if result.get("installed") and (other := _other_source(result["installed"], wanted)):
+            return _outcome(OTHER_VERSION, other)
         if last["kind"] == "tests" and (ran := re.search(r"^Ran (\d+) tests?", output, re.MULTILINE)):
             failed = sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+) \(", output, re.MULTILINE)))
             if failed:
                 return _outcome(BEHAVIOR, f"{len(failed)} of {ran[1]} tests failed.", failed)
+        if found := re.search(rf"^.*(?:{NO_DATABASE}).*$", output, re.MULTILINE):
+            return _outcome(INFRASTRUCTURE, found[0].strip()[:300])
         return _outcome(SETUP, f"It didn't get past: {last['name']}. {_last_error(output)}".strip())
     if not result.get("complete") or last["kind"] != "tests":
         return _outcome(NO_EVIDENCE, f"The probe ended after: {last['name']}, before any test.")
     if other := _other_source(result.get("installed") or {}, wanted):
-        return _outcome(NO_EVIDENCE, other)
+        return _outcome(OTHER_VERSION, other)
     # The whole run passed, so a test that began and wasn't skipped is one that passed. What it logs can hide its "ok".
     missing = [name for name in PROBES[probe]["tests"]
                if not re.search(rf"^{name} \(", output, re.MULTILINE)
@@ -107,6 +126,14 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
 
 def _outcome(outcome: str, reason: str, failed: list[str] | None = None) -> dict:
     return {"outcome": outcome, "reason": reason, "failed_tests": failed or []}
+
+
+def _not_published(output: str, wanted: dict[str, str]) -> bool:
+    """Whether what's missing is what was asked for itself, and not something that it needs."""
+    found = re.search(r"No matching distribution found for ([\w.-]+)(?:==(\S+))?\s*$", output, re.MULTILINE)
+    if not found or re.search(r"different python", output, re.IGNORECASE):
+        return False
+    return any(ON_INDEX[name].lower() == found[1].lower() and value == (found[2] or "any") for name, value in wanted.items())
 
 
 def _last_error(output: str) -> str:
@@ -153,9 +180,9 @@ def latest_release(name: str) -> str:
         error.close()
         if error.code == 404:
             raise NotAvailable(f"{name} isn't published on PyPI, and its main branch isn't a release") from None
-        raise NotAvailable(f"PyPI answered {error.code} for {name}") from None
+        raise Unreachable(f"PyPI answered {error.code} for {name}") from None
     except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
-        raise NotAvailable(f"PyPI couldn't be read for {name}") from None
+        raise Unreachable(f"PyPI couldn't be read for {name}") from None
     if not re.fullmatch(r"\d[0-9a-z.]*", str(version)):
         raise NotAvailable(f"PyPI gave no usable version for {name}")
     return version
@@ -166,10 +193,10 @@ def head_of(slug: str) -> str:
         result = subprocess.run(["git", "ls-remote", f"https://github.com/{slug}", "HEAD"], capture_output=True, text=True,
                                 timeout=60, check=False, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
     except (OSError, subprocess.TimeoutExpired):
-        raise NotAvailable(f"the head of {slug} couldn't be read") from None
+        raise Unreachable(f"the head of {slug} couldn't be read") from None
     sha = result.stdout.partition("\t")[0]
     if result.returncode or not SHA.fullmatch(sha):
-        raise NotAvailable(f"the head of {slug} couldn't be read")
+        raise Unreachable(f"the head of {slug} couldn't be read")
     return sha
 
 
@@ -185,6 +212,13 @@ def resolve(channel: str, good: dict, release: Callable = latest_release, head: 
     return {**good["packages"], **{name: head(slug) for name, slug in PACKAGES.items()}}
 
 
+def own_revision() -> str:
+    """The probes are part of what's tested, so a report says which ones they were."""
+    answers = [subprocess.run(["git", "-C", str(ROOT), *arguments], capture_output=True, text=True, check=False).stdout.strip()
+               for arguments in (["rev-parse", "HEAD"], ["status", "--porcelain"])]
+    return f"{answers[0] or 'unknown'}{' with changes' if answers[1] else ''}"
+
+
 # Running and comparing.
 
 
@@ -196,21 +230,18 @@ def command(probe: str, packages: dict[str, str]) -> list[str]:
 
 
 class Runner:
-    """Runs a probe once for each combination, however often it's asked for."""
+    """Runs a probe in an environment that's made for it and deleted afterwards."""
 
     def __init__(self, timeout: float, python: str = sys.executable) -> None:
-        self.timeout, self.python, self.done = timeout, python, {}
+        self.timeout, self.python = timeout, python
 
-    def __call__(self, probe: str, packages: dict[str, str]) -> dict | None:
-        key = (probe, *sorted(packages.items()))
-        if key not in self.done:
-            print(f"Trying {probe} with {', '.join(f'{n} {v[:12]}' for n, v in packages.items())}", flush=True)
-            with tempfile.TemporaryDirectory(prefix="roomkit-downstream-") as folder:
-                target = Path(folder) / "result.json"
-                parts = [self.python, *command(probe, packages)[1:], "--json", str(target), "--timeout", str(self.timeout)]
-                subprocess.run(parts, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-                self.done[key] = json.loads(target.read_text()) if target.exists() else None
-        return self.done[key]
+    def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict | None:
+        print(f"Trying {probe} with {', '.join(f'{n} {v[:12]}' for n, v in packages.items())}{', once more' if again else ''}", flush=True)
+        with tempfile.TemporaryDirectory(prefix="roomkit-downstream-") as folder:
+            target = Path(folder) / "result.json"
+            parts = [self.python, *command(probe, packages)[1:], "--json", str(target), "--timeout", str(self.timeout)]
+            subprocess.run(parts, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+            return json.loads(target.read_text()) if target.exists() else None
 
 
 class Stored:
@@ -223,8 +254,9 @@ class Stored:
         except (OSError, ValueError) as error:
             raise DownstreamError(f"{folder} can't be read: {error}") from error
 
-    def __call__(self, probe: str, packages: dict[str, str]) -> dict | None:
-        return next((item["result"] for item in self.items if item["probe"] == probe and item["packages"] == packages), None)
+    def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict | None:
+        return next((item["result"] for item in self.items if item["probe"] == probe and item["packages"] == packages
+                     and item.get("again", False) == again), None)
 
     def head(self, slug: str) -> str:
         return self._answer(slug)
@@ -234,23 +266,36 @@ class Stored:
 
     def _answer(self, name: str) -> str:
         found = self.channels.get(name, {"error": f"{name} couldn't be read"})
+        if "missing" in found:
+            raise NotAvailable(found["missing"])
         if "error" in found:
-            raise NotAvailable(found["error"])
+            raise Unreachable(found["error"])
         return found["value"]
 
 
-def attempt(run: Callable, probe: str, packages: dict[str, str]) -> dict:
-    result = run(probe, packages)
-    installed = {name: {key: value for key, value in item.items() if key != "file"} if isinstance(item, dict) else item
-                 for name, item in ((result or {}).get("installed") or {}).items()}
-    imported = {name: re.sub(r"^.*?/(?=env/)", "", item["file"]) for name, item in ((result or {}).get("installed") or {}).items()
-                if isinstance(item, dict)}
-    return {
-        "probe": probe, "shows": PROBES[probe]["shows"], "packages": packages, **classify(probe, result, packages),
-        "installed": installed, "imported_from": imported, "database": _database(result),
-        "stages": [{key: stage[key] for key in ("name", "status", "seconds")} for stage in (result or {}).get("stages", [])],
-        "command": PROBES[probe].get("needs", "") + " ".join(command(probe, packages)),
-    }
+class Runs:
+    """Every run of this report, once each, however often it's asked for."""
+
+    def __init__(self, run: Callable) -> None:
+        self.run, self.done = run, {}
+
+    def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict:
+        packages = {name: packages[name] for name in ON_INDEX}
+        digest = hashlib.sha256(json.dumps(packages).encode()).hexdigest()[:8]
+        name = f"{probe}-{digest}{'-again' if again else ''}"
+        if name not in self.done:
+            result = self.run(probe, packages, again)
+            installed = {key: item if isinstance(item, str) else {part: value for part, value in item.items() if part != "file"}
+                         for key, item in ((result or {}).get("installed") or {}).items()}
+            imported = {key: re.sub(r"^.*?/(?=env/)", "", item["file"])
+                        for key, item in ((result or {}).get("installed") or {}).items() if isinstance(item, dict)}
+            self.done[name] = {
+                "id": name, "probe": probe, "packages": packages, **classify(probe, result, packages),
+                "installed": installed, "imported_from": imported, "database": _database(result),
+                "stages": [{key: stage[key] for key in ("name", "status", "seconds")} for stage in (result or {}).get("stages", [])],
+                "command": PROBES[probe].get("needs", "") + " ".join(command(probe, packages)),
+            }
+        return self.done[name]
 
 
 def _database(result: dict | None) -> str | None:
@@ -259,64 +304,154 @@ def _database(result: dict | None) -> str | None:
     return found[1] if found else None
 
 
-def examine(channel: str, good: dict, run: Callable, resolver: Callable) -> dict:
-    finding = {"channel": channel, "last_known_good": good, "packages": None, "probes": [], "comparison": [], "changes": []}
+def short(run: dict) -> dict:
+    return {"run": run["id"], "outcome": run["outcome"]}
+
+
+def examine(channel: str, good: dict, runs: Runs, resolver: Callable) -> dict:
+    finding = {"channel": channel, "last_known_good": good, "packages": None, "probes": [], "recoveries": []}
     try:
         packages = resolver()
     except NotAvailable as error:
-        return {**finding, "status": "unavailable", "statement": f"Not tried: {error}. This is no regression."}
-    finding["packages"] = packages
-    finding["probes"] = [attempt(run, probe, packages) for probe in PROBES]
-    broken = [item for item in finding["probes"] if item["outcome"] in BROKEN]
-    if not broken:
-        unsure = [item for item in finding["probes"] if item["outcome"] != WORKS]
-        if not unsure:
-            return {**finding, "status": "works", "statement": "Everything that the probes look at works."}
-        status = "unavailable" if all(item["outcome"] == UNAVAILABLE for item in unsure) else "unknown"
-        return {**finding, "status": status, "statement": "This shows no regression, and it doesn't show that all of it works. "
-                + " ".join(f"{item['probe']}: {item['outcome']}." for item in unsure)}
-
-    first = broken[0]
-    different = [name for name in packages if packages[name] != good["packages"][name]]
-    if not different:
-        return {**finding, "status": "unknown", "statement":
-                f"The known good versions of {good['row']} don't work here ({first['probe']}: {first['outcome']}). Look at the "
-                "environment, the probe and the packages that aren't pinned before you suspect a project."}
-    baseline = attempt(run, first["probe"], good["packages"])
-    finding["comparison"].append(baseline)
-    if baseline["outcome"] != WORKS:
-        return {**finding, "status": "unknown", "statement":
-                f"{first['probe']}: {first['outcome']}. The known good versions didn't work either in this run "
-                f"({baseline['outcome']}), so this doesn't show a regression."}
-    # One change at a time from what works. The other packages stay as they were.
-    for name in different:
-        one = {**good["packages"], name: packages[name]}
-        result = first if one == packages else attempt(run, first["probe"], one)
-        if result is not first:
-            finding["comparison"].append(result)
-        finding["changes"].append({"package": name, "from": good["packages"][name], "to": packages[name],
-                                   "outcome": result["outcome"]})
-    alone = [item for item in finding["changes"] if item["outcome"] in BROKEN]
-    if len(alone) == 1:
-        change = alone[0]
-        text = (f"Changing only {change['package']} from {change['from'][:12]} to {change['to'][:12]} is enough: {change['outcome']}. "
-                f"Going back to {change['from'][:12]} works. That's where to look first. It doesn't say which side has to change.")
-    elif alone:
-        text = f"{len(alone)} changes fail each on its own: {', '.join(item['package'] for item in alone)}."
-    elif all(item["outcome"] == WORKS for item in finding["changes"]):
-        text = "No change fails alone, so it's the combination."
+        return {**finding, "status": "unknown" if isinstance(error, Unreachable) else "unavailable",
+                "statement": f"Not tried: {error}. This is no regression."}
+    packages = {name: packages[name] for name in ON_INDEX}
+    probes = [diagnose(name, packages, good["packages"], runs) for name in sorted(PROBES)]
+    recoveries = recover(probes, runs)
+    status = min((item["status"] for item in probes), key=STATUSES.index)
+    if status == "works":
+        words = ["Everything that the probes look at works."]
     else:
-        text = "The changes couldn't all be tried alone, so it isn't known which one it is."
-    return {**finding, "status": "incompatible", "statement": f"{first['probe']}: {first['outcome']}. {text}"}
+        words = [f"{item['probe']}: {item['statement']}" for item in probes]
+        if status != "incompatible":
+            words.append("This shows no regression, and it doesn't show that all of it works.")
+        words += recovered(probes, recoveries)
+    return {**finding, "packages": packages, "probes": probes, "recoveries": recoveries, "status": status, "statement": " ".join(words)}
+
+
+def diagnose(probe: str, packages: dict[str, str], good: dict[str, str], runs: Runs) -> dict:
+    """One probe, by itself. Another one can fail for another reason."""
+    first = runs(probe, packages)
+    finding = {"probe": probe, "shows": PROBES[probe]["shows"], "status": "unknown", "statement": "", "candidate": short(first),
+               "again": None, "baseline": None, "changes": [], "failed_both_times": [], "failed_once": []}
+
+    def end(status: str, statement: str) -> dict:
+        return finding | {"status": status, "statement": statement}
+
+    if first["outcome"] == WORKS:
+        return end("works", "works.")
+    if first["outcome"] not in BROKEN:
+        return end("unavailable" if first["outcome"] == UNAVAILABLE else "unknown", f"{first['outcome']}. {_sentence(first['reason'])}")
+    baseline = first if packages == good else runs(probe, good)
+    finding["baseline"] = short(baseline)
+    if baseline["outcome"] != WORKS:
+        return end("inconclusive", f"{first['outcome']}. The baseline is inconclusive: the known good versions don't work here either "
+                                   f"({baseline['outcome']}). Look at the environment, the probe and the packages that aren't pinned.")
+
+    # From here on only exact versions, so that every run can be repeated.
+    exact = {name: _installed_version(first, name) or value if value == "any" else value for name, value in packages.items()}
+    again = runs(probe, exact, exact == packages)
+    finding["again"] = short(again)
+    both = sorted({*first["failed_tests"]} & {*again["failed_tests"]})
+    finding |= {"failed_both_times": both, "failed_once": sorted({*first["failed_tests"]} ^ {*again["failed_tests"]})}
+    if again["outcome"] != first["outcome"] or (first["failed_tests"] and not both):
+        return end("unknown", f"{first['outcome']}, but the same failure didn't come back in a second run ({again['outcome']}). "
+                              "It can be a matter of luck, or of a package that isn't named here.")
+    different = [name for name in exact if exact[name] != good[name]]
+    for name in different:
+        alone, reverted = {**good, name: exact[name]}, {**exact, name: good[name]}
+        finding["changes"].append({
+            "package": name, "from": good[name], "to": exact[name],
+            "alone": short(first if alone == packages else runs(probe, alone)), "reverted": short(runs(probe, reverted)),
+        })
+    return end("incompatible", f"{first['outcome']}, twice, and the known good versions work here. {_causes(finding['changes'])}")
+
+
+def _causes(changes: list[dict]) -> str:
+    """What was shown on the working baseline, and nothing about going back."""
+    words = [f"Changing only {item['package']} from {item['from']} to {item['to']} is enough to break it ({item['alone']['outcome']})."
+             for item in changes if item["alone"]["outcome"] in BROKEN]
+    unsure = [item for item in changes if item["alone"]["outcome"] not in {*BROKEN, WORKS}]
+    words += [f"{item['package']} alone couldn't be judged ({item['alone']['outcome']})." for item in unsure]
+    if not words:
+        words = ["No change fails alone, so it's the combination."]
+    # For what breaks it alone, somebody will want to go back. The answer isn't always yes.
+    for item in changes:
+        if item["alone"]["outcome"] in BROKEN and item["reverted"]["outcome"] in BROKEN:
+            words.append(f"Going back only on {item['package']} doesn't recover it ({item['reverted']['outcome']}).")
+        elif item["alone"]["outcome"] in BROKEN and item["reverted"]["outcome"] != WORKS:
+            words.append(f"Going back only on {item['package']} wasn't shown to recover it ({item['reverted']['outcome']}).")
+    return " ".join(words)
+
+
+def recover(probes: list[dict], runs: Runs) -> list[dict]:
+    """The failing combination with one package taken back, on every probe, if that helps at least one of them."""
+    found = {}
+    for item in probes:
+        for change in item["changes"]:
+            if change["reverted"]["outcome"] == WORKS:
+                packages = runs.done[change["reverted"]["run"]]["packages"]
+                found.setdefault((change["package"], change["to"], change["from"], json.dumps(packages)), packages)
+    recoveries = []
+    for (name, before, after, _), packages in sorted(found.items(), key=lambda item: ([*ON_INDEX].index(item[0][0]), item[0])):
+        ends = {item["probe"]: short(runs(item["probe"], packages)) for item in probes}
+        recoveries.append({"package": name, "from": before, "to": after, "probes": ends,
+                           "complete": all(end["outcome"] == WORKS for end in ends.values())})
+    return recoveries
+
+
+def recovered(probes: list[dict], recoveries: list[dict]) -> list[str]:
+    if not any(item["status"] == "incompatible" for item in probes):
+        return []
+    words = []
+    for item in recoveries:
+        ends = ", ".join(f"{name}: {end['outcome']}" for name, end in item["probes"].items())
+        what = f"the failing combination with only {item['package']} going back from {item['from']} to {item['to']}"
+        words.append(f"Verified recovery: {what} works in every probe ({ends})." if item["complete"]
+                     else f"Not a recovery of everything: {what} gives {ends}.")
+    if not any(item["complete"] for item in recoveries):
+        words.append("No single package going back recovers every probe, as far as that was tried.")
+    return [*words, "This doesn't say which side has to change."]
+
+
+def _sentence(text: str) -> str:
+    return text if text.endswith(".") else f"{text}."
+
+
+def _installed_version(run: dict, name: str) -> str | None:
+    return (run["installed"].get(ON_INDEX[name]) or {}).get("version")
 
 
 def build(channels: list[str], rows: list[dict], run: Callable, observed_at: str, *, release: Callable = latest_release,
-          head: Callable = head_of, custom: dict[str, str] | None = None) -> dict:
-    good = known_good(rows)
-    findings = [examine(name, good, run, lambda name=name: resolve(name, good, release, head)) for name in channels]
+          head: Callable = head_of, custom: dict[str, str] | None = None, roomkit: str | None = None) -> dict:
+    good, runs, resolved = known_good(rows), Runs(run), {}
+
+    def once(ask: Callable) -> Callable:
+        """A branch can move while this runs, so every channel gets the same answer, and the report has it."""
+        @functools.cache
+        def answer(name: str) -> str | NotAvailable:
+            try:
+                found = ask(name)
+                resolved[name] = {"value": found}
+            except NotAvailable as error:
+                found = error
+                resolved[name] = {"error" if isinstance(error, Unreachable) else "missing": str(error)}
+            return found
+
+        def give(name: str) -> str:
+            if isinstance(found := answer(name), NotAvailable):
+                raise found
+            return found
+
+        return give
+
+    release, head = once(release), once(head)
+    findings = [examine(name, good, runs, lambda name=name: resolve(name, good, release, head)) for name in channels]
     if custom:
-        findings.append(examine("chosen", good, run, lambda: {**good["packages"], **custom}))
-    return {"schema_version": SCHEMA_VERSION, "observed_at": observed_at, "advisory": True, "findings": findings}
+        findings.append(examine("chosen", good, runs, lambda: {**good["packages"], **custom}))
+    return {"schema_version": SCHEMA_VERSION, "observed_at": observed_at, "advisory": True, "roomkit": roomkit,
+            "resolved": dict(sorted(resolved.items())),
+            "findings": findings, "runs": [runs.done[name] for name in sorted(runs.done)]}
 
 
 # Showing it.
@@ -324,25 +459,45 @@ def build(channels: list[str], rows: list[dict], run: Callable, observed_at: str
 
 def to_markdown(report: dict) -> str:
     lines = ["# Do they still work together?", "",
-             f"Observed at {report['observed_at']} (UTC). Advisory: nothing here blocks or changes anything.", "",
+             f"Observed at {report['observed_at']} (UTC)" + (f", with Roomkit {report['roomkit']}" if report["roomkit"] else "")
+             + ". Advisory: nothing here blocks or changes anything.", "",
              "| Channel | Result | |", "|---|---|---|"]
     lines += [f"| {item['channel']} | {item['status']} | {safe(item['statement'])} |" for item in report["findings"]]
+    if report["resolved"]:
+        lines += ["", "Looked up once, for the whole report:", ""]
+        lines += [f"- {safe(name)}: {safe(next(iter(item.values())))}" for name, item in report["resolved"].items()]
     for item in report["findings"]:
         good = item["last_known_good"]
         lines += ["", f"## {item['channel'].capitalize()}", "", f"**{item['status']}**. {safe(item['statement'])}", "",
                   f"Last known good: row {good['row']} of {good['date']}, with {_named(good['packages'])}."]
-        if item["changes"]:
-            lines += ["", "| Only this changed | From | To | Result |", "|---|---|---|---|"]
-            lines += [f"| {c['package']} | {safe(c['from'])} | {safe(c['to'])} | {c['outcome']} |" for c in item["changes"]]
-        for title, attempts in (("Tried", item["probes"]), ("For comparison", item["comparison"])):
-            for tried in attempts:
-                lines += ["", f"### {title}: {tried['probe']}, {tried['outcome']}", "", safe(tried["reason"]), "",
-                          f"{tried['shows']}."]
-                if tried["failed_tests"]:
-                    lines += ["", "Failed:", "", *(f"- {safe(name)}" for name in tried["failed_tests"])]
-                if tried["installed"]:
-                    lines += ["", "Installed: " + ", ".join([*_installed(tried["installed"]), safe(tried["database"] or "unknown database")]) + "."]
-                lines += ["", "```sh", tried["command"], "```"]
+        if item["packages"]:
+            lines += ["", f"Tried: {_named(item['packages'])}."]
+        for probe in item["probes"]:
+            lines += ["", f"### {probe['probe']}: {probe['status']}", "", f"{probe['shows']}.", "", "| | Result | Run |", "|---|---|---|"]
+            lines += [f"| {title} | {probe[key]['outcome']} | {probe[key]['run']} |" for title, key in (
+                ("As tried", "candidate"), ("The same once more, with exact versions", "again"), ("Known good, here", "baseline")) if probe[key]]
+            if probe["changes"]:
+                lines += ["", "| Package | Known good | Tried | Known good with only this changed | Tried with only this going back |",
+                          "|---|---|---|---|---|"]
+                lines += [f"| {c['package']} | {safe(c['from'])} | {safe(c['to'])} | {c['alone']['outcome']} | {c['reverted']['outcome']} |"
+                          for c in probe["changes"]]
+            if probe["failed_once"]:
+                lines += ["", f"Failed in only one of two equal runs: {', '.join(safe(name) for name in probe['failed_once'])}."]
+        if item["recoveries"]:
+            names = [probe["probe"] for probe in item["probes"]]
+            lines += ["", "### Going back", "", "As tried, with only this package going back. A recovery is complete if every probe works.", "",
+                      f"| Package | To | {' | '.join(names)} | Complete |", "|---|---" + "|---" * len(names) + "|---|"]
+            lines += [f"| {r['package']} | {safe(r['to'])} | {' | '.join(r['probes'][name]['outcome'] for name in names)} "
+                      f"| {'yes' if r['complete'] else 'no'} |" for r in item["recoveries"]]
+    if report["runs"]:
+        lines += ["", "## Every run", "", "Each happened once, also if several parts above use it."]
+    for run in report["runs"]:
+        lines += ["", f"#### {run['id']}: {run['outcome']}", "", safe(run["reason"])]
+        if run["failed_tests"]:
+            lines += ["", "Failed:", "", *(f"- {safe(name)}" for name in run["failed_tests"])]
+        if run["installed"]:
+            lines += ["", "Installed: " + ", ".join([*_installed(run["installed"]), safe(run["database"] or "unknown database")]) + "."]
+        lines += ["", "```sh", run["command"], "```"]
     return "\n".join(lines) + "\n"
 
 
@@ -360,12 +515,19 @@ def load_findings(path: Path) -> dict:
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
         if report["schema_version"] != SCHEMA_VERSION:
-            raise DownstreamError(f"{path} has schema {report['schema_version']}, and this reads {SCHEMA_VERSION}")
-        return {"observed_at": str(report["observed_at"]), "findings": [
+            raise DownstreamError(f"{path} has schema {report['schema_version']}, and this reads {SCHEMA_VERSION}. Make it again")
+        databases = {run["id"]: run["database"] for run in report["runs"]}
+        return {"observed_at": str(report["observed_at"]), "roomkit": report["roomkit"], "findings": [
             {"channel": str(item["channel"]), "status": str(item["status"]), "statement": str(item["statement"]),
-             "changed": [str(change["package"]) for change in item["changes"] if change["outcome"] in BROKEN]}
+             "packages": item["packages"] and {str(name): str(value) for name, value in item["packages"].items()},
+             "known_good": str(item["last_known_good"]["row"]),
+             "probes": [{"probe": str(probe["probe"]), "status": str(probe["status"]), "outcome": str(probe["candidate"]["outcome"]),
+                         "database": databases[probe["candidate"]["run"]],
+                         "changed": [str(change["package"]) for change in probe["changes"] if change["alone"]["outcome"] in BROKEN]}
+                        for probe in item["probes"]],
+             "recoveries": [{key: recovery[key] for key in ("package", "from", "to", "complete")} for recovery in item["recoveries"]]}
             for item in report["findings"]]}
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise DownstreamError(f"{path} can't be used: {error}") from error
 
 
@@ -379,6 +541,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, metavar="FOLDER", help="where downstream.json and downstream.md go")
     options = parser.parse_args(argv)
     try:
+        # First, so that nobody reads an older report as the result of a run that didn't end.
+        remove(options.out, FILES)
         custom = {}
         for item in options.custom:
             name, _, value = item.partition("=")
@@ -395,17 +559,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if sys.version_info[:2] != (3, 12):
                 raise DownstreamError("the probes were written for Python 3.12: python3.12 -m ops.downstream …")
-            report = build(channels, rows, Runner(options.timeout), now, custom=custom)
-        options.out.mkdir(parents=True, exist_ok=True)
-        (options.out / "downstream.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
-        (options.out / "downstream.md").write_text(to_markdown(report), encoding="utf-8", newline="\n")
+            report = build(channels, rows, Runner(options.timeout), now, custom=custom, roomkit=own_revision())
+        write_files(options.out, {FILES[0]: json.dumps(report, indent=2) + "\n", FILES[1]: to_markdown(report)})
     except (DownstreamError, EvidenceError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     for item in report["findings"]:
         print(f"{item['channel']}: {item['status']}. {item['statement']}")
     print(f"Wrote {options.out / 'downstream.md'}")
-    return int(any(item["status"] in ("incompatible", "unknown") for item in report["findings"]))
+    return int(any(item["status"] in ("incompatible", "inconclusive", "unknown") for item in report["findings"]))
 
 
 if __name__ == "__main__":

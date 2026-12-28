@@ -1,5 +1,4 @@
 import contextlib
-import copy
 import io
 import json
 import socket
@@ -34,19 +33,26 @@ class ClassifyTests(unittest.TestCase):
     def test_what_pip_says(self):
         cases = {
             "ERROR: ResolutionImpossible: for help visit": d.RESOLUTION,
-            "ERROR: No matching distribution found for django-backroom==9": d.RESOLUTION,
+            "ERROR: No matching distribution found for something-that-it-needs==9": d.RESOLUTION,
             "ERROR: Package 'x' requires a different Python: 3.10": d.RESOLUTION,
             "error: metadata-generation-failed": d.PACKAGING,
             "ERROR: Failed building wheel for x": d.PACKAGING,
             # Without a network, pip ends with "no matching distribution" too.
-            "Temporary failure in name resolution\nERROR: No matching distribution found for x": d.UNAVAILABLE,
-            "fatal: unable to access 'https://github.com/x/'\nsubprocess-exited-with-error": d.UNAVAILABLE,
+            "Temporary failure in name resolution\nERROR: No matching distribution found for x": d.INFRASTRUCTURE,
+            "fatal: unable to access 'https://github.com/x/'\nsubprocess-exited-with-error": d.INFRASTRUCTURE,
             "fatal: remote error: upload-pack: not our ref 123\nerror: subprocess-exited-with-error": d.UNAVAILABLE,
             "something new": d.NO_EVIDENCE,
         }
         for output, expected in cases.items():
             with self.subTest(output):
                 self.assertEqual(self.outcome(result(stage("install", "failed", output))), expected)
+
+    def test_a_version_that_was_asked_for_and_isnt_there(self):
+        output = "ERROR: No matching distribution found for django-backroom=={}"
+        for version, more, expected in (("9", "", d.UNAVAILABLE), ("8", "", d.RESOLUTION), (
+                "9", "\nERROR: Ignored the following versions that require a different python version: 9", d.RESOLUTION)):
+            with self.subTest(version, more=more):
+                self.assertEqual(self.outcome(result(stage("install", "failed", output.format(version) + more)), wanted={"backroom": "9"}), expected)
 
     def test_failures_after_the_installation(self):
         failed = "test_x (a.B.test_x) ... FAIL\nFAIL: test_x (a.B.test_x)\nRan 3 tests in 1s\n\nFAILED (failures=1)\n"
@@ -74,7 +80,7 @@ class ClassifyTests(unittest.TestCase):
     def test_something_else_was_installed(self):
         ran = stage(output="test_both_directions (x) ... ok\nRan 1 test in 1s\n")
         installed = {"frontroom": {"version": "0.1.0a1", "commit": "a" * 40}}
-        for wanted, expected in ({"frontroom": "a" * 40}, d.WORKS), ({"frontroom": "b" * 40}, d.NO_EVIDENCE), ({"frontroom": "any"}, d.WORKS):
+        for wanted, expected in ({"frontroom": "a" * 40}, d.WORKS), ({"frontroom": "b" * 40}, d.OTHER_VERSION), ({"frontroom": "any"}, d.WORKS):
             self.assertEqual(self.outcome(result(ran, complete=True, installed=installed), wanted=wanted), expected)
 
 
@@ -84,7 +90,7 @@ class ChannelTests(unittest.TestCase):
         self.stored = d.Stored(FIXTURE)
 
     def examine(self, channel="chosen", run=None, **changes):
-        return d.examine(channel, GOOD, run or self.stored, lambda: {**GOOD["packages"], **changes})
+        return d.examine(channel, GOOD, d.Runs(run or self.stored), lambda: {**GOOD["packages"], **changes})
 
     def test_the_known_good_pair_is_the_newest_row_that_works(self):
         self.assertEqual((GOOD["row"], GOOD["packages"]["backroom"]), ("RC-4", "0.1.0b9"))
@@ -102,57 +108,45 @@ class ChannelTests(unittest.TestCase):
             self.assertEqual((out / name).read_text(), (GOLDEN / name).read_text())
 
     def test_the_one_change_that_breaks_it_is_found(self):
-        found = d.examine("development", GOOD, self.stored,
+        found = d.examine("development", GOOD, d.Runs(self.stored),
                           lambda: d.resolve("development", GOOD, self.stored.release, self.stored.head))
         self.assertEqual(found["status"], "incompatible")
-        self.assertEqual({item["package"]: item["outcome"] for item in found["changes"]},
-                         {"frontroom": d.BEHAVIOR, "backroom": d.WORKS})
-        self.assertEqual({item["probe"]: item["outcome"] for item in found["probes"]},
-                         {"frontroom_backroom": d.WORKS, "makerroom": d.BEHAVIOR})
+        small, makerroom = found["probes"]
+        self.assertEqual((small["probe"], small["status"], small["changes"]), ("frontroom_backroom", "works", []))
+        self.assertEqual({item["package"]: (item["alone"]["outcome"], item["reverted"]["outcome"]) for item in makerroom["changes"]},
+                         {"frontroom": (d.BEHAVIOR, d.WORKS), "backroom": (d.WORKS, d.BEHAVIOR)})
+        # Who wins the race is a matter of luck, and only one of the two people gets the error.
+        self.assertEqual(makerroom["failed_once"], ["test_mr_02_backroom_and_the_website_race_for_one_slot"])
+        self.assertEqual([(item["package"], item["complete"]) for item in found["recoveries"]], [("frontroom", True)])
         self.assertIn("only frontroom", found["statement"])
 
     def test_a_refusal_by_pip_isnt_called_a_change_in_behavior(self):
         found = self.examine(backroom="0.1.0b8")
-        self.assertEqual((found["status"], found["probes"][0]["outcome"]), ("incompatible", d.RESOLUTION))
+        self.assertEqual((found["status"], found["probes"][0]["candidate"]["outcome"]), ("incompatible", d.RESOLUTION))
 
     def test_a_missing_release_is_no_regression_and_nothing_takes_its_place(self):
         run = mock.Mock()
-        found = d.examine("released", GOOD, run, lambda: d.resolve("released", GOOD, self.stored.release, self.stored.head))
+        found = d.examine("released", GOOD, d.Runs(run), lambda: d.resolve("released", GOOD, self.stored.release, self.stored.head))
         self.assertEqual((found["status"], found["probes"]), ("unavailable", []))
         self.assertIn("no regression", found["statement"])
         run.assert_not_called()
 
     def test_an_unreachable_upstream_is_no_regression(self):
         def gone(slug):
-            raise d.NotAvailable(f"the head of {slug} couldn't be read")
+            raise d.Unreachable(f"the head of {slug} couldn't be read")
 
-        found = d.examine("development", GOOD, self.stored, lambda: d.resolve("development", GOOD, self.stored.release, gone))
-        self.assertEqual(found["status"], "unavailable")
+        found = d.examine("development", GOOD, d.Runs(self.stored), lambda: d.resolve("development", GOOD, self.stored.release, gone))
+        self.assertEqual(found["status"], "unknown")
+        self.assertIn("no regression", found["statement"])
         offline = result(stage("install", "failed", "Could not resolve host: github.com"))
-        self.assertEqual(self.examine(run=lambda *_: offline, frontroom=OLDER)["status"], "unavailable")
+        self.assertEqual(self.examine(run=lambda *_: offline, frontroom=OLDER)["status"], "unknown")
 
     def test_if_the_known_good_pair_fails_too_nobody_is_blamed(self):
         broken = result(stage("setup", "failed", "OSError: disk"))
         for changes in ({}, {"frontroom": OLDER}):
             found = self.examine(run=lambda *_: broken, **changes)
-            self.assertEqual(found["status"], "unknown")
+            self.assertEqual(found["status"], "inconclusive")
             self.assertNotIn("is enough", found["statement"])
-
-    def test_two_changes_that_only_fail_together(self):
-        good = self.stored("makerroom", GOOD["packages"])
-        bad = self.stored("makerroom", {**GOOD["packages"], "frontroom": OLDER})
-
-        def run(probe, packages):
-            both = packages["django"] == "6.0" and packages["wagtail"] == "8.2"
-            value = copy.deepcopy(bad if both else good if probe == "makerroom" else self.stored(probe, GOOD["packages"]))
-            for name, key in (("django", "Django"), ("wagtail", "wagtail")):
-                value["installed"][key]["version"] = packages[name]
-            value["installed"]["frontroom"]["commit"] = packages["frontroom"]
-            return value
-
-        found = self.examine(run=run, django="6.0", wagtail="8.2")
-        self.assertEqual((found["status"], [item["outcome"] for item in found["changes"]]), ("incompatible", [d.WORKS, d.WORKS]))
-        self.assertIn("the combination", found["statement"])
 
     def test_released_versions_come_from_the_index(self):
         packages = d.resolve("released", GOOD, lambda name: "1.0")

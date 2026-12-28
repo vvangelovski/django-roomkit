@@ -118,14 +118,18 @@ def _section(repository: dict) -> list[str]:
     return lines
 
 
-def remove(folder: Path) -> None:
+def remove(folder: Path, names: tuple[str, ...] = FILES) -> None:
     """Takes away an older report, so that nobody reads it as the result of a run that crashed."""
-    for name in FILES:
+    for name in names:
         (folder / name).unlink(missing_ok=True)
 
 
 def write(report: dict, folder: Path) -> None:
-    texts = dict(zip(FILES, (to_json(report), to_markdown(report)), strict=True))
+    write_files(folder, dict(zip(FILES, (to_json(report), to_markdown(report)), strict=True)))
+
+
+def write_files(folder: Path, texts: dict[str, str]) -> None:
+    """All of them or none, so that no half of a report is left."""
     folder.mkdir(parents=True, exist_ok=True)
     waiting = []
     try:
