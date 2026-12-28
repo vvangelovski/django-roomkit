@@ -7,6 +7,7 @@ from ops.evidence import EvidenceError, load_evidence
 ROW = """
 [[rows]]
 id = "RC-1"
+roomkit_commit = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 status = "integration-verified"
 date = 2026-01-10
 summary = "One and two in one project."
@@ -38,6 +39,7 @@ class EvidenceTests(unittest.TestCase):
             ('command = "python probe.py"\n', "", "command"),
             ('"integration-verified"', '"works"', "status"),
             ("a" * 40, "main", "full SHA"),
+            ("b" * 40, "main", "roomkit_commit"),
             ('"One browserless request."', '""', "limitations"),
             ("2026-01-10", '"today"', "date"),
         ]:

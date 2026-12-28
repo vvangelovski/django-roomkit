@@ -283,6 +283,21 @@ class SkillReleaseAndEvidenceTests(CollectorCase):
         self.assertEqual(compatibility["last_verified_sha"], sha("c"))
         self.assertEqual(self.one()["compatibility"]["status"], "unverified")
 
+    def test_a_row_counts_only_if_every_project_in_it_is_at_that_commit(self):
+        # Two works with today's one, and an older one didn't. Two isn't blocked by that.
+        self.world.repo("example/one", head="a", runs=[self.world.run()])
+        self.world.repo("example/two", head="b", runs=[self.world.run(head="b")])
+        works = {"id": "RC-1", "status": "integration-verified", "date": "2026-01-10",
+                 "revisions": {"example/one": sha("a"), "example/two": sha("b")}}
+        older = {"id": "RC-2", "status": "blocked", "date": "2026-01-11",
+                 "revisions": {"example/one": sha("c"), "example/two": sha("b")}}
+        projects = project("example/one"), project("example/two")
+        for rows, status in [([works, older], "integration-verified"), ([older], "unverified")]:
+            with self.subTest(status):
+                found = [r["compatibility"] for r in self.report(*projects, evidence=rows)["repositories"]]
+                self.assertEqual([c["status"] for c in found], [status, status])
+        self.assertIsNone(found[0]["last_verified_sha"])  # Blocked isn't verified.
+
     def test_a_blocked_row_is_a_compatibility_problem_and_not_a_ci_failure(self):
         self.world.repo(runs=[self.world.run()])
         row = {"id": "RC-2", "status": "blocked", "date": "2026-01-10", "revisions": {"example/one": sha("a")}}

@@ -60,12 +60,12 @@
         "url": "https://github.com/example/broken-tests/releases/tag/v1.2.0"
       },
       "skills": [],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "high",
         "action": "Fix ci.yml on main: The latest run ended with failure.",
@@ -99,12 +99,12 @@
         "url": null
       },
       "skills": [],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "medium",
         "action": "Get test evidence for the head of main. The repository has no commits yet.",
@@ -164,12 +164,12 @@
         "url": null
       },
       "skills": [],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "medium",
         "action": "Look at full.yml, which isn't a test workflow: The latest run ended with timed_out.",
@@ -220,12 +220,12 @@
         "url": null
       },
       "skills": [],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "medium",
         "action": "Get test evidence for the head of main. ci.yml: No run for ddddddd.",
@@ -297,12 +297,12 @@
         "url": null
       },
       "skills": [],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "medium",
         "action": "Review pull request #7, whose own checks passed. main has no test evidence. ci.yml: The workflow file doesn't exist at this commit.",
@@ -349,12 +349,12 @@
         "url": null
       },
       "skills": [],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "low",
         "action": "Wait for the tests of main, and collect again.",
@@ -406,12 +406,12 @@
           "status": "present"
         }
       ],
+      "gaps": [],
       "compatibility": {
         "status": "unverified",
         "evidence": null,
         "last_verified_sha": null
       },
-      "gaps": [],
       "attention": {
         "severity": "none",
         "action": "Nothing to do.",

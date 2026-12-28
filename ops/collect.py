@@ -24,13 +24,31 @@ UNEXPECTED = (KeyError, TypeError, ValueError, AttributeError, IndexError)
 
 def collect(projects: Iterable[Project], transport, observed_at: str, evidence: Iterable[dict] = ()) -> dict:
     evidence = list(evidence)
-    repositories = [_Repository(project, transport, observed_at).read(evidence) for project in projects]
+    repositories = [_Repository(project, transport, observed_at).read() for project in projects]
+    heads = {repository["identity"]["slug"]: repository["identity"]["head_sha"] for repository in repositories}
+    for repository in repositories:
+        repository["compatibility"] = compatibility(repository["identity"]["slug"], heads, evidence)
+        repository["attention"] = attention(repository)
     repositories.sort(key=lambda r: (SEVERITIES.index(r["attention"]["severity"]), r["identity"]["slug"]))
     return {
         "schema_version": SCHEMA_VERSION,
         "observed_at": observed_at,
         "complete": not any(repository["gaps"] for repository in repositories),
         "repositories": repositories,
+    }
+
+
+def compatibility(slug: str, heads: dict[str, str | None], evidence: list[dict]) -> dict:
+    """The newest row about this project whose commits are all today's heads. Any other row is history."""
+    rows = sorted((row for row in evidence if slug in row["revisions"]), key=lambda row: (row["date"], row["id"]))
+    current = [row for row in rows if all(heads.get(name) == sha for name, sha in row["revisions"].items())]
+    if current:
+        return {"status": current[-1]["status"], "evidence": current[-1]["id"], "last_verified_sha": None}
+    verified = [row for row in rows if row["status"].endswith("-verified")]
+    return {
+        "status": "unverified",
+        "evidence": verified[-1]["id"] if verified else None,
+        "last_verified_sha": verified[-1]["revisions"][slug] if verified else None,
     }
 
 
@@ -47,20 +65,17 @@ class _Repository:
             "observed_at": observed_at,
         }
 
-    def read(self, evidence: list[dict]) -> dict:
+    def read(self) -> dict:
         # Each part keeps what it has if it fails, and never takes the others with it.
         head_problem = self.read_identity()
-        report = {
+        return {
             "identity": self.identity,
             "verification": self.verification(head_problem),
             "pull_requests": self.pull_requests(),
             "release": self.release(),
             "skills": self.skills(),
-            "compatibility": self.compatibility(evidence),
             "gaps": self.gaps,
         }
-        report["attention"] = attention(report)
-        return report
 
     # Requests
 
@@ -254,18 +269,4 @@ class _Repository:
                 with self.part(f"file {path}"):
                     status = "present" if self.exists(path) else "missing"
             result.append({"path": path, "status": status})
-        return result
-
-    def compatibility(self, evidence: list[dict]) -> dict:
-        """The newest row of evidence about this project. It counts only for the exact commit it names."""
-        slug, sha = self.project.slug, self.identity["head_sha"]
-        rows = sorted((row for row in evidence if slug in row["revisions"]), key=lambda row: (row["date"], row["id"]))
-        exact = [row for row in rows if row["revisions"][slug] == sha]
-        result = {"status": "unverified", "evidence": None, "last_verified_sha": None}
-        if exact:
-            return result | {
-                "status": exact[-1]["status"], "evidence": exact[-1]["id"], "last_verified_sha": sha,
-            }
-        if rows:
-            return result | {"evidence": rows[-1]["id"], "last_verified_sha": rows[-1]["revisions"][slug]}
         return result

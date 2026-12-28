@@ -11,10 +11,10 @@ from ops.inventory import SLUG
 
 STATUSES = {"planned", "example-verified", "integration-verified", "device-verified", "blocked"}
 REQUIRED = {
-    "id", "status", "date", "summary", "scenarios", "python", "django", "database", "packages", "revisions",
+    "id", "roomkit_commit", "status", "date", "summary", "scenarios", "python", "django", "database", "packages", "revisions",
     "command", "evidence", "limitations",
 }
-OPTIONAL = {"platform", "roomkit_commit"}
+OPTIONAL = {"platform"}
 
 
 class EvidenceError(ValueError):
@@ -48,6 +48,8 @@ def _check(row: dict) -> None:
         raise EvidenceError(f"{name}: date has to be a date")
     if not row["limitations"]:
         raise EvidenceError(f"{name}: say what wasn't tested, in limitations")
+    if not isinstance(row["roomkit_commit"], str) or not SHA.fullmatch(row["roomkit_commit"]):
+        raise EvidenceError(f"{name}: roomkit_commit has to be a full SHA")
     revisions = row["revisions"]
     if not isinstance(revisions, dict) or not all(
         SLUG.fullmatch(slug) and isinstance(sha, str) and SHA.fullmatch(sha) for slug, sha in revisions.items()

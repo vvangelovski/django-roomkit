@@ -1,0 +1,2 @@
+<ul>{% for tool in records %}<li>{{ tool }}</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<input type="hidden" name="block" value="{{ block_id }}">{{ form.as_p }}<button>Ask</button></form>
