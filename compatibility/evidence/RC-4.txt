@@ -1,0 +1,82 @@
+== what is imported
+{
+  "python": "3.12.3",
+  "django": "5.2.20",
+  "wagtail": "8.1.1",
+  "psycopg": "3.3.11",
+  "backroom": [
+    "0.1.0b9",
+    "ENV/lib/python3.12/site-packages/backroom/__init__.py"
+  ],
+  "frontroom": [
+    "0.1.0a1",
+    "ENV/lib/python3.12/site-packages/frontroom/__init__.py",
+    "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+  ]
+}
+== tests with SQLite
+Found 39 test(s).
+Ran 39 tests in 5.781s
+OK (skipped=3)
+== tests with PostgreSQL 16.16
+Found 39 test(s).
+test_a_form_from_somebody_who_isnt_logged_in_changes_nothing (integration.tests.test_members.MemberTests.test_a_form_from_somebody_who_isnt_logged_in_changes_nothing) ... ok
+test_a_program_that_fills_in_everything_is_refused (integration.tests.test_members.MemberTests.test_a_program_that_fills_in_everything_is_refused) ... ok
+test_an_unpublished_slot_is_nowhere (integration.tests.test_members.MemberTests.test_an_unpublished_slot_is_nowhere) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_members.MemberTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_members.MemberTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_a_member_loses_to_staff_and_is_told (integration.tests.test_members.MemberTests.test_mr_02_a_member_loses_to_staff_and_is_told) ... ok
+test_mr_03_the_member_is_who_is_logged_in (integration.tests.test_members.MemberTests.test_mr_03_the_member_is_who_is_logged_in) ... ok
+test_mr_03_there_is_no_field_for_it (integration.tests.test_members.MemberTests.test_mr_03_there_is_no_field_for_it) ... ok
+test_mr_04_slots_of_other_workshops_arent_offered (integration.tests.test_members.MemberTests.test_mr_04_slots_of_other_workshops_arent_offered) ... ok
+test_mr_05_a_link_cannot_choose_the_id (integration.tests.test_members.MemberTests.test_mr_05_a_link_cannot_choose_the_id) ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_members.MemberTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_members.MemberTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_06_an_old_page_loses_and_keeps_what_was_typed (integration.tests.test_members.MemberTests.test_mr_06_an_old_page_loses_and_keeps_what_was_typed) ... ok
+Otherwise what somebody types could be replaced. ... ok
+test_visitors_see_openings_and_nobody_s_name (integration.tests.test_members.MemberTests.test_visitors_see_openings_and_nobody_s_name) ... ok
+test_the_migrations_are_up_to_date (integration.tests.test_seed.ProjectTests.test_the_migrations_are_up_to_date) ... ok
+test_a_second_run_adds_nothing (integration.tests.test_seed.SeedTests.test_a_second_run_adds_nothing) ... ok
+test_leaves_a_website_with_pages_alone (integration.tests.test_seed.SeedTests.test_leaves_a_website_with_pages_alone) ... ok
+test_refuses_to_run_without_debug (integration.tests.test_seed.SeedTests.test_refuses_to_run_without_debug) ... ok
+test_who_there_is (integration.tests.test_seed.SeedTests.test_who_there_is) ... ok
+test_a_form_without_an_id_is_only_opened (integration.tests.test_staff.StaffTests.test_a_form_without_an_id_is_only_opened) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_staff.StaffTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_members_and_strangers_have_no_way_in (integration.tests.test_staff.StaffTests.test_members_and_strangers_have_no_way_in) ... ok
+test_mr_01_a_manager_cannot_waive_it (integration.tests.test_staff.StaffTests.test_mr_01_a_manager_cannot_waive_it) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_staff.StaffTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_staff_lose_to_a_member_and_can_go_on (integration.tests.test_staff.StaffTests.test_mr_02_staff_lose_to_a_member_and_can_go_on) ... ok
+test_mr_04_addresses_of_another_workshop_lead_nowhere (integration.tests.test_staff.StaffTests.test_mr_04_addresses_of_another_workshop_lead_nowhere) ... ok
+test_mr_04_ids_of_another_workshop_in_the_form_are_refused (integration.tests.test_staff.StaffTests.test_mr_04_ids_of_another_workshop_in_the_form_are_refused) ... ok
+test_mr_04_nothing_of_another_workshop_is_shown (integration.tests.test_staff.StaffTests.test_mr_04_nothing_of_another_workshop_is_shown) ... ok
+test_mr_04_somebody_with_two_workshops_doesnt_mix_them (integration.tests.test_staff.StaffTests.test_mr_04_somebody_with_two_workshops_doesnt_mix_them) ... ok
+test_mr_05_a_manager_who_lost_the_workshop_learns_nothing (integration.tests.test_staff.StaffTests.test_mr_05_a_manager_who_lost_the_workshop_learns_nothing) ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_staff.StaffTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_staff.StaffTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_the_button_opens_the_form_with_that_slot (integration.tests.test_staff.StaffTests.test_the_button_opens_the_form_with_that_slot) ... ok
+test_there_is_no_way_around_the_service (integration.tests.test_staff.StaffTests.test_there_is_no_way_around_the_service) ... ok
+test_who_acted_and_for_whom_are_both_kept (integration.tests.test_staff.StaffTests.test_who_acted_and_for_whom_are_both_kept) ... ok
+test_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing (integration.tests.test_races.RaceTests.test_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing) ... ok
+test_mr_02_backroom_and_the_website_race_for_one_slot (integration.tests.test_races.RaceTests.test_mr_02_backroom_and_the_website_race_for_one_slot) ... ok
+test_mr_05_one_form_twice_at_once_reserves_once (integration.tests.test_races.RaceTests.test_mr_05_one_form_twice_at_once_reserves_once) ... ok
+Ran 39 tests in 11.389s
+OK
+== node walkthrough.js, with PostgreSQL
+1. A visitor sees the openings, no names, and no form.
+2. The manager opens the form in Backroom. It has this slot: Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00
+3. ben opens the page of the website and chooses the same slot.
+4. Both press Reserve, at once. Backroom got it: 302 in Backroom, 422 on the website.
+5. The other one is told that it's taken, and their note is still there.
+6. They choose the other slot in the same form, and get it.
+7. The manager cancels ada's. ben's list shows the slot as open by itself, and what ben is typing stays.
+8. No script errors and no server errors. Chromium 159.0.8154.112.
+== node walkthrough.js website-first, with PostgreSQL
+1. A visitor sees the openings, no names, and no form.
+2. The manager opens the form in Backroom. It has this slot: Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00
+3. ben opens the page of the website and chooses the same slot.
+4. Both press Reserve, the website first. The website got it: 422 in Backroom, 302 on the website.
+5. The other one is told that it's taken, and their note is still there.
+6. They choose the other slot in the same form, and get it.
+7. The manager cancels ada's. ben's list shows the slot as open by itself, and what ben is typing stays.
+8. No script errors and no server errors. Chromium 159.0.8154.112.
+exit status 0
