@@ -17,6 +17,7 @@ command, the output and what it doesn't show. Nothing follows from two rows abou
 | RC-7 | Frontroom 0.1.0b1 with Backroom 0.1.0b10, both from PyPI, Wagtail 8.1.1, Django 6.1.4, Python 3.12 and PostgreSQL 16 | Works: [output](evidence/RC-7.txt) |
 | RC-8 | As RC-5, with Engineroom `f604b74`, and the same steps directly | The same both ways: [output](evidence/RC-8.txt) |
 | RC-9 | As RC-6, with Backroom from the commit `d3ed156` | Breaks like RC-6. With only Frontroom going back, both probes work: [output](evidence/RC-9.txt) |
+| RC-10 | [Five pinned projects](#five-projects) on PostgreSQL 16 | Booking history, access and rollback passed with the integrated suite. [Output](evidence/RC-10.txt) |
 | EN-1 | Engineroom's own discovery example at `f604b74`, without Backroom and Frontroom | Works: [output](evidence/EN-1.txt) |
 
 ## Status of a row
