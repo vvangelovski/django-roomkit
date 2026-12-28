@@ -4,6 +4,7 @@ import unittest
 
 from ops.collect import collect
 from ops.inventory import Project
+from ops.report import to_markdown
 from ops.tests.world import CI, CLOCK, FULL, PUBLISH, World, sha
 from ops.transport import FixtureError, FixtureTransport
 
@@ -297,6 +298,16 @@ class SkillReleaseAndEvidenceTests(CollectorCase):
                 found = [r["compatibility"] for r in self.report(*projects, evidence=rows)["repositories"]]
                 self.assertEqual([c["status"] for c in found], [status, status])
         self.assertIsNone(found[0]["last_verified_sha"])  # Blocked isn't verified.
+
+    def test_old_evidence_names_the_projects_that_moved(self):
+        self.world.repo("example/one", head="a", runs=[self.world.run()])
+        self.world.repo("example/two", head="b", runs=[self.world.run(head="b")])
+        row = {"id": "RC-1", "status": "integration-verified", "date": "2026-01-10",
+               "revisions": {"example/one": sha("c"), "example/two": sha("b")}}
+        report = self.report(project("example/one"), project("example/two"), evidence=[row])
+        for repository in report["repositories"]:
+            self.assertEqual(repository["compatibility"]["moved_since"], ["example/one"])
+        self.assertIn("example/one has moved", to_markdown(report))
 
     def test_a_blocked_row_is_a_compatibility_problem_and_not_a_ci_failure(self):
         self.world.repo(runs=[self.world.run()])

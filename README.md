@@ -1,0 +1,54 @@
+# Roomkit
+
+Guides, agent skills and tested examples for building Django applications with
+[Backroom](https://github.com/vvangelovski/django-backroom), [Frontroom](https://github.com/vvangelovski/frontroom),
+[Engineroom](https://github.com/vvangelovski/engineroom) and [Fieldroom](https://github.com/vvangelovski/fieldroom),
+and for looking after those four projects. It also helps when a project needs none of them.
+
+Nothing here runs in your application. There is no package to install, and nothing calls an AI service.
+
+## Build a Django application
+
+1. Give your coding agent [the planning skill](skills/roomkit-plan/SKILL.md) and one or two sentences about what you
+   need, or fill in [the specification template](templates/SPEC.md) yourself. It's plain Markdown.
+2. Compare with a finished one: [Makerroom's](examples/makerroom/SPEC.md), where each rule names the tests that prove it.
+3. [Run Makerroom](examples/makerroom/README.md), a small Django project in which staff and members compete for the
+   same slot of a machine.
+
+[Part of an AGENTS.md](templates/AGENTS.fragment.md) can go into the instructions of your own project.
+
+## Maintain Django Rooms
+
+Which repository needs attention, and what is the evidence? You need Python 3.12 or newer, and nothing else:
+
+```sh
+python3 -m ops.health --fixture ops/fixtures/mixed --out build/fixture   # made-up projects, no network
+python3 -m ops.health --live --out build/live                            # reads the four projects from GitHub
+```
+
+Both write `report.json` and `report.md`. [This is what one looks like](ops/golden/mixed/report.md). The live command
+only reads public data. `GITHUB_TOKEN` is optional, and raises the limit of 60 requests an hour.
+
+| Exit status | Meaning |
+|---|---|
+| 0 | Everything could be read. Tests may still have failed: read the report |
+| 1 | Some evidence couldn't be read. The report has the rest, and lists the gaps |
+| 2 | The input or the configuration is invalid. There is no new report |
+
+A default branch counts as passed only if every test workflow in [the inventory](ops/inventory.toml) succeeded for its
+exact head. A green pull request, an older success or a published release doesn't change that.
+[The health skill](skills/roomkit-health/SKILL.md) says how to read a report and what to do next.
+
+[Which versions work together](compatibility/README.md) has the combinations that were tried, and how to repeat that.
+
+## What there is
+
+| Part | State |
+|---|---|
+| Health report | Works from fixtures and with the four repositories |
+| Skills [roomkit-plan](skills/roomkit-plan/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
+| Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
+| Frontroom with Backroom | One pair of versions tried |
+| Engineroom and Fieldroom | No example yet. Both are prototypes |
+
+[What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).

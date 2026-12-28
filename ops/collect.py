@@ -43,13 +43,17 @@ def compatibility(slug: str, heads: dict[str, str | None], evidence: list[dict])
     rows = sorted((row for row in evidence if slug in row["revisions"]), key=lambda row: (row["date"], row["id"]))
     current = [row for row in rows if all(heads.get(name) == sha for name, sha in row["revisions"].items())]
     if current:
-        return {"status": current[-1]["status"], "evidence": current[-1]["id"], "last_verified_sha": None}
+        return {"status": current[-1]["status"], "evidence": current[-1]["id"], "last_verified_sha": None,
+                "moved_since": []}
+    result = {"status": "unverified", "evidence": None, "last_verified_sha": None, "moved_since": []}
     verified = [row for row in rows if row["status"].endswith("-verified")]
-    return {
-        "status": "unverified",
-        "evidence": verified[-1]["id"] if verified else None,
-        "last_verified_sha": verified[-1]["revisions"][slug] if verified else None,
-    }
+    if verified:
+        revisions = verified[-1]["revisions"]
+        result |= {
+            "evidence": verified[-1]["id"], "last_verified_sha": revisions[slug],
+            "moved_since": sorted(name for name, sha in revisions.items() if heads.get(name) != sha),
+        }
+    return result
 
 
 class _Repository:

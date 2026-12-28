@@ -1,1 +1,53 @@
-rows = []
+# One row for each combination that was run. README.md says what the words mean.
+
+[[rows]]
+id = "RC-1"
+roomkit_commit = "b637b6b1cceb8ec30e8ec2a80d11931bd66344b8"
+status = "integration-verified"
+date = 2026-12-28
+summary = "Staff publish a record in Backroom, a visitor sees it on a Wagtail page and sends a form, and staff see that."
+scenarios = ["compatibility/probes/frontroom_backroom/test_crossing.py"]
+python = "3.12.3"
+django = "5.2.20"
+database = "SQLite"
+packages = { django-backroom = "0.1.0b9 from PyPI", frontroom = "0.1.0a1 from GitHub", wagtail = "8.1.1" }
+command = "python3.12 compatibility/probes/frontroom_backroom/run.py --frontroom 4f14425a41d0caf7888a467dccec005664ea1d99 --backroom 0.1.0b9"
+evidence = "compatibility/evidence/RC-1.txt"
+limitations = "Django's test client only: no browser, no JavaScript, no PostgreSQL. Backroom came from PyPI. Its commit is that of the tag v0.1.0b9, and the package wasn't compared with it."
+[rows.revisions]
+"vvangelovski/frontroom" = "4f14425a41d0caf7888a467dccec005664ea1d99"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+
+[[rows]]
+id = "RC-2"
+roomkit_commit = "b637b6b1cceb8ec30e8ec2a80d11931bd66344b8"
+status = "blocked"
+date = 2026-12-28
+summary = "As RC-1, with the Backroom before. pip refuses, because Frontroom asks for 0.1.0b9 or newer."
+scenarios = ["compatibility/probes/frontroom_backroom/test_crossing.py"]
+python = "3.12.3"
+django = "5.2.20"
+database = "SQLite"
+packages = { django-backroom = "0.1.0b8 from PyPI", frontroom = "0.1.0a1 from GitHub", wagtail = "8.1.1" }
+command = "python3.12 compatibility/probes/frontroom_backroom/run.py --frontroom 4f14425a41d0caf7888a467dccec005664ea1d99 --backroom 0.1.0b8"
+evidence = "compatibility/evidence/RC-2.txt"
+limitations = "It stops at the installation, so it doesn't show whether the code would work."
+[rows.revisions]
+"vvangelovski/frontroom" = "4f14425a41d0caf7888a467dccec005664ea1d99"
+"vvangelovski/django-backroom" = "8f52066498a595e4a7054164c6efa844187abedc"
+
+[[rows]]
+id = "MK-1"
+roomkit_commit = "b637b6b1cceb8ec30e8ec2a80d11931bd66344b8"
+status = "example-verified"
+date = 2026-12-28
+summary = "All tests of Makerroom, with the races, from a clean clone."
+scenarios = ["MR-01", "MR-02", "MR-03", "MR-04", "MR-05", "MR-06"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { psycopg = "3.3.11" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python manage.py test -v 2"
+evidence = "compatibility/evidence/MK-1.txt"
+limitations = "None of the four packages is in it. The saved output has only the names and results of the tests."
+revisions = {}

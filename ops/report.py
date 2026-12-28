@@ -104,7 +104,9 @@ def _section(repository: dict) -> list[str]:
     lines.append(f"- Skills: {', '.join(skills) or 'none in the inventory'}")
     row = f", row {safe(compatibility['evidence'])}" if compatibility["evidence"] else ""
     if compatibility["status"] == "unverified" and row:
-        row += f" is about {compatibility['last_verified_sha'][:7]}"
+        moved = compatibility["moved_since"]
+        row += (f" worked with {compatibility['last_verified_sha'][:7]}, and {safe(' and '.join(moved))} "
+                f"{'has' if len(moved) == 1 else 'have'} moved since")
     lines.append(f"- Compatibility of this commit: {compatibility['status']}{row}")
     lines += [f"- Gap: {safe(gap['request'])}: {safe(gap['reason'])}" for gap in repository["gaps"]]
     return lines

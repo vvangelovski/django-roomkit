@@ -64,7 +64,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "high",
@@ -103,7 +104,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "medium",
@@ -168,7 +170,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "medium",
@@ -224,7 +227,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "medium",
@@ -301,7 +305,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "medium",
@@ -353,7 +358,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "low",
@@ -410,7 +416,8 @@
       "compatibility": {
         "status": "unverified",
         "evidence": null,
-        "last_verified_sha": null
+        "last_verified_sha": null,
+        "moved_since": []
       },
       "attention": {
         "severity": "none",
