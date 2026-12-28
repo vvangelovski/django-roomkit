@@ -121,6 +121,17 @@ def open_questions(report: dict) -> list[str]:
             questions.append(f"Whether the branches moved since {finding['channel']} was tried. This report didn't read them.")
         elif finding["moved_since"]:
             questions.append(f"Whether {finding['channel']} still behaves so. {' and '.join(finding['moved_since'])} moved since.")
+    preview = report.get("preview")
+    if not preview:
+        questions.append("Whether they'd work with the next Django, before it's released. No preview was given to this report.")
+    for finding in (preview or {}).get("findings", []):
+        what = f"the {finding['name']} combination with Django {preview['series']}"
+        if finding["status"] == "blocked":
+            questions.append(f"How {what} behaves. It can't be installed.")
+        elif finding["status"] not in ("works", "regression"):
+            questions.append(f"Whether {what} works: {finding['status']}.")
+    if preview and preview["stale"]:
+        questions.append(f"Whether the preview of Django {preview['series']} still holds. {' '.join(preview['stale'])}")
     for study in report["studies"]:
         name = f"{study['id']}, revision {study['revision']}" if "revision" in study else study["id"]
         if study["skill"] and study["pairs_reviewed"] < ENOUGH_PAIRS:

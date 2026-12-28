@@ -59,6 +59,7 @@ A rehearsal tries the evaluator with submissions made by hand. It says nothing a
 
 - Whether the combination released works: unavailable.
 - Whether the branches moved since development was tried. This report didn't read them.
+- Whether they'd work with the next Django, before it's released. No preview was given to this report.
 - Whether example-skill helps. EX-01, revision 1 has 0 of 5 valid pairs with an independent review.
 - Whether the evaluator of EX-02, revision 2 works. No rehearsal is on record.
 
