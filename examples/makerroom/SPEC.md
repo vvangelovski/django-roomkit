@@ -4,6 +4,9 @@
 
 **Not now.** Free start and end times, payment, reminders, a design, and an admin.
 
+[A second specification](../makerroom-integrated/SPEC.md) adds Backroom and a Wagtail page to the same service, in a
+project of its own. This one stays without them.
+
 ## People and what they see
 
 | Who | Can do | With which records | Never sees |
@@ -59,8 +62,8 @@ the two with an error, and nothing half done stays.
 | Package | Used | Why |
 |---|---|---|
 | Plain Django | Yes | Two forms and one function show all the rules |
-| Backroom | Not yet | Planned for the managers. The rules had to work without it first |
-| Frontroom | Not yet | Planned for the members' page |
+| Backroom | Not here | In the second specification, for the managers. The rules had to work without it first |
+| Frontroom | Not here | In the second specification, for the members' page |
 | Engineroom | No | Two pages in one project share a function |
 | Fieldroom | No | Nothing here works without a connection |
 
