@@ -31,6 +31,19 @@ def postgres_programs() -> Path:
     return found[-1].parent
 
 
+def installation(environment: Path) -> Path:
+    """Where the interpreter of a virtual environment comes from. The environment can have a link to it, or a copy."""
+    program = (environment / "bin/python").resolve()
+    if program.is_relative_to(environment.resolve()):
+        lines = (environment / "pyvenv.cfg").read_text(encoding="utf-8").splitlines()
+        settings = {name.strip(): value.strip() for name, _, value in (line.partition("=") for line in lines)}
+        if not settings.get("home"):
+            raise EvaluationError(f"{environment}/pyvenv.cfg doesn't say where its interpreter comes from")
+        program = Path(settings["home"]).resolve() / "python3"
+        program = program.resolve() if program.exists() else program
+    return program.parents[1]
+
+
 def command(environment: Path, mounts: list[tuple[Path, str]], out: Path, arguments: list[str]) -> list[str]:
     if not shutil.which("bwrap"):
         raise EvaluationError("bubblewrap isn't installed, and submissions don't run without it: apt install bubblewrap")
@@ -40,7 +53,7 @@ def command(environment: Path, mounts: list[tuple[Path, str]], out: Path, argume
     system = [("--ro-bind", path, path) for path in ("/usr", "/etc/ld.so.cache", "/etc/localtime") if Path(path).exists()]
     links = [("--symlink", f"usr/{name}", f"/{name}") for name in ("bin", "sbin", "lib", "lib64")]
     # The interpreter can be somewhere else than /usr, as uv puts it.
-    home = (environment / "bin/python").resolve().parents[1]
+    home = installation(environment)
     interpreter = []
     if not home.is_relative_to("/usr"):
         interpreter.append(("--ro-bind", home, home))
