@@ -1,0 +1,13 @@
+{
+  "kind": "live",
+  "model": "claude-sonnet-4-6",
+  "model_revision": "claude-sonnet-4-6",
+  "reasoning": "high",
+  "tools": ["Bash", "Read", "Edit", "Write", "Glob", "Grep", "Skill"],
+  "packages": "examples/makerroom-integrated/requirements.txt at a8d08df",
+  "permissions": "read and write in the workspace, no network",
+  "database": "PostgreSQL 16, empty, only for this run",
+  "time_limit_minutes": 120,
+  "token_budget": 50000,
+  "skill_folder": ".claude/skills"
+}
