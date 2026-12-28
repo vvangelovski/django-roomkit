@@ -9,9 +9,11 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
+COLLECTING = Path(__file__).resolve().parent / "collecting"
 PRIVATE = re.compile(r"TOKEN|SECRET|PASSWORD|CREDENTIAL|_KEY|_PAT$|^AWS_|^GH_|^GITHUB_|^ACTIONS_|^GIT_", re.IGNORECASE)
 SHA, VERSION = re.compile(r"[0-9a-f]{40}"), re.compile(r"\d[0-9a-z.]*")
 SHOW = """
@@ -82,7 +84,14 @@ class Stages:
         if self.options.json:
             self.options.json.write_text(json.dumps(self.result, indent=2) + "\n")
 
-    def step(self, name, kind, *command, cwd=None, env=None):
+    def tests(self, name, python, *arguments, cwd):
+        """Runs a project's tests, and keeps how each of them ended as well as the output."""
+        with tempfile.TemporaryDirectory(prefix="roomkit-tests-") as folder:
+            file = Path(folder) / "tests.json"
+            return self.step(name, "tests", python, "manage.py", "test", *arguments, "-v", "2", "--testrunner", "roomkit_tests.Runner",
+                             cwd=cwd, env={"PYTHONPATH": str(COLLECTING), "ROOMKIT_TESTS_FILE": str(file)}, collected=file)
+
+    def step(self, name, kind, *command, cwd=None, env=None, collected=None):
         """Runs a command, shows its output and keeps the end of it. Any failure ends the probe."""
         print(f"== {name}", flush=True)
         started, status = time.monotonic(), "ok"
@@ -102,6 +111,8 @@ class Stages:
             "name": name, "kind": kind, "status": status, "exit": process.returncode,
             "seconds": round(time.monotonic() - started, 1), "output": output[-500_000:],
         })
+        if collected:
+            self.result["stages"][-1]["collected"] = json.loads(collected.read_text(encoding="utf-8")) if collected.exists() else None
         self.save()
         if status != "ok":
             sys.exit(f"Failed at: {name}" if status == "failed" else f"Stopped at the time limit: {name}")

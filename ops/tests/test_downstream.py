@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import socket
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,8 +19,11 @@ ROWS = load_evidence(FIXTURE / "evidence.toml")
 GOOD = d.known_good(ROWS)
 
 
-def stage(kind="tests", status="ok", output="", name=None):
-    return {"name": name or kind, "kind": kind, "status": status, "exit": 0, "seconds": 1, "output": output}
+def stage(kind="tests", status="ok", output="", name=None, tests=None):
+    """`tests` has pairs of a name and how it ended, or is None if nothing was collected."""
+    collected = None if tests is None else {
+        "ran": len(tests), "tests": [{"name": name, "id": f"x.{name}", "status": ended, "reason": ""} for name, ended in tests]}
+    return {"name": name or kind, "kind": kind, "status": status, "exit": 0, "seconds": 1, "output": output, "collected": collected}
 
 
 def result(*stages, complete=False, installed=None):
@@ -55,8 +59,12 @@ class ClassifyTests(unittest.TestCase):
                 self.assertEqual(self.outcome(result(stage("install", "failed", output.format(version) + more)), wanted={"backroom": "9"}), expected)
 
     def test_failures_after_the_installation(self):
-        failed = "test_x (a.B.test_x) ... FAIL\nFAIL: test_x (a.B.test_x)\nRan 3 tests in 1s\n\nFAILED (failures=1)\n"
-        self.assertEqual(self.outcome(result(stage("tests", "failed", failed))), d.BEHAVIOR)
+        self.assertEqual(self.outcome(result(stage("tests", "failed", tests=[("test_x", "failed"), ("test_y", "passed")]))), d.BEHAVIOR)
+        self.assertEqual(self.outcome(result(stage("tests", "failed", tests=[("test_x", "error")]))), d.BEHAVIOR)
+        self.assertEqual(self.outcome(result(stage("tests", "failed", tests=[("test_x", "unexpected success")]))), d.BEHAVIOR)
+        self.assertEqual(self.outcome(result(stage("tests", "failed", tests=[("setUpClass (x)", "error")]))), d.SETUP)
+        # It broke before the tests were through, so the output is all there is.
+        self.assertEqual(self.outcome(result(stage("tests", "failed", "FAIL: test_x (a.B.test_x)\nRan 3 tests in 1s\n"))), d.SETUP)
         self.assertEqual(self.outcome(result(stage("tests", "failed", "ImportError: no y"))), d.SETUP)
         self.assertEqual(self.outcome(result(stage("setup", "failed", "x"))), d.SETUP)
         self.assertEqual(self.outcome(result(stage("tests", "timed_out"))), d.TIMED_OUT)
@@ -67,21 +75,59 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(self.outcome(result(stage("install"), complete=True)), d.NO_EVIDENCE)
 
     def test_the_scenario_has_to_have_run(self):
-        for line, expected in {
-            "test_both_directions (x) ... ok": d.WORKS,
-            "test_both_directions (x) ... Unprocessable Entity: /\nok": d.WORKS,
-            "test_both_directions (x) ... skipped 'no'": d.NO_EVIDENCE,
-            "test_both_directions (x)\nIn words ... skipped 'no'": d.NO_EVIDENCE,
-            "test_another (x) ... ok": d.NO_EVIDENCE,
-        }.items():
-            with self.subTest(line):
-                self.assertEqual(self.outcome(result(stage(output=f"{line}\nRan 1 test in 1s\n"), complete=True)), expected)
+        name = "test_both_directions"
+        for tests, expected in (
+            ([(name, "passed")], d.WORKS),
+            ([(name, "skipped")], d.NO_EVIDENCE),
+            ([(name, "expected failure")], d.NO_EVIDENCE),
+            ([("test_another", "passed")], d.NO_EVIDENCE),
+            ([], d.NO_EVIDENCE),
+            # In a part of it, or in another class of that name.
+            ([(name, "skipped"), (name, "passed")], d.NO_EVIDENCE),
+            # The command said that all is well, and the tests didn't.
+            ([(name, "passed"), ("test_another", "failed")], d.NO_EVIDENCE),
+        ):
+            with self.subTest(tests):
+                self.assertEqual(self.outcome(result(stage(tests=tests), complete=True)), expected)
+
+    def test_the_output_neither_proves_nor_hides_anything(self):
+        for output in ("", "a line that didn't end test_both_directions (x) ... ok\n", "test_both_directions (x) ... skipped 'no'\n"):
+            with self.subTest(output):
+                self.assertEqual(self.outcome(result(stage(output=output, tests=[("test_both_directions", "passed")]), complete=True)), d.WORKS)
+        output = "test_both_directions (x) ... ok\nRan 1 test in 1s\n\nOK\n"
+        self.assertEqual(self.outcome(result(stage(output=output), complete=True)), d.NO_EVIDENCE)
+        self.assertEqual(self.outcome(result({key: value for key, value in stage(output=output).items() if key != "collected"},
+                                             complete=True)), d.NO_EVIDENCE)
+
+    def test_a_result_of_another_form_is_no_evidence(self):
+        for collected in ([], "x", {}, {"ran": 1}, {"ran": 1, "tests": ["x"]}, {"ran": 1, "tests": [{"name": "test_both_directions"}]}):
+            with self.subTest(collected):
+                self.assertEqual(self.outcome(result({**stage(), "collected": collected}, complete=True)), d.NO_EVIDENCE)
 
     def test_something_else_was_installed(self):
-        ran = stage(output="test_both_directions (x) ... ok\nRan 1 test in 1s\n")
+        ran = stage(tests=[("test_both_directions", "passed")])
         installed = {"frontroom": {"version": "0.1.0a1", "commit": "a" * 40}}
         for wanted, expected in ({"frontroom": "a" * 40}, d.WORKS), ({"frontroom": "b" * 40}, d.OTHER_VERSION), ({"frontroom": "any"}, d.WORKS):
             self.assertEqual(self.outcome(result(ran, complete=True, installed=installed), wanted=wanted), expected)
+
+
+class OutputTests(unittest.TestCase):
+    def test_what_a_run_printed_is_kept_and_an_older_one_isnt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "output").mkdir()
+            (out / "output/old.txt").write_text("old")
+            answer = json.dumps(result(stage("install", "failed", "something new")))
+            fake = 'import sys; open(sys.argv[sys.argv.index("--json") + 1], "w").write(' + repr(answer) + ")"
+            (out / "python").write_text(f"#!{sys.executable}\n{fake}\n")
+            (out / "python").chmod(0o755)
+            runner = d.Runner(1, str(out / "python"), out / "output")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
+                    mock.patch.object(d, "Runner", return_value=runner), mock.patch.object(d.sys, "version_info", (3, 12)):
+                self.assertEqual(d.main(["--channel", "pinned", "--out", str(out)]), 1)
+            names = [run["id"] for run in json.loads((out / "downstream.json").read_text())["runs"]]
+            self.assertEqual(sorted(path.stem for path in (out / "output").iterdir()), sorted(names))
+            self.assertIn("something new", (out / "output" / f"{names[0]}.txt").read_text())
 
 
 class ChannelTests(unittest.TestCase):

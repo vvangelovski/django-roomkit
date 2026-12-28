@@ -57,7 +57,7 @@ def main():
         stages.step("resolved packages", "setup", python, "-m", "pip", "freeze")
         stages.database(python)
         stages.step("system check", "setup", python, "manage.py", "check", cwd=project)
-        stages.step("tests", "tests", python, "manage.py", "test", "-v", "2", cwd=project)
+        stages.tests("tests", python, cwd=project)
         stages.finish()
 
 

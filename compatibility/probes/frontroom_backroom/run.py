@@ -46,7 +46,7 @@ def main():
         add_block(site)
         step("migrations", "setup", python, "manage.py", "makemigrations", "tools", "website", cwd=site)
         step("system check", "setup", python, "manage.py", "check", cwd=site)
-        step("tests", "tests", python, "manage.py", "test", "website", "-v", "2", cwd=site)
+        stages.tests("tests", python, "website", cwd=site)
         stages.finish()
 
 
