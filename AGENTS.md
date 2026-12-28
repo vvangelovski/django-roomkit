@@ -11,11 +11,13 @@ python3 -m ops.docs_check
 ```
 
 Both need Python 3.12 or newer, no packages and no network. If you touch the example, run
-[its tests](examples/makerroom/README.md#tests) too, with PostgreSQL.
+[its tests](examples/makerroom/README.md#tests) too, with PostgreSQL, and those of
+[the version with Backroom and Frontroom](examples/makerroom-integrated/README.md#tests), which uses the same service.
 
 ## Rules
 
 - `ops/` uses the standard library only. Examples have their own requirements, and nothing in `ops/` imports them.
+- `examples/makerroom` stays plain Django. What needs another package goes into `examples/makerroom-integrated`.
 - Say what was tested, with which versions, and what wasn't. A row in
   [the compatibility table](compatibility/README.md) needs a command that somebody else can run.
 - Don't write that a package has a feature until you have found it in its code or run it. A design document isn't

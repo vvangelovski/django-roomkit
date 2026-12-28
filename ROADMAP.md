@@ -4,12 +4,9 @@
 
 ## Next
 
-1. **Makerroom with Backroom and Frontroom.** Staff reserve in Backroom and members on a Wagtail page, through the
-   service that exists. The race of MR-02 then runs through both. The [probe](compatibility/README.md) shows that the
-   pair of versions works. Frontroom has had its own guide for a Wagtail site that exists since `acc17ff`: start there.
-2. **A skill for adding a second interface** to something that a project already does, written from that work.
-3. **A first evaluation.** The same task on two copies of Makerroom, with and without the skills, more than once. Until
-   then we don't know whether the skills help.
+1. **A first evaluation.** The same task on two copies of Makerroom, with and without a skill, more than once.
+   [How to do that for roomkit-integrate](skills/roomkit-integrate/references/evaluation.md) is written down. Until then
+   we don't know whether the skills help.
 
 ## Later
 
