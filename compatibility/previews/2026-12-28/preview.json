@@ -1,0 +1,1362 @@
+{
+  "schema_version": 1,
+  "kind": "preview",
+  "series": "6.2",
+  "observed_at": "2026-12-28T17:05:17Z",
+  "advisory": true,
+  "roomkit": "a2a6092ad3407b1d36a1d7e072e09eb5819b58c7",
+  "source": {
+    "asked": "latest",
+    "value": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+    "from": "django/django main"
+  },
+  "control": {
+    "row": "RC-7",
+    "date": "2026-12-28",
+    "packages": {
+      "frontroom": "0.1.0b1",
+      "backroom": "0.1.0b10",
+      "django": "6.1.4",
+      "wagtail": "8.1.1"
+    }
+  },
+  "more": {
+    "engineroom": "f604b74f0ecdec915f654afaa2890685956f2ae7",
+    "fieldroom": "25b50fe6a22a30bd8eba424c492b02ce0dc967f4"
+  },
+  "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 -m ops.preview --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e --baseline RC-7 --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7 --fieldroom 25b50fe6a22a30bd8eba424c492b02ce0dc967f4 --out build/preview",
+  "findings": [
+    {
+      "name": "primary",
+      "status": "works",
+      "statement": "Everything that the probes look at works, here and at this commit or prerelease. It isn't support for a release that doesn't exist yet.",
+      "changed": {
+        "django": {
+          "from": "6.1.4",
+          "to": "7f097d7c2c20b1cd09754ee737665317f1ccb17e"
+        }
+      },
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "wagtail": "8.1.1"
+      },
+      "blocked_by": [],
+      "probes": [
+        {
+          "probe": "frontroom_backroom",
+          "shows": "Publish, view, submit and read by staff, on a new site. Django's test client, SQLite",
+          "status": "works",
+          "statement": "works.",
+          "candidate": {
+            "run": "frontroom_backroom-d2c96cf2",
+            "outcome": "works"
+          },
+          "again": null,
+          "baseline": {
+            "run": "frontroom_backroom-e1149d9a",
+            "outcome": "works"
+          },
+          "changes": [],
+          "failed_both_times": [],
+          "failed_once": []
+        },
+        {
+          "probe": "makerroom",
+          "shows": "Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser",
+          "status": "works",
+          "statement": "works.",
+          "candidate": {
+            "run": "makerroom-d2c96cf2",
+            "outcome": "works"
+          },
+          "again": null,
+          "baseline": {
+            "run": "makerroom-e1149d9a",
+            "outcome": "works"
+          },
+          "changes": [],
+          "failed_both_times": [],
+          "failed_once": []
+        },
+        {
+          "probe": "two_ways",
+          "shows": "Makerroom directly and through Engineroom: all its tests both ways, and 30 steps that have to leave the same words and rows. PostgreSQL",
+          "status": "works",
+          "statement": "works.",
+          "candidate": {
+            "run": "two_ways-d2c96cf2",
+            "outcome": "works"
+          },
+          "again": null,
+          "baseline": {
+            "run": "two_ways-e1149d9a",
+            "outcome": "works"
+          },
+          "changes": [],
+          "failed_both_times": [],
+          "failed_once": []
+        },
+        {
+          "probe": "fieldroom_snapshot",
+          "shows": "Fieldroom's Django package by itself: what it offers, and one person's own records. It only reads. No app, SQLite",
+          "status": "works",
+          "statement": "works.",
+          "candidate": {
+            "run": "fieldroom_snapshot-d2c96cf2",
+            "outcome": "works"
+          },
+          "again": null,
+          "baseline": {
+            "run": "fieldroom_snapshot-e1149d9a",
+            "outcome": "works"
+          },
+          "changes": [],
+          "failed_both_times": [],
+          "failed_once": []
+        }
+      ],
+      "recoveries": [],
+      "moved_along": {
+        "frontroom_backroom": [],
+        "makerroom": [],
+        "two_ways": [],
+        "fieldroom_snapshot": []
+      },
+      "warnings": {
+        "frontroom_backroom": {
+          "only_preview": [
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "backroom",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "backroom/listing.py:80",
+              "places": 3,
+              "times": 3
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "modelcluster",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "modelcluster/fields.py:261",
+              "places": 2,
+              "times": 2
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "modelsearch",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "modelsearch/backends/database/sqlite/sqlite.py:96",
+              "places": 4,
+              "times": 4
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "taggit",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "taggit/managers.py:733",
+              "places": 2,
+              "times": 2
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "telepath",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "telepath/__init__.py:288",
+              "places": 1,
+              "times": 1
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "wagtail",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "wagtail/actions/base.py:41",
+              "places": 339,
+              "times": 339
+            }
+          ],
+          "both": [
+            {
+              "class": "RemovedInDjango2028Warning",
+              "package": "the project",
+              "message": "The EMAIL_BACKEND setting is deprecated. Migrate to MAILERS before Django 2028.",
+              "first": "manage.py:9",
+              "places": 1,
+              "times": 1
+            }
+          ],
+          "only_control": [],
+          "kinds": {
+            "only_preview": 6,
+            "both": 1,
+            "only_control": 0
+          }
+        },
+        "makerroom": {
+          "only_preview": [
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "backroom",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "backroom/listing.py:80",
+              "places": 3,
+              "times": 3
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "modelcluster",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "modelcluster/fields.py:261",
+              "places": 2,
+              "times": 2
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "modelsearch",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "modelsearch/backends/database/postgres/postgres.py:219",
+              "places": 6,
+              "times": 6
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "taggit",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "taggit/managers.py:733",
+              "places": 2,
+              "times": 2
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "telepath",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "telepath/__init__.py:288",
+              "places": 1,
+              "times": 1
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "wagtail",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "wagtail/actions/base.py:41",
+              "places": 336,
+              "times": 336
+            }
+          ],
+          "both": [
+            {
+              "class": "RemovedInDjango2028Warning",
+              "package": "the project",
+              "message": "The EMAIL_BACKEND setting is deprecated. Migrate to MAILERS before Django 2028.",
+              "first": "manage.py:13",
+              "places": 1,
+              "times": 1
+            }
+          ],
+          "only_control": [],
+          "kinds": {
+            "only_preview": 6,
+            "both": 1,
+            "only_control": 0
+          }
+        },
+        "two_ways": {
+          "only_preview": [
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "backroom",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "backroom/listing.py:80",
+              "places": 3,
+              "times": 12
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "modelcluster",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "modelcluster/fields.py:261",
+              "places": 2,
+              "times": 8
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "modelsearch",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "modelsearch/backends/database/postgres/postgres.py:219",
+              "places": 6,
+              "times": 24
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "taggit",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "taggit/managers.py:733",
+              "places": 2,
+              "times": 8
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "telepath",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "telepath/__init__.py:288",
+              "places": 1,
+              "times": 4
+            },
+            {
+              "class": "RemovedInDjango2029Warning",
+              "package": "wagtail",
+              "message": "django.utils.functional.cached_property is deprecated. Use functools.cached_property instead.",
+              "first": "wagtail/actions/base.py:41",
+              "places": 336,
+              "times": 1344
+            }
+          ],
+          "both": [
+            {
+              "class": "RemovedInDjango2028Warning",
+              "package": "the project",
+              "message": "The EMAIL_BACKEND setting is deprecated. Migrate to MAILERS before Django 2028.",
+              "first": "manage.py:13",
+              "places": 1,
+              "times": 4
+            }
+          ],
+          "only_control": [],
+          "kinds": {
+            "only_preview": 6,
+            "both": 1,
+            "only_control": 0
+          }
+        },
+        "fieldroom_snapshot": {
+          "only_preview": [],
+          "both": [],
+          "only_control": [],
+          "kinds": {
+            "only_preview": 0,
+            "both": 0,
+            "only_control": 0
+          }
+        }
+      }
+    }
+  ],
+  "not_covered": [
+    "No browser, phone or screen reader: every probe uses Django's test client.",
+    "One Python and one version of each database, those of the runs below.",
+    "A project that already has data. Every database is new, also when going back to the Django from before."
+  ],
+  "runs": [
+    {
+      "id": "fieldroom_snapshot-d2c96cf2",
+      "probe": "fieldroom_snapshot",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 3 tests: 3 passed.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.2.dev20261228163449",
+          "source": "https://github.com/django/django",
+          "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+          "VERSION": [
+            6,
+            2,
+            0,
+            "alpha",
+            0
+          ]
+        },
+        "django-fieldroom": {
+          "version": "0.0.0",
+          "source": "https://github.com/vvangelovski/fieldroom",
+          "commit": "25b50fe6a22a30bd8eba424c492b02ce0dc967f4"
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "django-fieldroom": "env/lib/python3.12/site-packages/fieldroom/__init__.py"
+      },
+      "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_the_configuration_names_what_was_declared": "passed",
+        "test_a_snapshot_has_only_ones_own_records_and_the_declared_fields": "passed",
+        "test_nobody_else_gets_in": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 1.2
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.2
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.3
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.0
+        },
+        {
+          "name": "migrations",
+          "status": "ok",
+          "seconds": 1.0
+        },
+        {
+          "name": "system check",
+          "status": "ok",
+          "seconds": 0.5
+        },
+        {
+          "name": "tests",
+          "status": "ok",
+          "seconds": 0.6
+        }
+      ],
+      "command": "python3.12 compatibility/probes/fieldroom_snapshot/run.py --fieldroom 25b50fe6a22a30bd8eba424c492b02ce0dc967f4 --details --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+      "all_packages": {
+        "asgiref": "3.14.0",
+        "django": "git+https://github.com/django/django@7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "django-fieldroom": "git+https://github.com/vvangelovski/fieldroom@25b50fe6a22a30bd8eba424c492b02ce0dc967f4#subdirectory=django-fieldroom",
+        "sqlparse": "0.6.1"
+      }
+    },
+    {
+      "id": "fieldroom_snapshot-e1149d9a",
+      "probe": "fieldroom_snapshot",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "6.1.4",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 3 tests: 3 passed.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.1.4",
+          "source": "package index",
+          "commit": null,
+          "VERSION": [
+            6,
+            1,
+            4,
+            "final",
+            0
+          ]
+        },
+        "django-fieldroom": {
+          "version": "0.0.0",
+          "source": "https://github.com/vvangelovski/fieldroom",
+          "commit": "25b50fe6a22a30bd8eba424c492b02ce0dc967f4"
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "django-fieldroom": "env/lib/python3.12/site-packages/fieldroom/__init__.py"
+      },
+      "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_the_configuration_names_what_was_declared": "passed",
+        "test_a_snapshot_has_only_ones_own_records_and_the_declared_fields": "passed",
+        "test_nobody_else_gets_in": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 1.5
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.2
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.3
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.0
+        },
+        {
+          "name": "migrations",
+          "status": "ok",
+          "seconds": 1.3
+        },
+        {
+          "name": "system check",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "tests",
+          "status": "ok",
+          "seconds": 0.7
+        }
+      ],
+      "command": "python3.12 compatibility/probes/fieldroom_snapshot/run.py --fieldroom 25b50fe6a22a30bd8eba424c492b02ce0dc967f4 --details --django 6.1.4",
+      "all_packages": {
+        "asgiref": "3.14.0",
+        "django": "6.1.4",
+        "django-fieldroom": "git+https://github.com/vvangelovski/fieldroom@25b50fe6a22a30bd8eba424c492b02ce0dc967f4#subdirectory=django-fieldroom",
+        "sqlparse": "0.6.1"
+      }
+    },
+    {
+      "id": "frontroom_backroom-d2c96cf2",
+      "probe": "frontroom_backroom",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 6 tests: 6 passed.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.2.dev20261228163449",
+          "source": "https://github.com/django/django",
+          "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+          "VERSION": [
+            6,
+            2,
+            0,
+            "alpha",
+            0
+          ]
+        },
+        "wagtail": {
+          "version": "8.1.1",
+          "source": "package index",
+          "commit": null
+        },
+        "django-backroom": {
+          "version": "0.1.0b10",
+          "source": "package index",
+          "commit": null
+        },
+        "frontroom": {
+          "version": "0.1.0b1",
+          "source": "package index",
+          "commit": null
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+        "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+        "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+      },
+      "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_both_directions": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 6.8
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.0
+        },
+        {
+          "name": "make a site",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "name": "migrations",
+          "status": "ok",
+          "seconds": 3.8
+        },
+        {
+          "name": "system check",
+          "status": "ok",
+          "seconds": 1.3
+        },
+        {
+          "name": "tests",
+          "status": "ok",
+          "seconds": 9.0
+        }
+      ],
+      "command": "python3.12 compatibility/probes/frontroom_backroom/run.py --details --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e --wagtail 8.1.1",
+      "all_packages": {
+        "annotated-types": "0.9.0",
+        "anyascii": "0.3.3",
+        "asgiref": "3.14.0",
+        "beautifulsoup4": "4.15.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "defusedxml": "0.7.1",
+        "django": "git+https://github.com/django/django@7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "django-backroom": "0.1.0b10",
+        "django-filter": "26.2",
+        "django-modelcluster": "6.5.1",
+        "django-ninja": "1.8.0",
+        "django-permissionedforms": "0.1",
+        "django-stubs-ext": "6.1.4",
+        "django-taggit": "6.1.0",
+        "django-tasks": "0.12.0",
+        "django-treebeard": "5.3.1",
+        "djangorestframework": "3.18.3",
+        "draftjs-exporter": "7.3.2",
+        "et-xmlfile": "2.0.0",
+        "filetype": "1.2.0",
+        "frontroom": "0.1.0b1",
+        "idna": "3.22",
+        "laces": "0.1.2",
+        "modelsearch": "1.3.2",
+        "openpyxl": "3.1.5",
+        "pillow": "13.0.0",
+        "pillow-heif": "1.9.0",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "requests": "2.34.2",
+        "soupsieve": "4.1.6",
+        "sqlparse": "0.6.1",
+        "swapper": "1.5.0",
+        "telepath": "0.3.1",
+        "typing-inspection": "0.4.5",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.1",
+        "wagtail": "8.1.1",
+        "willow": "1.12.0"
+      }
+    },
+    {
+      "id": "frontroom_backroom-e1149d9a",
+      "probe": "frontroom_backroom",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "6.1.4",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 6 tests: 6 passed.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.1.4",
+          "source": "package index",
+          "commit": null,
+          "VERSION": [
+            6,
+            1,
+            4,
+            "final",
+            0
+          ]
+        },
+        "wagtail": {
+          "version": "8.1.1",
+          "source": "package index",
+          "commit": null
+        },
+        "django-backroom": {
+          "version": "0.1.0b10",
+          "source": "package index",
+          "commit": null
+        },
+        "frontroom": {
+          "version": "0.1.0b1",
+          "source": "package index",
+          "commit": null
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+        "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+        "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+      },
+      "database": "SQLite 3.45.1",
+      "required_tests": {
+        "test_both_directions": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 6.6
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.0
+        },
+        {
+          "name": "make a site",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "name": "migrations",
+          "status": "ok",
+          "seconds": 3.5
+        },
+        {
+          "name": "system check",
+          "status": "ok",
+          "seconds": 1.0
+        },
+        {
+          "name": "tests",
+          "status": "ok",
+          "seconds": 7.1
+        }
+      ],
+      "command": "python3.12 compatibility/probes/frontroom_backroom/run.py --details --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 6.1.4 --wagtail 8.1.1",
+      "all_packages": {
+        "annotated-types": "0.9.0",
+        "anyascii": "0.3.3",
+        "asgiref": "3.14.0",
+        "beautifulsoup4": "4.15.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "defusedxml": "0.7.1",
+        "django": "6.1.4",
+        "django-backroom": "0.1.0b10",
+        "django-filter": "26.2",
+        "django-modelcluster": "6.5.1",
+        "django-ninja": "1.8.0",
+        "django-permissionedforms": "0.1",
+        "django-stubs-ext": "6.1.4",
+        "django-taggit": "6.1.0",
+        "django-tasks": "0.12.0",
+        "django-treebeard": "5.3.1",
+        "djangorestframework": "3.18.3",
+        "draftjs-exporter": "7.3.2",
+        "et-xmlfile": "2.0.0",
+        "filetype": "1.2.0",
+        "frontroom": "0.1.0b1",
+        "idna": "3.22",
+        "laces": "0.1.2",
+        "modelsearch": "1.3.2",
+        "openpyxl": "3.1.5",
+        "pillow": "13.0.0",
+        "pillow-heif": "1.9.0",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "requests": "2.34.2",
+        "soupsieve": "4.1.6",
+        "sqlparse": "0.6.1",
+        "swapper": "1.5.0",
+        "telepath": "0.3.1",
+        "typing-inspection": "0.4.5",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.1",
+        "wagtail": "8.1.1",
+        "willow": "1.12.0"
+      }
+    },
+    {
+      "id": "makerroom-d2c96cf2",
+      "probe": "makerroom",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 48 tests: 47 passed, 1 skipped.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.2.dev20261228163449",
+          "source": "https://github.com/django/django",
+          "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+          "VERSION": [
+            6,
+            2,
+            0,
+            "alpha",
+            0
+          ]
+        },
+        "wagtail": {
+          "version": "8.1.1",
+          "source": "package index",
+          "commit": null
+        },
+        "django-backroom": {
+          "version": "0.1.0b10",
+          "source": "package index",
+          "commit": null
+        },
+        "frontroom": {
+          "version": "0.1.0b1",
+          "source": "package index",
+          "commit": null
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+        "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+        "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+      },
+      "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 7.9
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.3
+        },
+        {
+          "name": "system check",
+          "status": "ok",
+          "seconds": 3.8
+        },
+        {
+          "name": "tests",
+          "status": "ok",
+          "seconds": 32.2
+        }
+      ],
+      "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --details --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e --wagtail 8.1.1",
+      "all_packages": {
+        "annotated-types": "0.9.0",
+        "anyascii": "0.3.3",
+        "asgiref": "3.14.0",
+        "beautifulsoup4": "4.15.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "defusedxml": "0.7.1",
+        "django": "git+https://github.com/django/django@7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "django-backroom": "0.1.0b10",
+        "django-filter": "26.2",
+        "django-modelcluster": "6.5.1",
+        "django-ninja": "1.8.0",
+        "django-permissionedforms": "0.1",
+        "django-stubs-ext": "6.1.4",
+        "django-taggit": "6.1.0",
+        "django-tasks": "0.12.0",
+        "django-treebeard": "5.3.1",
+        "djangorestframework": "3.18.3",
+        "draftjs-exporter": "7.3.2",
+        "et-xmlfile": "2.0.0",
+        "filetype": "1.2.0",
+        "frontroom": "0.1.0b1",
+        "idna": "3.22",
+        "laces": "0.1.2",
+        "modelsearch": "1.3.2",
+        "openpyxl": "3.1.5",
+        "pillow": "13.0.0",
+        "pillow-heif": "1.9.0",
+        "psycopg": "3.3.11",
+        "psycopg-binary": "3.3.11",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "requests": "2.34.2",
+        "soupsieve": "4.1.6",
+        "sqlparse": "0.6.1",
+        "swapper": "1.5.0",
+        "telepath": "0.3.1",
+        "typing-inspection": "0.4.5",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.1",
+        "wagtail": "8.1.1",
+        "willow": "1.12.0"
+      }
+    },
+    {
+      "id": "makerroom-e1149d9a",
+      "probe": "makerroom",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "6.1.4",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 48 tests: 47 passed, 1 skipped.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.1.4",
+          "source": "package index",
+          "commit": null,
+          "VERSION": [
+            6,
+            1,
+            4,
+            "final",
+            0
+          ]
+        },
+        "wagtail": {
+          "version": "8.1.1",
+          "source": "package index",
+          "commit": null
+        },
+        "django-backroom": {
+          "version": "0.1.0b10",
+          "source": "package index",
+          "commit": null
+        },
+        "frontroom": {
+          "version": "0.1.0b1",
+          "source": "package index",
+          "commit": null
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+        "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+        "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py"
+      },
+      "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_mr_02_a_member_loses_to_staff_and_is_told": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 7.8
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.1
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.3
+        },
+        {
+          "name": "system check",
+          "status": "ok",
+          "seconds": 3.1
+        },
+        {
+          "name": "tests",
+          "status": "ok",
+          "seconds": 25.0
+        }
+      ],
+      "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --details --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 6.1.4 --wagtail 8.1.1",
+      "all_packages": {
+        "annotated-types": "0.9.0",
+        "anyascii": "0.3.3",
+        "asgiref": "3.14.0",
+        "beautifulsoup4": "4.15.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "defusedxml": "0.7.1",
+        "django": "6.1.4",
+        "django-backroom": "0.1.0b10",
+        "django-filter": "26.2",
+        "django-modelcluster": "6.5.1",
+        "django-ninja": "1.8.0",
+        "django-permissionedforms": "0.1",
+        "django-stubs-ext": "6.1.4",
+        "django-taggit": "6.1.0",
+        "django-tasks": "0.12.0",
+        "django-treebeard": "5.3.1",
+        "djangorestframework": "3.18.3",
+        "draftjs-exporter": "7.3.2",
+        "et-xmlfile": "2.0.0",
+        "filetype": "1.2.0",
+        "frontroom": "0.1.0b1",
+        "idna": "3.22",
+        "laces": "0.1.2",
+        "modelsearch": "1.3.2",
+        "openpyxl": "3.1.5",
+        "pillow": "13.0.0",
+        "pillow-heif": "1.9.0",
+        "psycopg": "3.3.11",
+        "psycopg-binary": "3.3.11",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "requests": "2.34.2",
+        "soupsieve": "4.1.6",
+        "sqlparse": "0.6.1",
+        "swapper": "1.5.0",
+        "telepath": "0.3.1",
+        "typing-inspection": "0.4.5",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.1",
+        "wagtail": "8.1.1",
+        "willow": "1.12.0"
+      }
+    },
+    {
+      "id": "two_ways-d2c96cf2",
+      "probe": "two_ways",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 113 tests: 112 passed, 1 skipped.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.2.dev20261228163449",
+          "source": "https://github.com/django/django",
+          "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+          "VERSION": [
+            6,
+            2,
+            0,
+            "alpha",
+            0
+          ]
+        },
+        "wagtail": {
+          "version": "8.1.1",
+          "source": "package index",
+          "commit": null
+        },
+        "django-backroom": {
+          "version": "0.1.0b10",
+          "source": "package index",
+          "commit": null
+        },
+        "frontroom": {
+          "version": "0.1.0b1",
+          "source": "package index",
+          "commit": null
+        },
+        "engineroom": {
+          "version": "0.1.0.dev0",
+          "source": "https://github.com/vvangelovski/engineroom",
+          "commit": "f604b74f0ecdec915f654afaa2890685956f2ae7"
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+        "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+        "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py",
+        "engineroom": "env/lib/python3.12/site-packages/engineroom/__init__.py"
+      },
+      "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_what_happens": "passed",
+        "test_who_gets_nowhere": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 7.9
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.6
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.3
+        },
+        {
+          "name": "tests, direct",
+          "status": "ok",
+          "seconds": 31.8
+        },
+        {
+          "name": "observations, direct",
+          "status": "ok",
+          "seconds": 13.5
+        },
+        {
+          "name": "tests, engineroom",
+          "status": "ok",
+          "seconds": 35.9
+        },
+        {
+          "name": "observations, engineroom",
+          "status": "ok",
+          "seconds": 14.4
+        }
+      ],
+      "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/two_ways/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7 --details --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e --wagtail 8.1.1",
+      "all_packages": {
+        "annotated-types": "0.9.0",
+        "anyascii": "0.3.3",
+        "asgiref": "3.14.0",
+        "beautifulsoup4": "4.15.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "defusedxml": "0.7.1",
+        "django": "git+https://github.com/django/django@7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+        "django-backroom": "0.1.0b10",
+        "django-filter": "26.2",
+        "django-modelcluster": "6.5.1",
+        "django-ninja": "1.8.0",
+        "django-permissionedforms": "0.1",
+        "django-stubs-ext": "6.1.4",
+        "django-taggit": "6.1.0",
+        "django-tasks": "0.12.0",
+        "django-treebeard": "5.3.1",
+        "djangorestframework": "3.18.3",
+        "draftjs-exporter": "7.3.2",
+        "engineroom": "git+https://github.com/vvangelovski/engineroom@f604b74f0ecdec915f654afaa2890685956f2ae7",
+        "et-xmlfile": "2.0.0",
+        "filetype": "1.2.0",
+        "frontroom": "0.1.0b1",
+        "idna": "3.22",
+        "laces": "0.1.2",
+        "modelsearch": "1.3.2",
+        "openpyxl": "3.1.5",
+        "pillow": "13.0.0",
+        "pillow-heif": "1.9.0",
+        "psycopg": "3.3.11",
+        "psycopg-binary": "3.3.11",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "requests": "2.34.2",
+        "soupsieve": "4.1.6",
+        "sqlparse": "0.6.1",
+        "swapper": "1.5.0",
+        "telepath": "0.3.1",
+        "typing-inspection": "0.4.5",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.1",
+        "wagtail": "8.1.1",
+        "willow": "1.12.0"
+      }
+    },
+    {
+      "id": "two_ways-e1149d9a",
+      "probe": "two_ways",
+      "packages": {
+        "frontroom": "0.1.0b1",
+        "backroom": "0.1.0b10",
+        "django": "6.1.4",
+        "wagtail": "8.1.1"
+      },
+      "outcome": "works",
+      "reason": "Ran 113 tests: 112 passed, 1 skipped.",
+      "failed_tests": [],
+      "installed": {
+        "python": "3.12.3",
+        "Django": {
+          "version": "6.1.4",
+          "source": "package index",
+          "commit": null,
+          "VERSION": [
+            6,
+            1,
+            4,
+            "final",
+            0
+          ]
+        },
+        "wagtail": {
+          "version": "8.1.1",
+          "source": "package index",
+          "commit": null
+        },
+        "django-backroom": {
+          "version": "0.1.0b10",
+          "source": "package index",
+          "commit": null
+        },
+        "frontroom": {
+          "version": "0.1.0b1",
+          "source": "package index",
+          "commit": null
+        },
+        "engineroom": {
+          "version": "0.1.0.dev0",
+          "source": "https://github.com/vvangelovski/engineroom",
+          "commit": "f604b74f0ecdec915f654afaa2890685956f2ae7"
+        }
+      },
+      "imported_from": {
+        "Django": "env/lib/python3.12/site-packages/django/__init__.py",
+        "wagtail": "env/lib/python3.12/site-packages/wagtail/__init__.py",
+        "django-backroom": "env/lib/python3.12/site-packages/backroom/__init__.py",
+        "frontroom": "env/lib/python3.12/site-packages/frontroom/__init__.py",
+        "engineroom": "env/lib/python3.12/site-packages/engineroom/__init__.py"
+      },
+      "database": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "required_tests": {
+        "test_mr_02_backroom_and_the_website_race_for_one_slot": "passed",
+        "test_what_happens": "passed",
+        "test_who_gets_nowhere": "passed"
+      },
+      "stages": [
+        {
+          "name": "install",
+          "status": "ok",
+          "seconds": 7.6
+        },
+        {
+          "name": "what is imported",
+          "status": "ok",
+          "seconds": 0.5
+        },
+        {
+          "name": "resolved packages",
+          "status": "ok",
+          "seconds": 0.5
+        },
+        {
+          "name": "database",
+          "status": "ok",
+          "seconds": 0.4
+        },
+        {
+          "name": "tests, direct",
+          "status": "ok",
+          "seconds": 31.4
+        },
+        {
+          "name": "observations, direct",
+          "status": "ok",
+          "seconds": 13.7
+        },
+        {
+          "name": "tests, engineroom",
+          "status": "ok",
+          "seconds": 33.8
+        },
+        {
+          "name": "observations, engineroom",
+          "status": "ok",
+          "seconds": 12.7
+        }
+      ],
+      "command": "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/two_ways/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7 --details --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 6.1.4 --wagtail 8.1.1",
+      "all_packages": {
+        "annotated-types": "0.9.0",
+        "anyascii": "0.3.3",
+        "asgiref": "3.14.0",
+        "beautifulsoup4": "4.15.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "defusedxml": "0.7.1",
+        "django": "6.1.4",
+        "django-backroom": "0.1.0b10",
+        "django-filter": "26.2",
+        "django-modelcluster": "6.5.1",
+        "django-ninja": "1.8.0",
+        "django-permissionedforms": "0.1",
+        "django-stubs-ext": "6.1.4",
+        "django-taggit": "6.1.0",
+        "django-tasks": "0.12.0",
+        "django-treebeard": "5.3.1",
+        "djangorestframework": "3.18.3",
+        "draftjs-exporter": "7.3.2",
+        "engineroom": "git+https://github.com/vvangelovski/engineroom@f604b74f0ecdec915f654afaa2890685956f2ae7",
+        "et-xmlfile": "2.0.0",
+        "filetype": "1.2.0",
+        "frontroom": "0.1.0b1",
+        "idna": "3.22",
+        "laces": "0.1.2",
+        "modelsearch": "1.3.2",
+        "openpyxl": "3.1.5",
+        "pillow": "13.0.0",
+        "pillow-heif": "1.9.0",
+        "psycopg": "3.3.11",
+        "psycopg-binary": "3.3.11",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "requests": "2.34.2",
+        "soupsieve": "4.1.6",
+        "sqlparse": "0.6.1",
+        "swapper": "1.5.0",
+        "telepath": "0.3.1",
+        "typing-inspection": "0.4.5",
+        "typing-extensions": "4.16.0",
+        "urllib3": "2.8.1",
+        "wagtail": "8.1.1",
+        "willow": "1.12.0"
+      }
+    }
+  ]
+}
