@@ -1,0 +1,140 @@
+$ MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/engineroom_discovery/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7
+== get the commit
+
+== fetch
+
+== check it out
+
+== which commit
+f604b74f0ecdec915f654afaa2890685956f2ae7
+== install
+
+== versions
+Python 3.12.3 Django 5.2.20 engineroom 0.1.0.dev0
+== database
+Tests use PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)
+== make a database
+
+== migrate
+
+== people
+== AN EMPTY QUEUE: they find it, and nothing is in it
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+Your jobs, page 1 of 1
+Nothing here now.
+r refresh, b back, q quit:
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+== somebody who belongs nowhere doesn't find the queue
+What you can find here
+There's nothing here for you.
+r refresh, q quit:
+== a supervisor assigns a job
+Compressor is assigned to explorer-technician.
+== A NEW RECORD, AND A MISTAKE AT ONE FIELD: a repair without notes
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+Your jobs, page 1 of 1
+  1  Compressor | 2026-12-29T15:42:30+00:00 | Open | (Record an inspection)
+Number, r refresh, b back, q quit:
+Asset: Compressor
+Due: 2026-12-29T15:42:30+00:00
+Status: Open
+  1  Record an inspection
+Number, r refresh, b back, q quit:
+Record an inspection
+Enter keeps what's in brackets, /clear takes it out, /cancel goes back.
+Result (required)
+  1  Pass
+  2  Needs repair
+Number: Notes (at most 1000 characters): Send it? (y/n) This wasn't saved:
+  Notes: Describe the repair.
+Result (required)
+  1  Pass
+  2  Needs repair
+Number [Needs repair]:
+Asset: Compressor
+Due: 2026-12-29T15:42:30+00:00
+Status: Open
+  1  Record an inspection
+Number, r refresh, b back, q quit:
+Your jobs, page 1 of 1
+  1  Compressor | 2026-12-29T15:42:30+00:00 | Open | (Record an inspection)
+Number, r refresh, b back, q quit:
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+== nothing was stored
+stored []
+== NOT THEIRS: a visitor, now that there is a job
+What you can find here
+There's nothing here for you.
+r refresh, q quit:
+== a technician of the other workspace
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+Your jobs, page 1 of 1
+  1  Crane | 2026-12-29T15:42:29+00:00 | Open | (Record an inspection)
+Number, r refresh, b back, q quit:
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+== a third result, in models.py only
+
+== migrate again
+
+== A CHANGED LIST OF CHOICES, with the same client
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+Your jobs, page 1 of 1
+  1  Compressor | 2026-12-29T15:42:30+00:00 | Open | (Record an inspection)
+Number, r refresh, b back, q quit:
+Asset: Compressor
+Due: 2026-12-29T15:42:30+00:00
+Status: Open
+  1  Record an inspection
+Number, r refresh, b back, q quit:
+Record an inspection
+Enter keeps what's in brackets, /clear takes it out, /cancel goes back.
+Result (required)
+  1  Pass
+  2  Needs repair
+  3  Unable to access
+Number: Notes (at most 1000 characters): Send it? (y/n) This wasn't saved:
+  Notes: Explain what was in the way.
+Result (required)
+  1  Pass
+  2  Needs repair
+  3  Unable to access
+Number [Unable to access]: Notes (at most 1000 characters): Send it? (y/n) Saved.
+  Inspection: 1
+  Result: Unable to access
+
+Asset: Compressor
+Due: 2026-12-29T15:42:30+00:00
+Status: Awaiting Review
+There's nothing to do here now.
+r refresh, b back, q quit:
+Your jobs, page 1 of 1
+  1  Compressor | 2026-12-29T15:42:30+00:00 | Awaiting Review
+Number, r refresh, b back, q quit:
+What you can find here
+  1  Your jobs
+Number, r refresh, q quit:
+== stored once
+stored ['no_access']
+== another job
+Compressor is assigned to explorer-technician.
+== the technician leaves
+explorer-technician is gone.
+== NOT THEIRS ANY MORE: the job is still assigned to them
+What you can find here
+There's nothing here for you.
+r refresh, q quit:
+Every step showed what it should.

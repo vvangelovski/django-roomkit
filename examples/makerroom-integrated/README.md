@@ -8,7 +8,8 @@ it still runs without these packages.
 
 ## Run it
 
-You need Python 3.12, Git, and access to PyPI and GitHub. Frontroom isn't on PyPI. From this folder:
+You need Python 3.12, Git, and access to PyPI and GitHub. Frontroom comes from a commit, because it wasn't on PyPI yet when
+this was written. [Its first release](../../compatibility/README.md) works too, as row RC-7. From this folder:
 
 ```sh
 python3.12 -m venv .venv

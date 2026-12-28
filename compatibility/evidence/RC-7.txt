@@ -1,0 +1,56 @@
+$ MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 -m ops.downstream --baseline RC-4 --try frontroom=0.1.0b1 --try backroom=0.1.0b10 --try django=6.1.4 --out build/downstream
+# Do they still work together?
+
+Observed at 2026-12-28T15:42:20Z (UTC), with Roomkit c13c6843296aab053cc894e71339daad1bea27fc. Advisory: nothing here blocks or changes anything.
+
+| Channel | Result | |
+|---|---|---|
+| chosen | works | Everything that the probes look at works. |
+
+## Chosen
+
+**works**. Everything that the probes look at works.
+
+Last known good: row RC-4 of 2026-12-28, with frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774, backroom 0.1.0b9, django 5.2.20, wagtail 8.1.1.
+
+Tried: frontroom 0.1.0b1, backroom 0.1.0b10, django 6.1.4, wagtail 8.1.1.
+
+### frontroom_backroom: works
+
+Publish, view, submit and read by staff, on a new site. Django's test client, SQLite.
+
+| | Result | Run |
+|---|---|---|
+| As tried | works | frontroom_backroom-e1149d9a |
+
+### makerroom: works
+
+Both pages of Makerroom, with a race for one slot on PostgreSQL. Django's test client, no browser.
+
+| | Result | Run |
+|---|---|---|
+| As tried | works | makerroom-e1149d9a |
+
+## Every run
+
+Each happened once, also if several parts above use it.
+
+#### frontroom_backroom-e1149d9a: works
+
+Ran 6 tests in 0.871s.
+
+Installed: python 3.12.3, Django 6.1.4 from the package index, wagtail 8.1.1 from the package index, django-backroom 0.1.0b10 from the package index, frontroom 0.1.0b1 from the package index, SQLite 3.45.1.
+
+```sh
+python3.12 compatibility/probes/frontroom_backroom/run.py --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 6.1.4 --wagtail 8.1.1
+```
+
+#### makerroom-e1149d9a: works
+
+Ran 48 tests in 11.701s.
+
+Installed: python 3.12.3, Django 6.1.4 from the package index, wagtail 8.1.1 from the package index, django-backroom 0.1.0b10 from the package index, frontroom 0.1.0b1 from the package index, PostgreSQL 16.16 \(Ubuntu 16.16-0ubuntu0.24.04.1\).
+
+```sh
+MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/makerroom/run.py --frontroom 0.1.0b1 --backroom 0.1.0b10 --django 6.1.4 --wagtail 8.1.1
+```

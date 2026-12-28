@@ -1,0 +1,216 @@
+$ MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/two_ways/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7
+== install
+== what is imported
+== resolved packages
+annotated-types==0.9.0
+anyascii==0.3.3
+asgiref==3.14.0
+beautifulsoup4==4.15.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+defusedxml==0.7.1
+Django==5.2.20
+django-backroom==0.1.0b9
+django-filter==26.2
+django-modelcluster==6.5.1
+django-ninja==1.8.0
+django-permissionedforms==0.1
+django-stubs-ext==6.1.4
+django-taggit==6.1.0
+django-tasks==0.12.0
+django-treebeard==5.3.1
+djangorestframework==3.18.3
+draftjs_exporter==7.3.2
+engineroom @ git+https://github.com/vvangelovski/engineroom@f604b74f0ecdec915f654afaa2890685956f2ae7
+et_xmlfile==2.0.0
+filetype==1.2.0
+frontroom @ git+https://github.com/vvangelovski/frontroom@2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774
+idna==3.22
+laces==0.1.2
+modelsearch==1.3.2
+openpyxl==3.1.5
+pillow==13.0.0
+pillow_heif==1.9.0
+psycopg==3.3.11
+psycopg-binary==3.3.11
+pydantic==2.14.4
+pydantic_core==2.50.5
+requests==2.34.2
+soupsieve==4.1.6
+sqlparse==0.6.1
+swapper==1.5.0
+telepath==0.3.1
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+urllib3==2.8.1
+wagtail==8.1.1
+Willow==1.12.0
+== database
+Tests use PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)
+== tests, direct
+test_a_form_from_somebody_who_isnt_logged_in_changes_nothing (integration.tests.test_members.MemberTests.test_a_form_from_somebody_who_isnt_logged_in_changes_nothing) ... ok
+test_a_program_that_fills_in_everything_is_refused (integration.tests.test_members.MemberTests.test_a_program_that_fills_in_everything_is_refused) ... ok
+test_an_unpublished_slot_is_nowhere (integration.tests.test_members.MemberTests.test_an_unpublished_slot_is_nowhere) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_members.MemberTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_members.MemberTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_a_member_loses_to_staff_and_is_told (integration.tests.test_members.MemberTests.test_mr_02_a_member_loses_to_staff_and_is_told) ... ok
+test_mr_03_a_manager_reserves_for_themselves_here (integration.tests.test_members.MemberTests.test_mr_03_a_manager_reserves_for_themselves_here)
+They could choose somebody in Backroom. A changed form on the website must not do the same. ... ok
+test_mr_03_the_member_is_who_is_logged_in (integration.tests.test_members.MemberTests.test_mr_03_the_member_is_who_is_logged_in) ... ok
+test_mr_03_there_is_no_field_for_it (integration.tests.test_members.MemberTests.test_mr_03_there_is_no_field_for_it) ... ok
+test_mr_04_slots_of_other_workshops_arent_offered (integration.tests.test_members.MemberTests.test_mr_04_slots_of_other_workshops_arent_offered) ... ok
+test_mr_05_a_link_cannot_choose_the_id (integration.tests.test_members.MemberTests.test_mr_05_a_link_cannot_choose_the_id) ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_members.MemberTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_members.MemberTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_06_an_old_page_loses_and_keeps_what_was_typed (integration.tests.test_members.MemberTests.test_mr_06_an_old_page_loses_and_keeps_what_was_typed) ... ok
+test_mr_08_a_refusal_says_nothing_about_who_was_first (integration.tests.test_members.MemberTests.test_mr_08_a_refusal_says_nothing_about_who_was_first) ... ok
+test_only_the_list_updates_itself (integration.tests.test_members.MemberTests.test_only_the_list_updates_itself)
+Otherwise what somebody types could be replaced. ... ok
+test_visitors_see_openings_and_nobody_s_name (integration.tests.test_members.MemberTests.test_visitors_see_openings_and_nobody_s_name) ... ok
+test_the_migrations_are_up_to_date (integration.tests.test_seed.ProjectTests.test_the_migrations_are_up_to_date) ... ok
+test_a_second_run_adds_nothing (integration.tests.test_seed.SeedTests.test_a_second_run_adds_nothing) ... ok
+test_leaves_a_website_with_pages_alone (integration.tests.test_seed.SeedTests.test_leaves_a_website_with_pages_alone) ... ok
+test_refuses_to_run_without_debug (integration.tests.test_seed.SeedTests.test_refuses_to_run_without_debug) ... ok
+test_who_there_is (integration.tests.test_seed.SeedTests.test_who_there_is) ... ok
+test_a_form_without_an_id_is_only_opened (integration.tests.test_staff.StaffTests.test_a_form_without_an_id_is_only_opened) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_staff.StaffTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_members_and_strangers_have_no_way_in (integration.tests.test_staff.StaffTests.test_members_and_strangers_have_no_way_in) ... ok
+test_mr_01_a_manager_cannot_waive_it (integration.tests.test_staff.StaffTests.test_mr_01_a_manager_cannot_waive_it) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_staff.StaffTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_staff_lose_to_a_member_and_can_go_on (integration.tests.test_staff.StaffTests.test_mr_02_staff_lose_to_a_member_and_can_go_on) ... ok
+test_mr_04_addresses_of_another_workshop_lead_nowhere (integration.tests.test_staff.StaffTests.test_mr_04_addresses_of_another_workshop_lead_nowhere) ... ok
+test_mr_04_ids_of_another_workshop_in_the_form_are_refused (integration.tests.test_staff.StaffTests.test_mr_04_ids_of_another_workshop_in_the_form_are_refused) ... ok
+test_mr_04_nothing_of_another_workshop_is_shown (integration.tests.test_staff.StaffTests.test_mr_04_nothing_of_another_workshop_is_shown) ... ok
+test_mr_04_somebody_with_two_workshops_doesnt_mix_them (integration.tests.test_staff.StaffTests.test_mr_04_somebody_with_two_workshops_doesnt_mix_them) ... ok
+test_mr_05_a_manager_who_lost_the_workshop_learns_nothing (integration.tests.test_staff.StaffTests.test_mr_05_a_manager_who_lost_the_workshop_learns_nothing) ... ok
+test_mr_05_a_retry_after_the_slot_began_is_refused_by_the_form (integration.tests.test_staff.StaffTests.test_mr_05_a_retry_after_the_slot_began_is_refused_by_the_form)
+Nothing is stored twice, but they don't get their confirmation. The service would give it. ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_staff.StaffTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_staff.StaffTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach (integration.tests.test_staff.StaffTests.test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach) ... ok
+test_the_button_opens_the_form_with_that_slot (integration.tests.test_staff.StaffTests.test_the_button_opens_the_form_with_that_slot) ... ok
+test_there_is_no_way_around_the_service (integration.tests.test_staff.StaffTests.test_there_is_no_way_around_the_service) ... ok
+test_who_acted_and_for_whom_are_both_kept (integration.tests.test_staff.StaffTests.test_who_acted_and_for_whom_are_both_kept) ... ok
+test_a_crash_is_not_a_refusal (integration.tests.test_ways.WayTests.test_a_crash_is_not_a_refusal) ... ok
+test_a_request_cannot_choose_the_way (integration.tests.test_ways.WayTests.test_a_request_cannot_choose_the_way)
+Whatever it sends, the module was chosen when the project started. ... ok
+test_the_service_is_called_once (integration.tests.test_ways.WayTests.test_the_service_is_called_once) ... ok
+test_which_way_both_forms_go (integration.tests.test_ways.WayTests.test_which_way_both_forms_go) ... ok
+test_mr_02_backroom_and_the_website_race_for_one_slot (integration.tests.test_races.RaceTests.test_mr_02_backroom_and_the_website_race_for_one_slot) ... ok
+test_mr_05_one_form_twice_at_once_reserves_once (integration.tests.test_races.RaceTests.test_mr_05_one_form_twice_at_once_reserves_once) ... ok
+test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing (integration.tests.test_races.RaceTests.test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing) ... ok
+integration.tests.test_engineroom (unittest.loader.ModuleSkipped.integration.tests.test_engineroom) ... skipped 'only with --settings integration.settings_engineroom'
+Ran 48 tests in 11.213s
+OK (skipped=1)
+== observations, direct
+OBSERVED {"goes_to": "/data/bookings/slot/NUMBER/change/", "page": "Backroom", "remembered": [["north-manager", "ada", "north", "Glue"]], "reservations": [["north", "ada", "north-manager", "Glue", "confirmed"]], "says": null, "status": 302, "step": "works", "still_filled_in": null, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [], "reservations": [], "says": "Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Ensure this value has at most 200 characters (it has 201). Reserve", "status": 422, "step": "note too long", "still_filled_in": {"member": "ada", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [], "reservations": [], "says": "Submission id: Enter a valid UUID. Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Reserve", "status": 422, "step": "no usable id", "still_filled_in": {"member": "ada", "note": "", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [["ada", "ada", "north", ""]], "reservations": [["north", "ada", "ada", "", "confirmed"]], "says": "This slot has just been taken. Choose another one. Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 (taken) Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Reserve", "status": 422, "step": "slot is taken", "still_filled_in": {"member": "ada", "note": "Mine", "slot": "north"}, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [], "reservations": [], "says": "The member needs a qualification for this machine that lasts until the end of the slot. Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Reserve", "status": 422, "step": "not qualified", "still_filled_in": {"member": "cleo", "note": "", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [], "reservations": [], "says": "Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Select a valid choice. That choice is not one of the available choices. Note Reserve", "status": 422, "step": "slot of another workshop", "still_filled_in": {"member": "ada", "note": "", "slot": ""}, "taken": []}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [], "reservations": [], "says": "Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Select a valid choice. That choice is not one of the available choices. Note Reserve", "status": 422, "step": "slot isn't published any more", "still_filled_in": {"member": "ada", "note": "", "slot": ""}, "taken": []}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [], "reservations": [], "says": "Member --------- ada ben cleo Select a valid choice. That choice is not one of the available choices. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Reserve", "status": 422, "step": "somebody of another workshop", "still_filled_in": {"member": "", "note": "", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": "/data/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "lost the workshop since", "still_filled_in": null, "taken": []}
+OBSERVED {"goes_to": "/data/bookings/slot/NUMBER/change/", "page": "Backroom", "remembered": [["north-manager", "ada", "north", ""]], "reservations": [["north", "ada", "north-manager", "", "confirmed"]], "says": null, "status": 302, "step": "sent twice", "still_filled_in": null, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [["north-manager", "ada", "north", ""]], "reservations": [["north", "ada", "north-manager", "", "confirmed"]], "says": "This form was sent before, with something else in it. Open the page again to make another reservation. Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 (taken) Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Reserve", "status": 422, "step": "sent again with another note", "still_filled_in": {"member": "ada", "note": "changed", "slot": "north"}, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "Backroom", "remembered": [["north-manager", "ada", "north", ""]], "reservations": [["north", "ada", "north-manager", "", "confirmed"]], "says": "This form was sent before, with something else in it. Open the page again to make another reservation. Member --------- ada ben cleo Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 (taken) Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Reserve", "status": 422, "step": "sent again for somebody else or another slot", "still_filled_in": {"member": "ben", "note": "", "slot": "spare"}, "taken": ["north"]}
+OBSERVED {"goes_to": "/?sent=ID#block-ID", "page": "website", "remembered": [["ben", "ben", "north", "Glue"]], "reservations": [["north", "ben", "ben", "Glue", "confirmed"]], "says": null, "status": 302, "step": "works", "still_filled_in": null, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [], "reservations": [], "says": "Reserve for yourself Something needs correcting below. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Ensure this value has at most 200 characters (it has 201). Leave this empty Reserve", "status": 422, "step": "note too long", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [], "reservations": [], "says": "Reserve for yourself Something needs correcting below. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Leave this empty Reserve", "status": 422, "step": "no usable id", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [["ada", "ada", "north", ""]], "reservations": [["north", "ada", "ada", "", "confirmed"]], "says": "Reserve for yourself This slot has just been taken. Choose another one. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 (taken) Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Leave this empty Reserve", "status": 422, "step": "slot is taken", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "Mine", "slot": "north"}, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [], "reservations": [], "says": "Reserve for yourself The member needs a qualification for this machine that lasts until the end of the slot. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Leave this empty Reserve", "status": 422, "step": "not qualified", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "", "slot": "north"}, "taken": []}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [], "reservations": [], "says": "Reserve for yourself Something needs correcting below. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Select a valid choice. That choice is not one of the available choices. Note Leave this empty Reserve", "status": 422, "step": "slot of another workshop", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "", "slot": ""}, "taken": []}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [], "reservations": [], "says": "Reserve for yourself Something needs correcting below. Slot --------- Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Select a valid choice. That choice is not one of the available choices. Note Leave this empty Reserve", "status": 422, "step": "slot isn't published any more", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "", "slot": ""}, "taken": []}
+OBSERVED {"goes_to": "/?sent=ID#block-ID", "page": "website", "remembered": [["ben", "ben", "north", ""]], "reservations": [["north", "ben", "ben", "", "confirmed"]], "says": null, "status": 302, "step": "somebody of another workshop", "still_filled_in": null, "taken": ["north"]}
+OBSERVED {"goes_to": "/?sent=ID#block-ID", "page": "website", "remembered": [["ben", "ben", "north", ""]], "reservations": [["north", "ben", "ben", "", "confirmed"]], "says": null, "status": 302, "step": "lost the workshop since", "still_filled_in": null, "taken": ["north"]}
+OBSERVED {"goes_to": "/?sent=ID#block-ID", "page": "website", "remembered": [["ben", "ben", "north", ""]], "reservations": [["north", "ben", "ben", "", "confirmed"]], "says": null, "status": 302, "step": "sent twice", "still_filled_in": null, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [["ben", "ben", "north", ""]], "reservations": [["north", "ben", "ben", "", "confirmed"]], "says": "Reserve for yourself This form was sent before, with something else in it. Open the page again to make another reservation. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 (taken) Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Leave this empty Reserve", "status": 422, "step": "sent again with another note", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "changed", "slot": "north"}, "taken": ["north"]}
+OBSERVED {"goes_to": null, "page": "website", "remembered": [["ben", "ben", "north", ""]], "reservations": [["north", "ben", "ben", "", "confirmed"]], "says": "Reserve for yourself This form was sent before, with something else in it. Open the page again to make another reservation. Slot --------- Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00 (taken) Laser cutter, North Workshop: 04 June 2030, 10:00 to 12:00 Note Leave this empty Reserve", "status": 422, "step": "sent again for somebody else or another slot", "still_filled_in": {"block": "ID", "leave_empty": "", "note": "", "slot": "spare"}, "taken": ["north"]}
+OBSERVED {"goes_to": "/data/login/?next=/data/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "nobody sends it", "still_filled_in": null, "taken": []}
+OBSERVED {"goes_to": "/data/login/?next=/data/bookings/slot/NUMBER/change/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "nobody opens the slot", "still_filled_in": null, "taken": []}
+OBSERVED {"goes_to": "/data/login/?next=/data/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "a member sends it", "still_filled_in": null, "taken": []}
+OBSERVED {"goes_to": "/data/login/?next=/data/bookings/slot/NUMBER/change/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "a member opens the slot", "still_filled_in": null, "taken": []}
+OBSERVED {"goes_to": "/data/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "a manager of another workshop sends it", "still_filled_in": null, "taken": []}
+OBSERVED {"goes_to": "/data/", "page": "Backroom", "remembered": [], "reservations": [], "says": null, "status": 302, "step": "a manager of another workshop opens the slot", "still_filled_in": null, "taken": []}
+Ran 2 tests in 1.957s
+OK
+== tests, engineroom
+test_a_conflict_doesnt_say_which_one_it_was (integration.tests.test_engineroom.ConflictTests.test_a_conflict_doesnt_say_which_one_it_was)
+Why only SlotTaken is a conflict here. With two, both would give a page the same answer. ... ok
+test_mr_08_refusals_and_the_log (integration.tests.test_engineroom.DisclosureTests.test_mr_08_refusals_and_the_log) ... ok
+test_mr_08_what_is_described (integration.tests.test_engineroom.DisclosureTests.test_mr_08_what_is_described) ... ok
+test_one_operation_for_both_breaks_mr_03 (integration.tests.test_engineroom.OneOperationTests.test_one_operation_for_both_breaks_mr_03) ... ok
+test_mr_05_a_retry_finds_the_slot_although_its_taken (integration.tests.test_engineroom.ReplayTests.test_mr_05_a_retry_finds_the_slot_although_its_taken) ... ok
+test_mr_05_a_wider_scope_lets_a_retry_through_after_the_slot_began (integration.tests.test_engineroom.ReplayTests.test_mr_05_a_wider_scope_lets_a_retry_through_after_the_slot_began)
+The smallest correction, if a program should call this: also show what the actor has sent already. ... ok
+test_mr_07_a_retry_after_losing_the_workshop (integration.tests.test_engineroom.ReplayTests.test_mr_07_a_retry_after_losing_the_workshop) ... ok
+test_mr_07_the_service_has_the_last_word (integration.tests.test_engineroom.ReplayTests.test_mr_07_the_service_has_the_last_word)
+The manager loses the workshop after Engineroom has looked, and before the service does. ... ok
+test_mr_03_a_member_is_nobody_in_backroom (integration.tests.test_engineroom.ScopeTests.test_mr_03_a_member_is_nobody_in_backroom) ... ok
+test_mr_03_the_operation_for_staff_isnt_on_the_website (integration.tests.test_engineroom.ScopeTests.test_mr_03_the_operation_for_staff_isnt_on_the_website)
+Also not for a manager who is a member too, and so finds the slot there. ... ok
+test_mr_03_the_website_has_no_input_for_somebody_else (integration.tests.test_engineroom.ScopeTests.test_mr_03_the_website_has_no_input_for_somebody_else) ... ok
+test_mr_04_slots_and_members_of_another_workshop (integration.tests.test_engineroom.ScopeTests.test_mr_04_slots_and_members_of_another_workshop) ... ok
+test_mr_04_two_workshops_dont_mix (integration.tests.test_engineroom.ScopeTests.test_mr_04_two_workshops_dont_mix) ... ok
+test_other_kinds_of_actors_get_nothing (integration.tests.test_engineroom.ScopeTests.test_other_kinds_of_actors_get_nothing) ... ok
+test_a_form_from_somebody_who_isnt_logged_in_changes_nothing (integration.tests.test_members.MemberTests.test_a_form_from_somebody_who_isnt_logged_in_changes_nothing) ... ok
+test_a_program_that_fills_in_everything_is_refused (integration.tests.test_members.MemberTests.test_a_program_that_fills_in_everything_is_refused) ... ok
+test_an_unpublished_slot_is_nowhere (integration.tests.test_members.MemberTests.test_an_unpublished_slot_is_nowhere) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_members.MemberTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_members.MemberTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_a_member_loses_to_staff_and_is_told (integration.tests.test_members.MemberTests.test_mr_02_a_member_loses_to_staff_and_is_told) ... ok
+test_mr_03_a_manager_reserves_for_themselves_here (integration.tests.test_members.MemberTests.test_mr_03_a_manager_reserves_for_themselves_here)
+They could choose somebody in Backroom. A changed form on the website must not do the same. ... ok
+test_mr_03_the_member_is_who_is_logged_in (integration.tests.test_members.MemberTests.test_mr_03_the_member_is_who_is_logged_in) ... ok
+test_mr_03_there_is_no_field_for_it (integration.tests.test_members.MemberTests.test_mr_03_there_is_no_field_for_it) ... ok
+test_mr_04_slots_of_other_workshops_arent_offered (integration.tests.test_members.MemberTests.test_mr_04_slots_of_other_workshops_arent_offered) ... ok
+test_mr_05_a_link_cannot_choose_the_id (integration.tests.test_members.MemberTests.test_mr_05_a_link_cannot_choose_the_id) ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_members.MemberTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_members.MemberTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_06_an_old_page_loses_and_keeps_what_was_typed (integration.tests.test_members.MemberTests.test_mr_06_an_old_page_loses_and_keeps_what_was_typed) ... ok
+test_mr_08_a_refusal_says_nothing_about_who_was_first (integration.tests.test_members.MemberTests.test_mr_08_a_refusal_says_nothing_about_who_was_first) ... ok
+test_only_the_list_updates_itself (integration.tests.test_members.MemberTests.test_only_the_list_updates_itself)
+Otherwise what somebody types could be replaced. ... ok
+test_visitors_see_openings_and_nobody_s_name (integration.tests.test_members.MemberTests.test_visitors_see_openings_and_nobody_s_name) ... ok
+test_the_migrations_are_up_to_date (integration.tests.test_seed.ProjectTests.test_the_migrations_are_up_to_date) ... ok
+test_a_second_run_adds_nothing (integration.tests.test_seed.SeedTests.test_a_second_run_adds_nothing) ... ok
+test_leaves_a_website_with_pages_alone (integration.tests.test_seed.SeedTests.test_leaves_a_website_with_pages_alone) ... ok
+test_refuses_to_run_without_debug (integration.tests.test_seed.SeedTests.test_refuses_to_run_without_debug) ... ok
+test_who_there_is (integration.tests.test_seed.SeedTests.test_who_there_is) ... ok
+test_a_form_without_an_id_is_only_opened (integration.tests.test_staff.StaffTests.test_a_form_without_an_id_is_only_opened) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_staff.StaffTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_members_and_strangers_have_no_way_in (integration.tests.test_staff.StaffTests.test_members_and_strangers_have_no_way_in) ... ok
+test_mr_01_a_manager_cannot_waive_it (integration.tests.test_staff.StaffTests.test_mr_01_a_manager_cannot_waive_it) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_staff.StaffTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_staff_lose_to_a_member_and_can_go_on (integration.tests.test_staff.StaffTests.test_mr_02_staff_lose_to_a_member_and_can_go_on) ... ok
+test_mr_04_addresses_of_another_workshop_lead_nowhere (integration.tests.test_staff.StaffTests.test_mr_04_addresses_of_another_workshop_lead_nowhere) ... ok
+test_mr_04_ids_of_another_workshop_in_the_form_are_refused (integration.tests.test_staff.StaffTests.test_mr_04_ids_of_another_workshop_in_the_form_are_refused) ... ok
+test_mr_04_nothing_of_another_workshop_is_shown (integration.tests.test_staff.StaffTests.test_mr_04_nothing_of_another_workshop_is_shown) ... ok
+test_mr_04_somebody_with_two_workshops_doesnt_mix_them (integration.tests.test_staff.StaffTests.test_mr_04_somebody_with_two_workshops_doesnt_mix_them) ... ok
+test_mr_05_a_manager_who_lost_the_workshop_learns_nothing (integration.tests.test_staff.StaffTests.test_mr_05_a_manager_who_lost_the_workshop_learns_nothing) ... ok
+test_mr_05_a_retry_after_the_slot_began_is_refused_by_the_form (integration.tests.test_staff.StaffTests.test_mr_05_a_retry_after_the_slot_began_is_refused_by_the_form)
+Nothing is stored twice, but they don't get their confirmation. The service would give it. ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_staff.StaffTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_staff.StaffTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach (integration.tests.test_staff.StaffTests.test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach) ... ok
+test_the_button_opens_the_form_with_that_slot (integration.tests.test_staff.StaffTests.test_the_button_opens_the_form_with_that_slot) ... ok
+test_there_is_no_way_around_the_service (integration.tests.test_staff.StaffTests.test_there_is_no_way_around_the_service) ... ok
+test_who_acted_and_for_whom_are_both_kept (integration.tests.test_staff.StaffTests.test_who_acted_and_for_whom_are_both_kept) ... ok
+test_a_crash_is_not_a_refusal (integration.tests.test_ways.WayTests.test_a_crash_is_not_a_refusal) ... ok
+test_a_request_cannot_choose_the_way (integration.tests.test_ways.WayTests.test_a_request_cannot_choose_the_way)
+Whatever it sends, the module was chosen when the project started. ... ok
+test_the_service_is_called_once (integration.tests.test_ways.WayTests.test_the_service_is_called_once) ... ok
+test_which_way_both_forms_go (integration.tests.test_ways.WayTests.test_which_way_both_forms_go) ... ok
+test_mr_02_backroom_and_the_website_race_for_one_slot (integration.tests.test_races.RaceTests.test_mr_02_backroom_and_the_website_race_for_one_slot) ... ok
+test_mr_05_one_form_twice_at_once_reserves_once (integration.tests.test_races.RaceTests.test_mr_05_one_form_twice_at_once_reserves_once) ... ok
+test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing (integration.tests.test_races.RaceTests.test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing) ... ok
+Ran 61 tests in 13.392s
+OK
+== observations, engineroom
+[The same 30 lines again. The script compares them below, and they were cut from this file.]
+Ran 2 tests in 2.036s
+OK
+== comparison
+30 observations, the same both ways.
+Works.
