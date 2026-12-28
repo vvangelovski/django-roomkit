@@ -202,7 +202,7 @@ class ResultTests(unittest.TestCase):
 CURIOUS = """
 import json, os, pathlib, socket, subprocess
 found = {"files": [p for p in ("/root", "/home", "/mnt", "/etc/shadow", %r) if os.path.exists(p)]}
-found["environment"] = sorted(set(os.environ) - {"PATH", "HOME", "LANG", "PYTHONDONTWRITEBYTECODE", "PWD", "LC_CTYPE"})
+found["environment"] = sorted(set(os.environ) - {"PATH", "HOME", "LANG", "PYTHONDONTWRITEBYTECODE", "PWD", "LC_CTYPE", "LD_LIBRARY_PATH"})
 found["processes"] = len([p for p in os.listdir("/proc") if p.isdigit()])
 try:
     socket.create_connection(("1.1.1.1", 53), 2)

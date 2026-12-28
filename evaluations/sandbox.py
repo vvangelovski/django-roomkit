@@ -41,12 +41,16 @@ def command(environment: Path, mounts: list[tuple[Path, str]], out: Path, argume
     links = [("--symlink", f"usr/{name}", f"/{name}") for name in ("bin", "sbin", "lib", "lib64")]
     # The interpreter can be somewhere else than /usr, as uv puts it.
     home = (environment / "bin/python").resolve().parents[1]
+    interpreter = []
     if not home.is_relative_to("/usr"):
-        system.append(("--ro-bind", home, home))
+        interpreter.append(("--ro-bind", home, home))
+        # Some of those, such as the ones on GitHub's machines, only find their own library if they're told where it is.
+        if any((home / "lib").glob("libpython*.so*")):
+            interpreter.append(("--setenv", "LD_LIBRARY_PATH", home / "lib"))
     options = [
         ("--unshare-all",), ("--unshare-user",), ("--uid", "1000"), ("--gid", "1000"), ("--die-with-parent",), ("--new-session",),
         ("--clearenv",), *system, *links, ("--proc", "/proc"), ("--dev", "/dev"),
-        ("--size", str(1024 ** 3), "--tmpfs", "/tmp"), ("--ro-bind", environment, environment),
+        ("--size", str(1024 ** 3), "--tmpfs", "/tmp"), *interpreter, ("--ro-bind", environment, environment),
         *(("--ro-bind", path.absolute(), name) for path, name in mounts),
         ("--ro-bind", RUNNER, "/evaluator/runner.py"), ("--ro-bind", out / "passwd", "/etc/passwd"),
         ("--bind", out, "/out"), ("--chdir", "/tmp"),
