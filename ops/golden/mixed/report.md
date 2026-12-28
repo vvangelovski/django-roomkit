@@ -1,0 +1,109 @@
+# Ecosystem health
+
+Observed at 2026-01-15T12:00:00Z (UTC). Schema 1. The collection is complete.
+
+Tests are those of the default branch at the exact commit. Checks of pull requests are listed apart.
+
+| Repository | Tests | Commit | Open pull requests | Next step |
+|---|---|---|---|---|
+| [example/broken-tests](https://github.com/example/broken-tests) | failed | [aaaaaaa](https://github.com/example/broken-tests/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) | 0 | Fix ci.yml on main: The latest run ended with failure. |
+| [example/empty](https://github.com/example/empty) | unknown | none | 0 | Get test evidence for the head of main. The repository has no commits yet. |
+| [example/renamed-branch](https://github.com/example/renamed-branch) | passed | [1111111](https://github.com/example/renamed-branch/commit/1111111111111111111111111111111111111111) | 0 | Look at full.yml, which isn't a test workflow: The latest run ended with timed\_out. |
+| [example/stale-success](https://github.com/example/stale-success) | unknown | [ddddddd](https://github.com/example/stale-success/commit/dddddddddddddddddddddddddddddddddddddddd) | 0 | Get test evidence for the head of main. ci.yml: No run for ddddddd. |
+| [example/untested-branch](https://github.com/example/untested-branch) | unknown | [bbbbbbb](https://github.com/example/untested-branch/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) | 1 | Review pull request \#7, whose own checks passed. main has no test evidence. ci.yml: The workflow file doesn't exist at this commit. |
+| [example/rerunning](https://github.com/example/rerunning) | pending | [fffffff](https://github.com/example/rerunning/commit/ffffffffffffffffffffffffffffffffffffffff) | 0 | Wait for the tests of main, and collect again. |
+| [example/healthy](https://github.com/example/healthy) | passed | [2222222](https://github.com/example/healthy/commit/2222222222222222222222222222222222222222) | 0 | Nothing to do. |
+
+## example/broken-tests
+
+Next step (high): Fix ci.yml on main: The latest run ended with failure. [Evidence](https://github.com/example/broken-tests/actions/runs/1001)
+
+Tests of main: **failed**. 1 of 1 test workflows: failed.
+
+- [.github/workflows/ci.yml](https://github.com/example/broken-tests/actions/runs/1001): **failed**. The latest run ended with failure. Event push, attempt 1, commit aaaaaaa. Last success, for history only: [9999999](https://github.com/example/broken-tests/actions/runs/1003).
+
+Other workflows, which don't count as tests:
+
+- [.github/workflows/publish.yml](https://github.com/example/broken-tests/actions/runs/1002): **passed**. The latest run ended with success. Event push, attempt 1, commit aaaaaaa.
+
+- Latest release: [v1.2.0](https://github.com/example/broken-tests/releases/tag/v1.2.0)
+- Skills: none in the inventory
+- Compatibility of this commit: unverified
+
+## example/empty
+
+Next step (medium): Get test evidence for the head of main. The repository has no commits yet.
+
+Tests of main: **unknown**. The repository has no commits yet.
+
+- Latest release: none
+- Skills: none in the inventory
+- Compatibility of this commit: unverified
+
+## example/renamed-branch
+
+Next step (medium): Look at full.yml, which isn't a test workflow: The latest run ended with timed\_out. [Evidence](https://github.com/example/renamed-branch/actions/runs/1008)
+
+Tests of trunk: **passed**. 1 of 1 test workflows: passed.
+
+- [.github/workflows/ci.yml](https://github.com/example/renamed-branch/actions/runs/1007): **passed**. The latest run ended with success. Event push, attempt 1, commit 1111111.
+
+Other workflows, which don't count as tests:
+
+- [.github/workflows/full.yml](https://github.com/example/renamed-branch/actions/runs/1008): **failed**. The latest run ended with timed\_out. Event schedule, attempt 1, commit 1111111.
+
+- Latest release: none
+- Skills: none in the inventory
+- Compatibility of this commit: unverified
+
+## example/stale-success
+
+Next step (medium): Get test evidence for the head of main. ci.yml: No run for ddddddd. [Evidence](https://github.com/example/stale-success/commit/dddddddddddddddddddddddddddddddddddddddd)
+
+Tests of main: **unknown**. 1 of 1 test workflows: unknown.
+
+- .github/workflows/ci.yml: **unknown**. No run for ddddddd. Last success, for history only: [eeeeeee](https://github.com/example/stale-success/actions/runs/1005).
+
+- Latest release: none
+- Skills: none in the inventory
+- Compatibility of this commit: unverified
+
+## example/untested-branch
+
+Next step (medium): Review pull request \#7, whose own checks passed. main has no test evidence. ci.yml: The workflow file doesn't exist at this commit. [Evidence](https://github.com/example/untested-branch/pull/7)
+
+Tests of main: **unknown**. 1 of 1 test workflows: unknown.
+
+- .github/workflows/ci.yml: **unknown**. The workflow file doesn't exist at this commit.
+
+| Pull request | Title | Draft | Commit | Its own checks |
+|---|---|---|---|---|
+| [\#7](https://github.com/example/untested-branch/pull/7) | Prototype \| first &lt;milestone&gt; | no | ccccccc | passed [run](https://github.com/example/untested-branch/actions/runs/1004) |
+
+- Latest release: none
+- Skills: none in the inventory
+- Compatibility of this commit: unverified
+
+## example/rerunning
+
+Next step (low): Wait for the tests of main, and collect again.
+
+Tests of main: **pending**. 1 of 1 test workflows: pending.
+
+- [.github/workflows/ci.yml](https://github.com/example/rerunning/actions/runs/1006): **pending**. The latest run is in progress. Event push, attempt 2, commit fffffff.
+
+- Latest release: none
+- Skills: none in the inventory
+- Compatibility of this commit: unverified
+
+## example/healthy
+
+Next step (none): Nothing to do.
+
+Tests of main: **passed**. 1 of 1 test workflows: passed.
+
+- [.github/workflows/ci.yml](https://github.com/example/healthy/actions/runs/1009): **passed**. The latest run ended with success. Event push, attempt 1, commit 2222222.
+
+- Latest release: [v0.1.0b1](https://github.com/example/healthy/releases/tag/v0.1.0b1) (prerelease)
+- Skills: skills/healthy/SKILL.md (present)
+- Compatibility of this commit: unverified

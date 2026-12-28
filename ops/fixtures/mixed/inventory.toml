@@ -1,0 +1,43 @@
+# Made-up projects. Everything can be read, so the command exits with 0.
+
+[[projects]]
+slug = "example/healthy"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = ["skills/healthy/SKILL.md"]
+
+[[projects]]
+slug = "example/broken-tests"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = [".github/workflows/publish.yml"]
+skill_paths = []
+
+[[projects]]
+slug = "example/untested-branch"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = []
+
+[[projects]]
+slug = "example/stale-success"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = []
+
+[[projects]]
+slug = "example/rerunning"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = []
+
+[[projects]]
+slug = "example/renamed-branch"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = [".github/workflows/full.yml"]
+skill_paths = []
+
+[[projects]]
+slug = "example/empty"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = []

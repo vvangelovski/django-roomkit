@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-01-15T12:00:00Z",
+  "complete": true,
+  "repositories": [
+    {
+      "identity": {
+        "slug": "example/broken-tests",
+        "url": "https://github.com/example/broken-tests",
+        "default_branch": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commit_url": "https://github.com/example/broken-tests/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "failed",
+        "reason": "1 of 1 test workflows: failed.",
+        "workflows": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "status": "failed",
+            "reason": "The latest run ended with failure.",
+            "event": "push",
+            "checked_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "run_url": "https://github.com/example/broken-tests/actions/runs/1001",
+            "attempt": 1,
+            "run_status": "completed",
+            "conclusion": "failure",
+            "previous_success": {
+              "sha": "9999999999999999999999999999999999999999",
+              "run_url": "https://github.com/example/broken-tests/actions/runs/1003",
+              "started_at": "2026-01-10T10:00:00Z"
+            }
+          }
+        ],
+        "supplementary": [
+          {
+            "path": ".github/workflows/publish.yml",
+            "status": "passed",
+            "reason": "The latest run ended with success.",
+            "event": "push",
+            "checked_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "run_url": "https://github.com/example/broken-tests/actions/runs/1002",
+            "attempt": 1,
+            "run_status": "completed",
+            "conclusion": "success",
+            "previous_success": null
+          }
+        ]
+      },
+      "pull_requests": {
+        "count": 0,
+        "count_is_lower_bound": false,
+        "items": []
+      },
+      "release": {
+        "status": "published",
+        "tag": "v1.2.0",
+        "prerelease": false,
+        "url": "https://github.com/example/broken-tests/releases/tag/v1.2.0"
+      },
+      "skills": [],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "high",
+        "action": "Fix ci.yml on main: The latest run ended with failure.",
+        "url": "https://github.com/example/broken-tests/actions/runs/1001"
+      }
+    },
+    {
+      "identity": {
+        "slug": "example/empty",
+        "url": "https://github.com/example/empty",
+        "default_branch": "main",
+        "head_sha": null,
+        "commit_url": null,
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "unknown",
+        "reason": "The repository has no commits yet.",
+        "workflows": [],
+        "supplementary": []
+      },
+      "pull_requests": {
+        "count": 0,
+        "count_is_lower_bound": false,
+        "items": []
+      },
+      "release": {
+        "status": "none",
+        "tag": null,
+        "prerelease": null,
+        "url": null
+      },
+      "skills": [],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "medium",
+        "action": "Get test evidence for the head of main. The repository has no commits yet.",
+        "url": null
+      }
+    },
+    {
+      "identity": {
+        "slug": "example/renamed-branch",
+        "url": "https://github.com/example/renamed-branch",
+        "default_branch": "trunk",
+        "head_sha": "1111111111111111111111111111111111111111",
+        "commit_url": "https://github.com/example/renamed-branch/commit/1111111111111111111111111111111111111111",
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "passed",
+        "reason": "1 of 1 test workflows: passed.",
+        "workflows": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "status": "passed",
+            "reason": "The latest run ended with success.",
+            "event": "push",
+            "checked_sha": "1111111111111111111111111111111111111111",
+            "run_url": "https://github.com/example/renamed-branch/actions/runs/1007",
+            "attempt": 1,
+            "run_status": "completed",
+            "conclusion": "success",
+            "previous_success": null
+          }
+        ],
+        "supplementary": [
+          {
+            "path": ".github/workflows/full.yml",
+            "status": "failed",
+            "reason": "The latest run ended with timed_out.",
+            "event": "schedule",
+            "checked_sha": "1111111111111111111111111111111111111111",
+            "run_url": "https://github.com/example/renamed-branch/actions/runs/1008",
+            "attempt": 1,
+            "run_status": "completed",
+            "conclusion": "timed_out",
+            "previous_success": null
+          }
+        ]
+      },
+      "pull_requests": {
+        "count": 0,
+        "count_is_lower_bound": false,
+        "items": []
+      },
+      "release": {
+        "status": "none",
+        "tag": null,
+        "prerelease": null,
+        "url": null
+      },
+      "skills": [],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "medium",
+        "action": "Look at full.yml, which isn't a test workflow: The latest run ended with timed_out.",
+        "url": "https://github.com/example/renamed-branch/actions/runs/1008"
+      }
+    },
+    {
+      "identity": {
+        "slug": "example/stale-success",
+        "url": "https://github.com/example/stale-success",
+        "default_branch": "main",
+        "head_sha": "dddddddddddddddddddddddddddddddddddddddd",
+        "commit_url": "https://github.com/example/stale-success/commit/dddddddddddddddddddddddddddddddddddddddd",
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "unknown",
+        "reason": "1 of 1 test workflows: unknown.",
+        "workflows": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "status": "unknown",
+            "reason": "No run for ddddddd.",
+            "event": null,
+            "checked_sha": null,
+            "run_url": null,
+            "attempt": null,
+            "run_status": null,
+            "conclusion": null,
+            "previous_success": {
+              "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "run_url": "https://github.com/example/stale-success/actions/runs/1005",
+              "started_at": "2026-01-01T10:00:00Z"
+            }
+          }
+        ],
+        "supplementary": []
+      },
+      "pull_requests": {
+        "count": 0,
+        "count_is_lower_bound": false,
+        "items": []
+      },
+      "release": {
+        "status": "none",
+        "tag": null,
+        "prerelease": null,
+        "url": null
+      },
+      "skills": [],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "medium",
+        "action": "Get test evidence for the head of main. ci.yml: No run for ddddddd.",
+        "url": "https://github.com/example/stale-success/commit/dddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "identity": {
+        "slug": "example/untested-branch",
+        "url": "https://github.com/example/untested-branch",
+        "default_branch": "main",
+        "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "commit_url": "https://github.com/example/untested-branch/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "unknown",
+        "reason": "1 of 1 test workflows: unknown.",
+        "workflows": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "status": "unknown",
+            "reason": "The workflow file doesn't exist at this commit.",
+            "event": null,
+            "checked_sha": null,
+            "run_url": null,
+            "attempt": null,
+            "run_status": null,
+            "conclusion": null,
+            "previous_success": null
+          }
+        ],
+        "supplementary": []
+      },
+      "pull_requests": {
+        "count": 1,
+        "count_is_lower_bound": false,
+        "items": [
+          {
+            "number": 7,
+            "title": "Prototype | first <milestone>",
+            "url": "https://github.com/example/untested-branch/pull/7",
+            "draft": false,
+            "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+            "checks": {
+              "status": "passed",
+              "workflows": [
+                {
+                  "path": ".github/workflows/ci.yml",
+                  "status": "passed",
+                  "reason": "The latest run ended with success.",
+                  "event": "pull_request",
+                  "checked_sha": "cccccccccccccccccccccccccccccccccccccccc",
+                  "run_url": "https://github.com/example/untested-branch/actions/runs/1004",
+                  "attempt": 1,
+                  "run_status": "completed",
+                  "conclusion": "success"
+                }
+              ],
+              "reason": "The latest run ended with success."
+            }
+          }
+        ]
+      },
+      "release": {
+        "status": "none",
+        "tag": null,
+        "prerelease": null,
+        "url": null
+      },
+      "skills": [],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "medium",
+        "action": "Review pull request #7, whose own checks passed. main has no test evidence. ci.yml: The workflow file doesn't exist at this commit.",
+        "url": "https://github.com/example/untested-branch/pull/7"
+      }
+    },
+    {
+      "identity": {
+        "slug": "example/rerunning",
+        "url": "https://github.com/example/rerunning",
+        "default_branch": "main",
+        "head_sha": "ffffffffffffffffffffffffffffffffffffffff",
+        "commit_url": "https://github.com/example/rerunning/commit/ffffffffffffffffffffffffffffffffffffffff",
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "pending",
+        "reason": "1 of 1 test workflows: pending.",
+        "workflows": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "status": "pending",
+            "reason": "The latest run is in progress.",
+            "event": "push",
+            "checked_sha": "ffffffffffffffffffffffffffffffffffffffff",
+            "run_url": "https://github.com/example/rerunning/actions/runs/1006",
+            "attempt": 2,
+            "run_status": "in_progress",
+            "conclusion": null,
+            "previous_success": null
+          }
+        ],
+        "supplementary": []
+      },
+      "pull_requests": {
+        "count": 0,
+        "count_is_lower_bound": false,
+        "items": []
+      },
+      "release": {
+        "status": "none",
+        "tag": null,
+        "prerelease": null,
+        "url": null
+      },
+      "skills": [],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "low",
+        "action": "Wait for the tests of main, and collect again.",
+        "url": null
+      }
+    },
+    {
+      "identity": {
+        "slug": "example/healthy",
+        "url": "https://github.com/example/healthy",
+        "default_branch": "main",
+        "head_sha": "2222222222222222222222222222222222222222",
+        "commit_url": "https://github.com/example/healthy/commit/2222222222222222222222222222222222222222",
+        "observed_at": "2026-01-15T12:00:00Z"
+      },
+      "verification": {
+        "status": "passed",
+        "reason": "1 of 1 test workflows: passed.",
+        "workflows": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "status": "passed",
+            "reason": "The latest run ended with success.",
+            "event": "push",
+            "checked_sha": "2222222222222222222222222222222222222222",
+            "run_url": "https://github.com/example/healthy/actions/runs/1009",
+            "attempt": 1,
+            "run_status": "completed",
+            "conclusion": "success",
+            "previous_success": null
+          }
+        ],
+        "supplementary": []
+      },
+      "pull_requests": {
+        "count": 0,
+        "count_is_lower_bound": false,
+        "items": []
+      },
+      "release": {
+        "status": "published",
+        "tag": "v0.1.0b1",
+        "prerelease": true,
+        "url": "https://github.com/example/healthy/releases/tag/v0.1.0b1"
+      },
+      "skills": [
+        {
+          "path": "skills/healthy/SKILL.md",
+          "status": "present"
+        }
+      ],
+      "compatibility": {
+        "status": "unverified",
+        "evidence": null,
+        "last_verified_sha": null
+      },
+      "gaps": [],
+      "attention": {
+        "severity": "none",
+        "action": "Nothing to do.",
+        "url": null
+      }
+    }
+  ]
+}

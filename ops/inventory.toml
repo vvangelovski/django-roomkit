@@ -1,0 +1,36 @@
+# The projects that Roomkit reports on, and what counts as evidence for each.
+#
+# These roles are Roomkit's own reporting policy. They say nothing about branch protection on GitHub.
+#   test_workflows            all of these have to pass at the exact head of the default branch
+#   supplementary_workflows   reported apart; they never make a branch pass or fail
+#   skill_paths               agent skills that should exist at the head
+# An empty list is a statement: we looked, and there is none. Default branches are read from GitHub.
+# Paths were checked against the repositories on 2026-12-28.
+
+[[projects]]
+slug = "vvangelovski/django-backroom"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = [
+  ".github/workflows/full.yml",      # every supported version; weekly, by hand and before a release
+  ".github/workflows/security.yml",  # CodeQL and other scans
+]
+skill_paths = ["src/backroom/.agents/skills/django-backroom/SKILL.md"]
+
+[[projects]]
+slug = "vvangelovski/frontroom"
+test_workflows = [".github/workflows/ci.yml"]
+skill_paths = [
+  "src/frontroom/.agents/skills/frontroom/SKILL.md",
+  "src/frontroom/.agents/skills/frontroom-deploy/SKILL.md",
+]
+
+[[projects]]
+slug = "vvangelovski/engineroom"
+test_workflows = [".github/workflows/ci.yml"]
+skill_paths = []
+
+# The workflow exists only on the branch of pull request 1 so far.
+[[projects]]
+slug = "vvangelovski/fieldroom"
+test_workflows = [".github/workflows/ci.yml"]
+skill_paths = []

@@ -1,0 +1,460 @@
+{
+ "about": "Made-up repositories. No response here was recorded from GitHub.",
+ "observed_at": "2026-01-15T12:00:00Z",
+ "responses": {
+  "/repos/example/broken-tests": {
+   "status": 200,
+   "body": {
+    "full_name": "example/broken-tests",
+    "default_branch": "main"
+   }
+  },
+  "/repos/example/broken-tests/actions/runs?head_sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 2,
+    "workflow_runs": [
+     {
+      "id": 1001,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-01-15T10:00:00Z",
+      "run_started_at": "2026-01-15T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/broken-tests"
+      }
+     },
+     {
+      "id": 1002,
+      "path": ".github/workflows/publish.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-01-15T11:00:00Z",
+      "run_started_at": "2026-01-15T11:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/broken-tests"
+      }
+     }
+    ]
+   },
+   "next": false
+  },
+  "/repos/example/broken-tests/actions/workflows/ci.yml/runs?branch=main&page=1&per_page=10&status=success": {
+   "status": 200,
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 1003,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "9999999999999999999999999999999999999999",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-01-10T10:00:00Z",
+      "run_started_at": "2026-01-10T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     }
+    ]
+   }
+  },
+  "/repos/example/broken-tests/git/ref/heads/main": {
+   "status": 200,
+   "body": {
+    "object": {
+     "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "type": "commit"
+    }
+   }
+  },
+  "/repos/example/broken-tests/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/broken-tests/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": [
+    {
+     "tag_name": "v1.2.0",
+     "prerelease": false
+    }
+   ]
+  },
+  "/repos/example/empty": {
+   "status": 200,
+   "body": {
+    "full_name": "example/empty",
+    "default_branch": "main"
+   }
+  },
+  "/repos/example/empty/git/ref/heads/main": {
+   "status": 409,
+   "body": {
+    "message": "Git Repository is empty."
+   }
+  },
+  "/repos/example/empty/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/empty/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/healthy": {
+   "status": 200,
+   "body": {
+    "full_name": "example/healthy",
+    "default_branch": "main"
+   }
+  },
+  "/repos/example/healthy/actions/runs?head_sha=2222222222222222222222222222222222222222&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 1009,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "2222222222222222222222222222222222222222",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-01-15T10:00:00Z",
+      "run_started_at": "2026-01-15T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     }
+    ]
+   },
+   "next": false
+  },
+  "/repos/example/healthy/contents/skills/healthy/SKILL.md?ref=2222222222222222222222222222222222222222": {
+   "status": 200,
+   "body": {
+    "type": "file"
+   }
+  },
+  "/repos/example/healthy/git/ref/heads/main": {
+   "status": 200,
+   "body": {
+    "object": {
+     "sha": "2222222222222222222222222222222222222222",
+     "type": "commit"
+    }
+   }
+  },
+  "/repos/example/healthy/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/healthy/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": [
+    {
+     "tag_name": "v0.1.0b1",
+     "prerelease": true
+    }
+   ]
+  },
+  "/repos/example/renamed-branch": {
+   "status": 200,
+   "body": {
+    "full_name": "example/renamed-branch",
+    "default_branch": "trunk"
+   }
+  },
+  "/repos/example/renamed-branch/actions/runs?head_sha=1111111111111111111111111111111111111111&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 2,
+    "workflow_runs": [
+     {
+      "id": 1007,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "trunk",
+      "head_sha": "1111111111111111111111111111111111111111",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-01-15T10:00:00Z",
+      "run_started_at": "2026-01-15T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     },
+     {
+      "id": 1008,
+      "path": ".github/workflows/full.yml",
+      "event": "schedule",
+      "head_branch": "trunk",
+      "head_sha": "1111111111111111111111111111111111111111",
+      "status": "completed",
+      "conclusion": "timed_out",
+      "run_attempt": 1,
+      "created_at": "2026-01-15T10:00:00Z",
+      "run_started_at": "2026-01-15T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     }
+    ]
+   },
+   "next": false
+  },
+  "/repos/example/renamed-branch/actions/workflows/full.yml/runs?branch=trunk&page=1&per_page=10&status=success": {
+   "status": 200,
+   "body": {
+    "total_count": 0,
+    "workflow_runs": []
+   }
+  },
+  "/repos/example/renamed-branch/git/ref/heads/trunk": {
+   "status": 200,
+   "body": {
+    "object": {
+     "sha": "1111111111111111111111111111111111111111",
+     "type": "commit"
+    }
+   }
+  },
+  "/repos/example/renamed-branch/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/renamed-branch/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/rerunning": {
+   "status": 200,
+   "body": {
+    "full_name": "example/rerunning",
+    "default_branch": "main"
+   }
+  },
+  "/repos/example/rerunning/actions/runs?head_sha=ffffffffffffffffffffffffffffffffffffffff&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 1006,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "ffffffffffffffffffffffffffffffffffffffff",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_attempt": 2,
+      "created_at": "2026-01-15T10:00:00Z",
+      "run_started_at": "2026-01-15T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     }
+    ]
+   },
+   "next": false
+  },
+  "/repos/example/rerunning/actions/workflows/ci.yml/runs?branch=main&page=1&per_page=10&status=success": {
+   "status": 200,
+   "body": {
+    "total_count": 0,
+    "workflow_runs": []
+   }
+  },
+  "/repos/example/rerunning/git/ref/heads/main": {
+   "status": 200,
+   "body": {
+    "object": {
+     "sha": "ffffffffffffffffffffffffffffffffffffffff",
+     "type": "commit"
+    }
+   }
+  },
+  "/repos/example/rerunning/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/rerunning/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/stale-success": {
+   "status": 200,
+   "body": {
+    "full_name": "example/stale-success",
+    "default_branch": "main"
+   }
+  },
+  "/repos/example/stale-success/actions/runs?head_sha=dddddddddddddddddddddddddddddddddddddddd&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 0,
+    "workflow_runs": []
+   },
+   "next": false
+  },
+  "/repos/example/stale-success/actions/workflows/ci.yml/runs?branch=main&page=1&per_page=10&status=success": {
+   "status": 200,
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 1005,
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-01-01T10:00:00Z",
+      "run_started_at": "2026-01-01T10:00:00Z",
+      "pull_requests": [],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     }
+    ]
+   }
+  },
+  "/repos/example/stale-success/contents/.github/workflows/ci.yml?ref=dddddddddddddddddddddddddddddddddddddddd": {
+   "status": 200,
+   "body": {
+    "type": "file",
+    "path": ".github/workflows/ci.yml"
+   }
+  },
+  "/repos/example/stale-success/git/ref/heads/main": {
+   "status": 200,
+   "body": {
+    "object": {
+     "sha": "dddddddddddddddddddddddddddddddddddddddd",
+     "type": "commit"
+    }
+   }
+  },
+  "/repos/example/stale-success/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/stale-success/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": []
+  },
+  "/repos/example/untested-branch": {
+   "status": 200,
+   "body": {
+    "full_name": "example/untested-branch",
+    "default_branch": "main"
+   }
+  },
+  "/repos/example/untested-branch/actions/runs?head_sha=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 0,
+    "workflow_runs": []
+   },
+   "next": false
+  },
+  "/repos/example/untested-branch/actions/runs?head_sha=cccccccccccccccccccccccccccccccccccccccc&page=1&per_page=100": {
+   "status": 200,
+   "body": {
+    "total_count": 1,
+    "workflow_runs": [
+     {
+      "id": 1004,
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "head_branch": "feature",
+      "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-01-15T10:00:00Z",
+      "run_started_at": "2026-01-15T10:00:00Z",
+      "pull_requests": [
+       {
+        "number": 7
+       }
+      ],
+      "head_repository": {
+       "full_name": "example/one"
+      }
+     }
+    ]
+   },
+   "next": false
+  },
+  "/repos/example/untested-branch/actions/workflows/ci.yml/runs?branch=main&page=1&per_page=10&status=success": {
+   "status": 200,
+   "body": {
+    "total_count": 0,
+    "workflow_runs": []
+   }
+  },
+  "/repos/example/untested-branch/contents/.github/workflows/ci.yml?ref=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+   "status": 404,
+   "body": {
+    "message": "Not Found"
+   }
+  },
+  "/repos/example/untested-branch/git/ref/heads/main": {
+   "status": 200,
+   "body": {
+    "object": {
+     "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "type": "commit"
+    }
+   }
+  },
+  "/repos/example/untested-branch/pulls?page=1&per_page=100&state=open": {
+   "status": 200,
+   "body": [
+    {
+     "number": 7,
+     "title": "Prototype | first <milestone>",
+     "draft": false,
+     "merge_commit_sha": null,
+     "head": {
+      "sha": "cccccccccccccccccccccccccccccccccccccccc",
+      "ref": "feature",
+      "repo": {
+       "full_name": "example/untested-branch"
+      }
+     }
+    }
+   ]
+  },
+  "/repos/example/untested-branch/releases?page=1&per_page=1": {
+   "status": 200,
+   "body": []
+  }
+ }
+}

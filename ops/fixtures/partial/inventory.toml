@@ -1,0 +1,13 @@
+# Made-up projects. One can't be read, so the command exits with 1 and keeps the other.
+
+[[projects]]
+slug = "example/healthy"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = []
+
+[[projects]]
+slug = "example/rate-limited"
+test_workflows = [".github/workflows/ci.yml"]
+supplementary_workflows = []
+skill_paths = []
