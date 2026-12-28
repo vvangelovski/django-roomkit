@@ -58,12 +58,13 @@ show that the packages work together or that a skill helps. The report says apar
 |---|---|
 | Health report | Works from fixtures and with the four repositories. Shows which combinations were tried, and how many real pairs there are |
 | Skills [roomkit-plan](skills/roomkit-plan/SKILL.md), [roomkit-integrate](skills/roomkit-integrate/SKILL.md), [roomkit-test](skills/roomkit-test/SKILL.md), [roomkit-upgrade](skills/roomkit-upgrade/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
-| [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the newest packages with two probes, finds the one change that breaks each, and tries the way back. By hand, on GitHub too; a weekly run is only proposed |
+| [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the newest packages with two probes, finds the one change that breaks each, and tries the way back. By hand, or on GitHub each Monday |
+| [Preview of Django 6.2](compatibility/README.md#the-next-django-before-its-released) | Changes only Django in a combination that works, by hand. [The first one](compatibility/previews/README.md) found nothing that breaks. That's no support |
 | Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
 | [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet, and [the plan for the first five pairs](evaluations/pilot/RK-01.md) is fixed |
-| Fieldroom | No example yet. It's a prototype |
+| Fieldroom | No example yet. It's a prototype. [A small probe](compatibility/probes/fieldroom_snapshot/run.py) reads through its Django package |
 
 [What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).
 

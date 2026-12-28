@@ -11,7 +11,8 @@ The tools for these are here and were tried. The answers aren't.
 |---|---|---|
 | Does roomkit-integrate help? | [A fixed plan](evaluations/pilot/RK-01.md), packets, checks, a rehearsal with nine submissions made by hand | **0 of 5 pairs.** Somebody's agent and budget, and an independent reviewer |
 | What does a later request break? | [RK-02](evaluations/README.md#several-requests-one-after-the-other-rk-02), a rehearsal with eight lines, and a comparison of two | One real run |
-| Can the downstream check be trusted without somebody watching? | One real incompatibility found and recovered from, [on one computer](compatibility/README.md) | The first run on GitHub found a mistake in the check itself, which is corrected. Several more by hand, before the weekly one is turned on |
+| Can the downstream check be trusted without somebody watching? | One real incompatibility found and recovered from, [on one computer](compatibility/README.md) | The first run on GitHub found a mistake in the check itself, which is corrected. The weekly run is on since 28 December 2026. **Its timer hasn't been seen to work yet**: the first run is due on Monday, 4 January 2027, and one by hand doesn't show that |
+| Does it work with Django 6.2? | [A preview](compatibility/README.md#the-next-django-before-its-released) that works with [Django's branch of 28 December 2026](compatibility/previews/README.md), on one computer | A run on GitHub, the prereleases, and the release in April 2027 |
 
 If the pilot finds nothing, or that the skill is in the way, that's an answer too. No skill changes while it runs.
 
@@ -28,7 +29,8 @@ If the pilot finds nothing, or that the skill is in the way, that's an answer to
   doesn't pay. [Its own example of a client that finds out what it can do](compatibility/README.md#engineroom-by-hand) works through its commands, and no
   device has used it yet.
 - Engineroom in the [downstream check](compatibility/README.md#look-for-what-broke), once runs by hand have shown that its findings can be trusted.
-- Fieldroom, once it has something on its default branch to try.
+- The preview of Django on a schedule, [after three runs by hand that can be trusted](compatibility/README.md#the-next-django-before-its-released).
+- Fieldroom in an application, once an app speaks to its Django package. Until then there's only a probe that reads.
 
 ## Not planned
 

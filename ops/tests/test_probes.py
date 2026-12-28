@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import types
@@ -109,3 +110,66 @@ class CollectingTests(unittest.TestCase):
         stream.write("a line that didn't end ")
         self.assertEqual(self.collect("good", stream=stream)["tests"][0]["status"], "passed")
         self.assertNotRegex(stream.getvalue(), "(?m)^good ")
+
+
+class RequirementTests(unittest.TestCase):
+    def setUp(self):
+        load("two_ways")  # It puts the folder of stages.py on the path.
+        self.stages = sys.modules["stages"]
+
+    def test_django_can_be_a_commit_of_its_own_repository_and_nothing_else(self):
+        options = types.SimpleNamespace(frontroom="any", backroom="any", wagtail="8.1.1", django="a" * 40)
+        self.assertEqual(self.stages.requirements(options)["Django"], f"Django @ git+https://github.com/django/django@{'a' * 40}")
+        for value in ("main", "a" * 39, "git+https://example.com/x", "6.2; rm -rf /", "--pre"):
+            options.django = value
+            with self.subTest(value), self.assertRaises(ValueError):
+                self.stages.requirements(options)
+
+    def test_pins_are_replaced_by_what_was_asked_for(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "requirements.txt").write_text("# Why\nasgiref==3\nDjango==5.2.20\n")
+            more = Path(folder) / "more.txt"
+            more.write_text("-r requirements.txt\nengineroom @ git+https://github.com/x/y@1\n")
+            self.assertEqual(self.stages.pins(more), {"asgiref": "asgiref==3", "Django": "Django==5.2.20",
+                                                      "engineroom": "engineroom @ git+https://github.com/x/y@1"})
+
+
+class WarningsTests(unittest.TestCase):
+    """The collector runs in the Python of a probe, before anything else. Here Django is a folder with one function."""
+
+    SCRIPT = "import web.views, warnings\nweb.views.page()\nweb.views.page()\nwarnings.warn('not of Django', DeprecationWarning)\n"
+
+    def collect(self, **environment):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder).resolve()
+            packages = work / "env/lib/python3.12/site-packages"
+            for name, text in {
+                "django/__init__.py": "", "django/old.py": "import warnings\nclass RemovedInDjango70Warning(DeprecationWarning): pass\n"
+                                                         "def old(stacklevel=2):\n    warnings.warn('old() is deprecated', RemovedInDjango70Warning, stacklevel)\n",
+                "wagtail/__init__.py": "", "wagtail/blocks.py": "from django.old import old\ndef block():\n    old()\n",
+            }.items():
+                (packages / name).parent.mkdir(parents=True, exist_ok=True)
+                (packages / name).write_text(text)
+            (work / "site/web").mkdir(parents=True)
+            (work / "site/web/views.py").write_text("from wagtail.blocks import block\nfrom django.old import old\ndef page():\n    block()\n    old()\n")
+            (work / "site/manage.py").write_text(self.SCRIPT)
+            (work / "found").mkdir()
+            env = {**os.environ, "PYTHONPATH": f"{PROBES / 'collecting_warnings'}:{packages}", "PYTHONWARNINGS": "always::DeprecationWarning",
+                   "ROOMKIT_WARNINGS_FOLDER": str(work / "found"), "ROOMKIT_WARNINGS_PROJECT": str(work), **environment}
+            ran = subprocess.run([sys.executable, "manage.py"], cwd=work / "site", env=env, capture_output=True, text=True, check=True)
+            self.printed = ran.stderr
+            return [item for file in (work / "found").iterdir() for item in json.loads(file.read_text())]
+
+    def test_who_called_what_is_deprecated(self):
+        found = {(item["package"], item["file"], item["line"]): item for item in self.collect()}
+        self.assertEqual(set(found), {("wagtail", "wagtail/blocks.py", 3), ("the project", "site/web/views.py", 5)})
+        item = found["wagtail", "wagtail/blocks.py", 3]
+        self.assertEqual((item["class"], item["message"], item["count"]), ("RemovedInDjango70Warning", "old() is deprecated", 2))
+
+    def test_they_are_printed_as_always(self):
+        self.collect()
+        self.assertIn("RemovedInDjango70Warning: old() is deprecated", self.printed)
+        self.assertIn("DeprecationWarning: not of Django", self.printed)
+
+    def test_without_a_folder_it_does_nothing(self):
+        self.assertEqual(self.collect(ROOMKIT_WARNINGS_FOLDER=""), [])

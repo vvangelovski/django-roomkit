@@ -70,6 +70,8 @@ def evidence_section(report: dict) -> list[str]:
             lines += ["", *_finding(finding)]
     else:
         lines.append("None. `--downstream FILE` adds the result of `python3 -m ops.downstream`.")
+    if preview := report.get("preview"):
+        lines += ["", *_preview(preview)]
     rows = report["compatibility_rows"]
     lines += ["", "### Combinations tried before", ""]
     if rows:
@@ -107,6 +109,26 @@ def _finding(finding: dict) -> list[str]:
     lines += [f"- {'Verified recovery' if item['complete'] else 'Tried, and no recovery'}: {safe(item['package'])} "
               f"from {safe(item['from'])} to {safe(item['to'])}" for item in finding["recoveries"]]
     return lines if lines[-1] else lines[:-1]
+
+
+def _preview(preview: dict) -> list[str]:
+    roomkit = f", with Roomkit {safe(preview['roomkit'][:7])}" if preview["roomkit"] else ""
+    lines = [f"### Django {safe(preview['series'])}, before its release", "",
+             f"Tried at {safe(preview['observed_at'])} (UTC){roomkit}, with Django {safe(preview['django'] or 'none')}"
+             + (f" from {safe(preview['from'])}" if preview["from"] else "") + f". The control is {safe(preview['control'])}. "
+             "This is about a version that isn't released, and it doesn't change what is said about released versions."]
+    if preview["stale"]:
+        lines += ["", f"**History.** {safe(' '.join(preview['stale']))}"]
+    for finding in preview["findings"]:
+        lines += ["", f"**{safe(finding['name'])}: {safe(finding['status'])}.** {safe(finding['statement'])}", ""]
+        for probe in finding["probes"]:
+            new = finding["new_warnings"].get(probe["probe"])
+            lines.append(f"- {safe(probe['probe'])}: {safe(probe['outcome'])}, and the control {safe(probe['control'])}, on "
+                         f"{safe(probe['database'] or 'an unknown database')}. "
+                         + ("New deprecation warnings: unknown" if new is None else f"New kinds of deprecation warnings: {new}"))
+        lines += [f"- Blocked by {safe(item['package'])} {safe(item['version'])}, which asks for {safe(item['constraint'])}" for item in finding["blocked_by"]]
+        lines = lines if lines[-1] else lines[:-1]
+    return [*lines, "", "Not covered:", "", *(f"- {safe(text)}" for text in preview["not_covered"])]
 
 
 def _rehearsal(item: dict | None) -> str:

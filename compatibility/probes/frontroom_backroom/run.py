@@ -36,9 +36,8 @@ def main():
         step = stages.step
         venv.create(work / "env", with_pip=True)
         python = work / "env/bin/python"
-        step("install", "install", python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *wanted.values())
+        stages.install(python, *wanted.values())
         stages.installed(python)
-        step("resolved packages", "setup", python, "-m", "pip", "freeze")
         stages.database(python)
         site = work / "site"
         step("make a site", "setup", work / "env/bin/frontroom", "new", site, "--name", "Probe", "--data", "tools",

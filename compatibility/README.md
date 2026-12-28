@@ -99,14 +99,89 @@ without a word, the version is the same `0.1.0a1`, `manage.py check` is content,
 whoever loses a slot gets a server error. The smallest change that helps is one commit:
 `8f3fbb9cbb14a5b2ff78a843248749116567ce7b`. Row RC-2 is the other kind: pip refuses, and nothing ever ran.
 
-[The workflow](../.github/workflows/downstream.yml) does this by hand from GitHub's page, with read-only rights, and keeps the
-reports for 30 days: `gh workflow run downstream.yml --ref main`. A weekly run is in it as a comment, for a maintainer to turn on. It never commits, opens an issue or
-blocks anything. `python3 -m ops.health … --downstream build/downstream/downstream.json` adds the findings to the health report.
+[The workflow](../.github/workflows/downstream.yml) does this on GitHub each Monday at 05:23 UTC, or somewhat later if GitHub is busy, and by hand.
+It has read-only rights, keeps the reports for 30 days, and never commits, opens an issue or blocks anything. A green job says that nothing is known to be
+broken, also if a channel was `unavailable`. What was found is in the report.
+
+```sh
+gh workflow run downstream.yml --ref main
+gh run list --workflow downstream.yml --event schedule --limit 3     # did the timer start it?
+```
+
+To pause it, take out only the `schedule:` part, and leave `workflow_dispatch:`. GitHub also turns schedules off by itself in a public repository
+in which nothing has happened for 60 days, and then somebody has to enable the workflow again.
+
+`python3 -m ops.health … --downstream build/downstream/downstream.json` adds the findings to the health report. To run two checks at once on one
+PostgreSQL, give each its own `PGDATABASE`. Otherwise both want the same test database, and one of them ends as `infrastructure failed`.
+
+## The next Django, before it's released
+
+The channels above are about versions that people can use today. Whether all of it works with **Django 6.2**, which is
+[expected in April 2027](https://docs.djangoproject.com/en/dev/releases/6.2/), is asked apart, and only if somebody asks:
+
+```sh
+export MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres
+python3.12 -m ops.preview --django latest --out build/preview
+python3.12 -m ops.preview --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e --baseline RC-7 \
+  --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7 --fieldroom 25b50fe6a22a30bd8eba424c492b02ce0dc967f4 --out build/preview
+```
+
+`latest` is the newest prerelease of 6.2 on PyPI. If there's none, it's the branch `stable/6.2.x` of django/django, or `main` before that branch exists. It's looked up
+once and becomes a full SHA, which the report has in a command to repeat it. Give a prerelease or a full SHA to try that one. Nothing else is accepted.
+
+- **The control runs first**: the newest row that works, or that of `--baseline`, with its own Django. Then only Django changes. If pip changed another package
+  along with it, the report names it.
+- **What Python imported counts**, and not what pip said. Another series, or a Django from somewhere else, is `unexpected version` and never a pass.
+- **`--engineroom SHA`** also runs [Makerroom both ways](probes/two_ways/run.py), and **`--fieldroom SHA`** [a small project that only reads](probes/fieldroom_snapshot/run.py)
+  through Fieldroom's Django package. Without them, the report says that they weren't tried.
+- **`--wagtail VERSION`** adds a second finding, `exploratory`, in which two things changed. It never says that Django alone is the reason.
+
+| Result | |
+|---|---|
+| `works` | The same probes passed with the control and with this Django. That's no support for a version that isn't out |
+| `regression` | It failed twice, and the control works. Then the Django from before runs again in new environments, and only if everything works there it's a verified recovery |
+| `blocked` | A package leaves this Django out. The report names it and its limit. Nothing is forced, and no older Django takes its place |
+| `install failed` | A package couldn't be built, which alone says nothing about whose mistake it is |
+| `inconclusive` | The control doesn't work here either |
+| `unknown`, `unavailable` | It didn't get far enough, or there's nothing to try |
+
+Exit status 0 is for `works` and `unavailable`, 1 for the others and 2 for invalid input. Deprecation warnings of Django are listed by package, with the first place, and those that only
+the new Django gives are apart. They change no result.
+
+**An example of a failure to repeat.** Wagtail 6.0 leaves Django 6.2 out, and Frontroom leaves Wagtail 6.0 out. The first finding still works, and the second is `blocked`, with both limits:
+
+```sh
+python3.12 -m ops.preview --django 7f097d7c2c20b1cd09754ee737665317f1ccb17e --baseline RC-7 --wagtail 6.0 --out build/preview
+```
+
+[Its workflow](../.github/workflows/django-preview.yml) starts only by hand, with the same choices, and is part of no other check:
+
+```sh
+gh workflow run django-preview.yml --ref main
+gh workflow run django-preview.yml --ref main -f django=7f097d7c2c20b1cd09754ee737665317f1ccb17e
+```
+
+`python3 -m ops.health … --preview build/preview/preview.json` puts it into the health report, in a place of its own. After 30 days, or once there's a newer control, the health report
+calls it history. [previews/](previews/README.md) keeps the ones worth keeping. They aren't rows of the table above, because the newest row that works is what the stable channels start from.
+
+**It isn't weekly.** A branch in development breaks for reasons that are nobody's concern here. It can go on a schedule after three runs by hand on GitHub, on
+different days, that ended as `works`, `regression` or `blocked` and said the same when they were repeated with their SHA. That's for a maintainer to decide.
+
+### When Django 6.2 is out
+
+`latest` then says `unavailable` and names the release, so nobody goes on testing a prerelease without noticing. Then:
+
+1. Try the release from the stable side: `python3.12 -m ops.downstream --try django=6.2 --out build/downstream`. The channel `released` finds it by itself, as soon as pip does.
+2. If it works, add a row for it, as [below](#add-a-row). The channel `pinned` follows the newest row.
+3. Only then look at what the examples and the packages say they support. Django 5.2 stays: [it's supported until April 2028](https://docs.djangoproject.com/en/dev/releases/6.2/).
+4. Change `SERIES` in [ops/preview.py](../ops/preview.py) to the series after it. Django's next one is [2028.0](https://github.com/django/deps/blob/main/accepted/0020-annual-release-cycle.rst),
+   without a second number for the series, so the patterns beside it have to change too.
+   Without a next one to try, delete the workflow.
 
 ## Engineroom, by hand
 
 These two aren't in `ops.downstream` and nothing runs them by itself, until enough runs by hand have shown that their results can be
-trusted. Both need the same as above.
+trusted. The preview above can use the first one. Both need the same as above.
 
 ```sh
 python3.12 compatibility/probes/two_ways/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7
@@ -121,4 +196,6 @@ python3.12 compatibility/probes/engineroom_discovery/run.py --engineroom f604b74
 The second one types at Engineroom's public commands and reads what they print. It uses no recorded messages, and looks at nothing inside the
 package. What it shows is about that example at that commit. Makerroom has no caller of that kind, and Engineroom calls the format of its messages an experiment.
 
-To add a row, run it from a commit, save the output in `evidence/`, and say in `limitations` what it doesn't show.
+## Add a row
+
+Run it from a commit, save the output in `evidence/`, and say in `limitations` what it doesn't show.

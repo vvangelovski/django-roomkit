@@ -1,0 +1,71 @@
+# Only by hand, and apart from Downstream: a failure here is about a Django that isn't released. It's part of no other check.
+name: Django preview
+on:
+  workflow_dispatch:
+    inputs:
+      django:
+        description: "latest, a prerelease such as 6.2a1, or a full SHA of django/django"
+        default: latest
+      wagtail:
+        description: "Also try this version of Wagtail, as a finding of its own"
+        default: ""
+      engineroom:
+        description: "Also try this commit of Engineroom, as a full SHA"
+        default: ""
+      fieldroom:
+        description: "Also try the Django package of this commit of Fieldroom, as a full SHA"
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: django-preview
+  cancel-in-progress: false
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # What somebody typed only gets here as a variable, and ops.preview refuses everything but a version or a SHA.
+      - run: >-
+          python3.12 -m ops.preview "--django=$DJANGO" "--wagtail=$WAGTAIL" "--engineroom=$ENGINEROOM" "--fieldroom=$FIELDROOM"
+          --timeout 300 --out build/preview
+        env:
+          DJANGO: ${{ inputs.django }}
+          WAGTAIL: ${{ inputs.wagtail }}
+          ENGINEROOM: ${{ inputs.engineroom }}
+          FIELDROOM: ${{ inputs.fieldroom }}
+          MAKERROOM_DATABASE: postgres
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+      - if: always()
+        run: test ! -f build/preview/preview.md || cat build/preview/preview.md >> "$GITHUB_STEP_SUMMARY"
+      # The end of what each run printed, for whoever can't download the artifact. The sign in front keeps GitHub from
+      # taking a line of a package's tests for a command.
+      - if: always()
+        run: |
+          for file in build/preview/preview-output/*.txt; do
+            test -f "$file" || continue
+            echo "== $file"
+            tail -n 40 "$file" | sed 's/^/| /'
+          done
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: django-preview
+          path: build/preview
+          retention-days: 30
+          if-no-files-found: warn

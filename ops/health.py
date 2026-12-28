@@ -22,6 +22,7 @@ from ops.collect import collect
 from ops.downstream import DownstreamError, load_findings
 from ops.evidence import EvidenceError, load_evidence
 from ops.inventory import InventoryError, load_inventory
+from ops.preview import load_preview
 from ops.studies import StudiesError, compatibility_history, load_studies, moved, open_questions
 
 ROOT = Path(__file__).parent
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--live", action="store_true", help="read GitHub; GITHUB_TOKEN is optional")
     parser.add_argument("--out", type=Path, required=True, metavar="FOLDER", help="where report.json and report.md go")
     parser.add_argument("--downstream", type=Path, metavar="FILE", help="add the findings of a downstream.json")
+    parser.add_argument("--preview", type=Path, metavar="FILE", help="add the findings of a preview.json, apart from those")
     options = parser.parse_args(argv)
 
     try:
@@ -60,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
             finding["moved_since"] = moved(finding, heads)
         if findings:
             report["downstream"] = findings
+        if options.preview:
+            report["preview"] = load_preview(options.preview, observed_at, evidence)
         report |= {"compatibility_rows": compatibility_history(evidence, heads), "studies": studies}
         report["open_questions"] = open_questions(report)
         reporting.write(report, options.out)
@@ -73,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
               f"{_printable(attention['action'])}")
     for finding in report.get("downstream", {}).get("findings", []):
         print(f"downstream {_printable(finding['channel'])}: {_printable(finding['status'])}")
+    for finding in report.get("preview", {}).get("findings", []):
+        print(f"preview {_printable(finding['name'])}: {_printable(finding['status'])}")
     for study in report["studies"]:
         print(f"evaluation {_printable(study['id'])}: {study['pairs_reviewed']} real pairs reviewed")
     print(f"Wrote {options.out / 'report.json'} and {options.out / 'report.md'}")

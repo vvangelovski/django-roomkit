@@ -1,0 +1,19 @@
+{
+  "about": "Made up. No Django does this: it shows what a preview says about a failure that comes back.",
+  "observed_at": "2026-12-28T12:00:00Z",
+  "django_releases": {
+    "5.2.20": [
+      {
+        "yanked": false
+      }
+    ],
+    "6.1.4": [
+      {
+        "yanked": false
+      }
+    ]
+  },
+  "django_heads": {
+    "main": "dddddddddddddddddddddddddddddddddddddddd"
+  }
+}

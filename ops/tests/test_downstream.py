@@ -69,6 +69,12 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(self.outcome(result(stage("setup", "failed", "x"))), d.SETUP)
         self.assertEqual(self.outcome(result(stage("tests", "timed_out"))), d.TIMED_OUT)
 
+    def test_a_test_database_that_somebody_else_uses_is_no_ones_mistake(self):
+        """Two checks at once on one server, or one that was stopped halfway."""
+        output = 'Got an error creating the test database: database "test_makerroom_integrated" already exists\nEOFError: EOF when reading a line'
+        self.assertEqual(self.outcome(result(stage("tests", "failed", output))), d.INFRASTRUCTURE)
+        self.assertEqual(self.outcome(result(stage("tests", "failed", 'relation "test_x" already exists'))), d.SETUP)
+
     def test_an_installation_alone_proves_nothing(self):
         self.assertEqual(self.outcome(None), d.NO_EVIDENCE)
         self.assertEqual(self.outcome(result(stage("install"))), d.NO_EVIDENCE)

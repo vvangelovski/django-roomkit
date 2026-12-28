@@ -484,6 +484,7 @@
   ],
   "open_questions": [
     "Whether today's packages work together. No downstream report was given to this one.",
+    "Whether they'd work with the next Django, before it's released. No preview was given to this report.",
     "Whether example-skill helps. EX-01, revision 1 has 0 of 5 valid pairs with an independent review.",
     "Whether the evaluator of EX-02, revision 2 works. No rehearsal is on record."
   ]

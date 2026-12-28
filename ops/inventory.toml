@@ -29,7 +29,6 @@ slug = "vvangelovski/engineroom"
 test_workflows = [".github/workflows/ci.yml"]
 skill_paths = []
 
-# The workflow exists only on the branch of pull request 1 so far.
 [[projects]]
 slug = "vvangelovski/fieldroom"
 test_workflows = [".github/workflows/ci.yml"]
