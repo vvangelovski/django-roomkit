@@ -48,6 +48,11 @@ Times are stored in UTC and shown in the time zone of the workshop.
 | One form is sent twice at once | The submission is looked up again after the lock | PostgreSQL |
 | One form is sent at once for two slots | A unique submission for each actor. No test does this at the same moment | PostgreSQL |
 | A qualification is shortened while somebody reserves | Its row is locked. No test does this at the same moment | PostgreSQL |
+| A manager loses the workshop while they reserve or cancel | Whether they may is asked after the wait for the slot, and that row stays locked until the end. `bookings.tests.test_races.RevocationTests` has both orders | PostgreSQL |
+
+Locks are taken in one order: the slot, the manager's place in the workshop, the qualification. Taking a workshop away
+needs only the second. Deleting a whole workshop goes another way through the tables. PostgreSQL could then end one of
+the two with an error, and nothing half done stays.
 
 ## Packages
 
@@ -69,6 +74,9 @@ Made for this example. **Yours can differ, so ask.**
 | How long does it have to be valid? | Until the end of the slot |
 | Can somebody cancel a slot that has begun? | Yes, there's no limit yet |
 | What happens to reservations if a qualification is withdrawn? | Nothing. They stay |
+| A manager loses the workshop while their request waits. Does it still count? | No. What's stored first counts: after the withdrawal, nothing more is reserved or cancelled. What was stored before it stays |
+| What does a manager get who sends an old form again after losing the workshop? | "This isn't available", as for a record that never existed. The reservation stays |
+| And a member who has left the workshop? | It's their own reservation. The function still returns it, but the form no longer offers the slot |
 | Is a conflict remembered for the submission? | No. After one, the same form can be corrected and sent again |
 
 ## Traceability
@@ -79,5 +87,5 @@ Made for this example. **Yours can differ, so ask.**
 | MR-02 | tested | `bookings.tests.test_races.RaceTests.test_mr_02_staff_and_a_member_race_for_the_last_slot` (PostgreSQL only), `bookings.tests.test_services.ClaimTests.test_mr_02_the_database_refuses_a_second_claim`, `bookings.tests.test_pages.PageTests.test_mr_02_both_pages_lead_to_one_reservation` |
 | MR-03 | tested | `bookings.tests.test_services.ScopeTests.test_mr_03_a_member_cannot_act_for_another`, `bookings.tests.test_pages.PageTests.test_mr_03_the_member_is_who_is_logged_in` |
 | MR-04 | tested | `bookings.tests.test_services.ScopeTests.test_mr_04_a_manager_cannot_act_in_another_workshop`, `bookings.tests.test_pages.PageTests.test_mr_04_a_manager_neither_sees_nor_reserves_elsewhere` |
-| MR-05 | tested | `bookings.tests.test_races.RaceTests.test_mr_05_a_double_click_reserves_once` (PostgreSQL only), `bookings.tests.test_services.ReplayTests.test_mr_05_a_retry_returns_the_first_outcome`, `bookings.tests.test_services.ReplayTests.test_mr_05_the_same_id_with_another_payload_is_refused` |
+| MR-05 | tested | `bookings.tests.test_races.RaceTests.test_mr_05_a_double_click_reserves_once` (PostgreSQL only), `bookings.tests.test_services.ReplayTests.test_mr_05_a_retry_returns_the_first_outcome`, `bookings.tests.test_services.ReplayTests.test_mr_05_the_same_id_with_another_payload_is_refused`, `bookings.tests.test_services.ReplayTests.test_mr_05_a_manager_who_lost_the_workshop_gets_nothing_from_a_retry`, `bookings.tests.test_pages.PageTests.test_mr_05_a_retry_after_losing_the_workshop_shows_nothing` |
 | MR-06 | tested | `bookings.tests.test_pages.PageTests.test_mr_06_an_old_page_loses_and_keeps_what_was_typed` |

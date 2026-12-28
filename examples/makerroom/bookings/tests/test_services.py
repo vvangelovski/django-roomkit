@@ -134,3 +134,21 @@ class ReplayTests(ServiceCase):
         self.reserve(self.ada, submission_id=intent)
         with self.assertRaises(services.SlotTaken):
             self.reserve(self.ben, submission_id=intent)
+
+    def test_mr_05_a_manager_who_lost_the_workshop_gets_nothing_from_a_retry(self):
+        intent = uuid.uuid4()
+        first = self.reserve(self.north_manager, self.ada, submission_id=intent)
+        self.assertEqual(self.reserve(self.north_manager, self.ada, submission_id=intent), first)
+        self.north_manager.managed_workshops.clear()
+        # Also with other content: "sent before" would say that there is something.
+        for note in ("", "changed"):
+            with self.subTest(note=note), self.assertRaises(services.NotAvailable):
+                self.reserve(self.north_manager, self.ada, submission_id=intent, note=note)
+        self.assertEqual(Reservation.objects.get(), first)
+
+    def test_mr_05_a_retry_for_oneself_still_works_after_leaving_the_workshop(self):
+        intent = uuid.uuid4()
+        first = self.reserve(self.ada, submission_id=intent)
+        self.ada.memberships.all().delete()
+        self.assertEqual(self.reserve(self.ada, submission_id=intent), first)
+        self.assertEqual(Reservation.objects.count(), 1)
