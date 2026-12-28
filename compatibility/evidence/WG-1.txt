@@ -1,0 +1,53 @@
+== install Wagtail 7.4.5
+
+== install Wagtail 8.1.1
+
+== make a database
+
+== old code, old tables: migrate
+
+== old code, old tables: write
+stored by-old-before, changed
+== old tables
+last wagtailcore migration 0097_baselogentry_uuid_action_timestamp_indexes
+tables 47
+== new code: migrate
+
+== new code: write
+stored by-new, changed
+== new code: something that only it knows
+tokens 1
+== new tables
+last wagtailcore migration 0098_apitoken
+tables 48
+== PACKAGE ROLLBACK ONLY: old code reads
+pages ['by-new, changed', 'by-old-before, changed']
+== old code writes to the new tables
+stored by-old-after, changed
+== the tables are still new
+last wagtailcore migration 0098_apitoken
+tables 48
+== old code deletes a user
+deleted without-token
+== old code can't delete a user who has something in the new table
+django.db.utils.IntegrityError: update or delete on table "auth_user" violates foreign key constraint "wagtailcore_apitoken_user_id_49b1141b_fk_auth_user_id" on table "wagtailcore_apitoken"
+DETAIL:  Key (id)=(1) is still referenced from table "wagtailcore_apitoken".
+== old code can't take them back
+Running migrations:
+  No migrations to apply.
+== because it doesn't know what to undo
+last wagtailcore migration 0098_apitoken
+tables 48
+== DATABASE, with the new code
+
+== the tables are old again
+last wagtailcore migration 0097_baselogentry_uuid_action_timestamp_indexes
+tables 47
+== old code reads
+pages ['by-new, changed', 'by-old-after, changed', 'by-old-before, changed']
+== old code writes
+stored by-old-again, changed
+== and can delete that user, whose token is lost
+deleted with-token
+Every step did what it says.
+exit status 0

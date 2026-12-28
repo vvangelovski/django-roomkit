@@ -12,6 +12,8 @@ command, the output and what it doesn't show. Nothing follows from two rows abou
 | MK-2 | As MK-1, after a change to what a manager without the workshop can do | Works: [output](evidence/MK-2.txt) |
 | RC-4 | Makerroom with Frontroom `2dd068b`, Backroom 0.1.0b9, Wagtail 8.1.1, Django 5.2.20, Python 3.12 and PostgreSQL 16 | Works, also when both want one slot at the same moment: [output](evidence/RC-4.txt) |
 | RC-5 | As RC-4, with Engineroom `17d2411` between the pages and the service | Works the same: [output](evidence/RC-5.txt). [Whether it pays](../examples/makerroom-integrated/COMPARISON.md) is another question |
+| RC-6 | As RC-4, with Frontroom `61cc56b` | Installs, and breaks: whoever loses a slot gets a server error. The next commit works: [output](evidence/RC-6.txt) |
+| WG-1 | Wagtail 7.4.5 to 8.1.1 and back in one database, without any of the four packages | The old code can use the new tables, but can't delete some users: [output](evidence/WG-1.txt) |
 
 ## Status of a row
 

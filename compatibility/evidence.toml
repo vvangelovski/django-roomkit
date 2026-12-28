@@ -122,3 +122,37 @@ limitations = "The tests use Django's test client. A browser was tried apart fro
 "vvangelovski/frontroom" = "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
 "vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
 "vvangelovski/engineroom" = "17d2411358fad1306587dab2c548d34a9eaf4eac"
+
+[[rows]]
+id = "RC-6"
+roomkit_commit = "58dd74a6071ea17acd6e22d6a7541b2a14427ed9"
+status = "blocked"
+date = 2026-12-28
+summary = "As RC-4, with an older Frontroom that pip accepts. Whoever loses a slot on the website gets a server error instead of the form."
+scenarios = ["MR-01", "MR-02", "MR-05", "MR-06", "MR-08"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b9 from PyPI", frontroom = "0.1.0a1 from GitHub", wagtail = "8.1.1", psycopg = "3.3.11" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 -m ops.downstream --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --out build/downstream"
+evidence = "compatibility/evidence/RC-6.txt"
+limitations = "Django's test client only. The commit after it, 8f3fbb9, works with the same probe, and that output is in the file too. The commits before it weren't tried. The small probe on SQLite passes with this combination and doesn't notice."
+[rows.revisions]
+"vvangelovski/frontroom" = "61cc56bd7749c6f88cb00b47a963381d4764d732"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+
+[[rows]]
+id = "WG-1"
+roomkit_commit = "69f17ca63234e8f0929f4038f01fd3d491ee13a6"
+status = "example-verified"
+date = 2026-12-28
+summary = "Wagtail 7.4.5 to 8.1.1 and back in one database: the old code reads and writes with the new table, but can't delete a user who has something in it. Only the new code can take the table back."
+scenarios = ["compatibility/probes/schema/run.py"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { wagtail = "7.4.5 and 8.1.1" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/schema/run.py"
+evidence = "compatibility/evidence/WG-1.txt"
+limitations = "None of the four packages is in it. A site with only Wagtail and four pages, no browser and no traffic during the change. Other versions have other migrations."
+revisions = {}

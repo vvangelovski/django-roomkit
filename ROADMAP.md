@@ -13,8 +13,6 @@
 - Engineroom with a caller that isn't a page, such as a terminal at a machine. For two pages,
   [the comparison](examples/makerroom-integrated/COMPARISON.md) says that it doesn't pay.
 - Fieldroom, once it has something on its default branch to try.
-- A skill for upgrades.
-- A runbook for a dependency upgrade that fails.
 - Engineroom in the [downstream check](compatibility/README.md#look-for-what-broke), and the weekly run turned on, once the runs by hand have
   shown that its findings can be trusted.
 

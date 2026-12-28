@@ -64,6 +64,15 @@ class DocsCheckTests(unittest.TestCase):
         self.write("a.md", "[x](missing.md)\n")
         self.problem("missing.md")
 
+    def test_our_own_commands_have_to_exist(self):
+        self.write("ops/health.py", "")
+        self.write("a.md", "```sh\npython3 -m ops.health --live\npython3.12 -m pip install x\npython manage.py test\n```\n")
+        self.assertEqual(check(self.root), [])
+        self.write("a.md", "```sh\npython3.12 compatibility/probes/gone/run.py --x\n```\n")
+        self.problem("probes/gone/run.py")
+        self.write("a.md", "Run `python3 -m ops.gone`.\n")
+        self.problem("ops.gone")
+
     def test_every_rule_is_traced_and_nothing_else_is(self):
         self.write("example/SPEC.md", SPEC.replace("| AB-02 | planned | |\n", ""))
         self.problem("AB-02")
