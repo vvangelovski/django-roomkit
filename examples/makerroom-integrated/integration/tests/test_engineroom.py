@@ -46,6 +46,9 @@ class ScopeTests(ExposureCase):
         self.assertNothingStored()
 
     def test_mr_03_the_operation_for_staff_isnt_on_the_website(self):
+        """Also not for a manager who is a member too, and so finds the slot there."""
+        Membership.objects.create(workshop=self.north.machine.workshop, user=self.north_manager)
+        self.assertIsNotNone(website.get(context(self.north_manager, "north"), self.north.pk))
         outcome = website.execute(
             context(self.north_manager, "north"), self.north.pk, operation="reserve_for_member", version=1,
             data={"member": self.ada.pk, "submission_id": str(uuid.uuid4())},
@@ -63,6 +66,7 @@ class ScopeTests(ExposureCase):
             with self.subTest(workspace):
                 outcome = self.reserve(backroom, self.south_manager, slot, workspace=workspace, member=self.ada.pk)
                 self.assertRefused(outcome, Status.UNAVAILABLE)
+        self.assertRefused(self.reserve(website, self.ada, self.south, workspace="south"), Status.UNAVAILABLE)
         # Somebody of another workshop, and nobody at all: one answer for both.
         answers = [
             self.reserve(backroom, self.south_manager, self.south, workspace="south", member=pk)
