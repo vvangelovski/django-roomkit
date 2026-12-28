@@ -1,5 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
+from evaluations.common import ROOT, load_task, read_json, write_rehearsal
 from evaluations.rehearsal import told_apart
 
 
@@ -14,3 +17,13 @@ class ToldApart(unittest.TestCase):
             self.assertEqual(told_apart("loses-the-note", failed, set()), [])
         self.assertTrue(told_apart("loses-the-note", {"race"}, set()))
         self.assertTrue(told_apart("loses-the-note", {"losing_well", "old_project"}, set()))
+
+
+class RecordTests(unittest.TestCase):
+    def test_the_record_says_what_was_made_up_and_how_it_went(self):
+        with tempfile.TemporaryDirectory() as folder:
+            write_rehearsal(Path(folder), {"id": "RK-01", "revision": 1}, {"reference": [], "starter": ["failed"]})
+            found = read_json(Path(folder) / "rehearsal.json")
+        self.assertIs(found["synthetic"], True)
+        self.assertEqual([item["as_expected"] for item in found["submissions"]], [True, False])
+        self.assertRegex(found["roomkit"], "^[0-9a-f]{40}")

@@ -19,7 +19,8 @@ from pathlib import Path
 from evaluations import collect, score
 from evaluations.check import check
 from evaluations.common import (
-    EvaluationError, export, load_task, main_with_errors, read_json, verified_starter, write_json, write_text,
+    EvaluationError, export, load_task, main_with_errors, read_json, remove, verified_starter, write_json, write_rehearsal,
+    write_text,
 )
 from evaluations.prepare import CONFIRMED, prepare_pair
 
@@ -130,12 +131,15 @@ def main() -> int:
         pair = options.out / name
         return name, rehearse(name, pair, options.website_env, options.plain_env)
 
-    wrong = 0
+    remove(options.out, "rehearsal.json")
+    wrong = {}
     with ThreadPoolExecutor(options.at_once) as pool:
         for name, problems in pool.map(one, names):
             print(f"{'WRONG' if problems else 'ok':<6} {name}{': ' + '; '.join(problems) if problems else ''}", flush=True)
-            wrong += bool(problems)
-    return int(bool(wrong))
+            wrong[name] = problems
+    if not options.only:
+        write_rehearsal(options.out, load_task("RK-01"), wrong)
+    return int(any(wrong.values()))
 
 
 def build(name: str, target: Path) -> str:

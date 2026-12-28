@@ -18,7 +18,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from evaluations import compare_sequences, sequence
-from evaluations.common import EvaluationError, load_task, main_with_errors, read_json, write_json, write_text
+from evaluations.common import (
+    EvaluationError, load_task, main_with_errors, read_json, remove, write_json, write_rehearsal, write_text,
+)
 from evaluations.rehearsal import SETTINGS, apply
 
 SERVICES = "bookings/services.py"
@@ -79,19 +81,22 @@ def main() -> int:
     parser.add_argument("--only", nargs="*", choices=LINES, help="some of them")
     parser.add_argument("--at-once", type=int, default=2)
     options = parser.parse_args()
-    wrong = 0
+    remove(options.out, "rehearsal.json")
+    wrong = {}
     with ThreadPoolExecutor(options.at_once) as pool:
         names = options.only or list(LINES)
         for name, problems in zip(names, pool.map(lambda name: rehearse(name, options.out / name, options.env), names)):
             print(f"{'WRONG' if problems else 'ok':<6} {name}{': ' + '; '.join(problems) if problems else ''}", flush=True)
-            wrong += bool(problems)
+            wrong[name] = problems
     if "works" in names:
         for name in names:
             if name != "works" and (problems := beside(options.out / "works", options.out / name, LINES[name][1])):
                 print(f"WRONG  {name}, compared: {'; '.join(problems)}", flush=True)
-                wrong += 1
+                wrong[name] += problems
         print(f"{len(names) - 1} lines compared with the one that works")
-    return int(bool(wrong))
+    if not options.only:
+        write_rehearsal(options.out, load_task("RK-02"), wrong)
+    return int(any(wrong.values()))
 
 
 def beside(works: Path, folder: Path, expected: dict) -> list[str]:
