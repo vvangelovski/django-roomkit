@@ -8,7 +8,7 @@ say that names can still change.
 | Plain Django | Models, rules, forms, a few pages, and an admin for a few people | Never: the rest builds on it |
 | [Backroom](https://github.com/vvangelovski/django-backroom) | Staff who work in the admin all day. It shows existing `ModelAdmin` classes with pages of its own | The admin is for one or two people now and then |
 | [Frontroom](https://github.com/vvangelovski/frontroom) | A website with pages that people write (Wagtail) and records that staff look after (Backroom), with forms for visitors | Nobody edits pages, or there is no public website |
-| [Engineroom](https://github.com/vvangelovski/engineroom) | One description of an operation for several kinds of callers | There are one or two browser pages. Its own comparison says that a shared function is the better choice there |
+| [Engineroom](https://github.com/vvangelovski/engineroom) | One description of an operation for several kinds of callers | There are one or two browser pages. Its own comparison says that a shared function is the better choice there, and [so does ours](../../../examples/makerroom-integrated/COMPARISON.md), with `17d2411` |
 | [Fieldroom](https://github.com/vvangelovski/fieldroom) | Proposed: native apps that work without a connection | Always, for now: the default branch has a design and no code |
 
 | | Commit | Python | Django | To install |

@@ -1,0 +1,23 @@
+--- a/examples/makerroom-integrated/integration/operations.py
++++ b/examples/makerroom-integrated/integration/operations.py
+@@ -24,6 +24,10 @@
+     note = forms.CharField(max_length=200, required=False)
+     submission_id = forms.CharField(min_length=36, max_length=36)
+ 
++    def __init__(self, *args, describe_project=False, **kwargs):
++        super().__init__(*args, **kwargs)
++        self.fields["note"].required = describe_project
++
+     def clean_submission_id(self):
+         try:
+             return uuid.UUID(self.cleaned_data["submission_id"])
+@@ -53,6 +57,9 @@
+         """What every visitor sees, also slots that are taken. Each exposure narrows it to its own people."""
+         return Slot.objects.bookable().select_related("machine", "claim")
+ 
++    def get_form_kwargs(self, ctx, operation, record):
++        return {"describe_project": record is not None and record.machine.name == "Laser cutter"}
++
+     # Two operations, because a handler can't see which exposure was called. With one, the website would take the
+     # member that only staff may choose: tests.test_engineroom.OneOperationTests.
+     @operation(

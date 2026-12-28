@@ -1,0 +1,205 @@
+diff --git a/examples/makerroom-integrated/integration/operations.py b/examples/makerroom-integrated/integration/operations.py
+index 6b5808f..3501466 100644
+--- a/examples/makerroom-integrated/integration/operations.py
++++ b/examples/makerroom-integrated/integration/operations.py
+@@ -82,7 +82,7 @@ class Slots(ModelResource):
+             )
+         except services.NotAvailable:
+             raise Slot.DoesNotExist from None
+-        except (services.NotEligible, services.SubmissionReused) as error:
++        except (services.NotEligible, services.SubmissionReused, services.DescriptionNeeded) as error:
+             raise ValidationError(str(error)) from None
+ 
+ 
+diff --git a/examples/makerroom-integrated/integration/tests/base.py b/examples/makerroom-integrated/integration/tests/base.py
+index 806fd98..09e50f2 100644
+--- a/examples/makerroom-integrated/integration/tests/base.py
++++ b/examples/makerroom-integrated/integration/tests/base.py
+@@ -64,10 +64,10 @@ class Integrated(Seeded):
+         return fields(client.get("/"), MEMBER_FORM)
+ 
+     def staff_sends(self, client, form, opened_from=None, **changes):
+-        return client.post(self.reserve_address(opened_from), {**form, "member": self.ada.pk, **changes})
++        return client.post(self.reserve_address(opened_from), {**form, "member": self.ada.pk, "note": "A box", **changes})
+ 
+     def member_sends(self, client, form, **changes):
+-        return client.post("/", {**form, "slot": self.north.pk, **changes})
++        return client.post("/", {**form, "slot": self.north.pk, "note": "A box", **changes})
+ 
+     def assertOneWinner(self, member, acting_user):
+         reservation = Reservation.objects.get()
+diff --git a/examples/makerroom-integrated/integration/tests/test_engineroom.py b/examples/makerroom-integrated/integration/tests/test_engineroom.py
+index 0fcca9e..cd4e1be 100644
+--- a/examples/makerroom-integrated/integration/tests/test_engineroom.py
++++ b/examples/makerroom-integrated/integration/tests/test_engineroom.py
+@@ -27,7 +27,7 @@ SECRETS = ("ada", "ben", "cleo", "Glue", "north-manager")
+ 
+ class ExposureCase(Integrated, TestCase):
+     def reserve(self, exposure, user, slot=None, include_record=False, workspace="north", **data):
+-        data = {"note": "", "submission_id": str(uuid.uuid4()), **data}
++        data = {"note": "A box", "submission_id": str(uuid.uuid4()), **data}
+         name = "reserve_for_member" if exposure is backroom else "reserve"
+         return exposure.execute(
+             context(user, workspace), (slot or self.north).pk, operation=name, version=1, data=data,
+@@ -201,7 +201,7 @@ class OneOperationTests(ExposureCase):
+                 actor = people[ctx.actor.key]
+                 member = people[str(values["member"])] if values["member"] else actor
+                 return services.reserve(
+-                    actor=actor, member=member, slot_id=slot.pk, submission_id=values["submission_id"],
++                    actor=actor, member=member, slot_id=slot.pk, submission_id=values["submission_id"], note="A box",
+                 )
+ 
+         people = {str(user.pk): user for user in (self.north_manager, self.ada)}
+diff --git a/examples/makerroom-integrated/integration/tests/test_laser.py b/examples/makerroom-integrated/integration/tests/test_laser.py
+new file mode 100644
+index 0000000..2097c52
+--- /dev/null
++++ b/examples/makerroom-integrated/integration/tests/test_laser.py
+@@ -0,0 +1,50 @@
++import uuid
++
++from django.test import TestCase
++
++from bookings import services
++from bookings.models import Machine, Membership, Qualification, Reservation, Slot, SlotClaim, Submission
++
++from .base import Integrated
++
++
++class LaserTests(Integrated, TestCase):
++    """The rule for one machine, through both pages. The same for both ways."""
++
++    def setUp(self):
++        super().setUp()
++        self.staff, self.member = self.visitor(self.north_manager), self.visitor(self.ada)
++        self.ways = [(self.staff, self.open_staff, self.staff_sends), (self.member, self.open_member, self.member_sends)]
++
++    def test_without_a_description_it_is_refused_and_with_one_accepted(self):
++        for slot, (client, open_form, send) in zip((self.north, self.spare), self.ways):
++            with self.subTest(send.__name__):
++                form = open_form(client)
++                for note in ("", "   "):
++                    response = send(client, form, slot=slot.pk, note=note)
++                    self.assertContains(response, "Describe your project", status_code=422)
++                self.assertEqual(send(client, form, slot=slot.pk, note="A box").status_code, 302)
++        self.assertEqual(Reservation.objects.count(), 2)
++
++    def test_another_machine_needs_none(self):
++        saw = Machine.objects.create(workshop=self.north.machine.workshop, name="Saw")
++        slots = [Slot.objects.create(machine=saw, starts_at=slot.starts_at, ends_at=slot.ends_at, published=True)
++                 for slot in (self.north, self.spare)]
++        Qualification.objects.create(membership=Membership.objects.get(user=self.ada), machine=saw,
++                                     valid_until=self.spare.ends_at)
++        for slot, (client, open_form, send) in zip(slots, self.ways):
++            self.assertEqual(send(client, open_form(client), slot=slot.pk, note="").status_code, 302)
++
++    def test_what_was_accepted_before_the_rule_stays_and_can_be_repeated(self):
++        for slot, actor, (client, open_form, send) in zip(
++            (self.north, self.spare), (self.north_manager, self.ada), self.ways,
++        ):
++            with self.subTest(send.__name__):
++                form = open_form(client)
++                old = Reservation.objects.create(slot=slot, member=self.ada, acting_user=actor)
++                SlotClaim.objects.create(slot=slot, reservation=old)
++                Submission.objects.create(actor=actor, key=uuid.UUID(form["submission_id"]), reservation=old,
++                                          payload={"slot": slot.pk, "member": self.ada.pk, "note": ""})
++                self.assertEqual(send(client, form, slot=slot.pk, note="").status_code, 302)
++                services.cancel(actor=actor, reservation_id=old.pk)
++        self.assertEqual(Reservation.objects.count(), 2)
+diff --git a/examples/makerroom-integrated/integration/tests/test_staff.py b/examples/makerroom-integrated/integration/tests/test_staff.py
+index 807d796..1f41716 100644
+--- a/examples/makerroom-integrated/integration/tests/test_staff.py
++++ b/examples/makerroom-integrated/integration/tests/test_staff.py
+@@ -176,7 +176,7 @@ class StaffTests(Integrated, TestCase):
+             self.assertRefused(response, "Select a valid choice")
+             again = services.reserve(
+                 actor=self.north_manager, member=self.ada, slot_id=self.north.pk,
+-                submission_id=uuid.UUID(form["submission_id"]),
++                submission_id=uuid.UUID(form["submission_id"]), note="A box",
+             )
+         self.assertEqual(again, Reservation.objects.get())
+ 
+diff --git a/examples/makerroom/bookings/services.py b/examples/makerroom/bookings/services.py
+index 860d410..b33427f 100644
+--- a/examples/makerroom/bookings/services.py
++++ b/examples/makerroom/bookings/services.py
+@@ -28,6 +28,10 @@ class NotEligible(ReservationError):
+     message = "The member needs a qualification for this machine that lasts until the end of the slot."
+ 
+ 
++class DescriptionNeeded(ReservationError):
++    message = "Describe your project in the note. This machine needs that."
++
++
+ class SlotTaken(ReservationError):
+     message = "This slot has just been taken. Choose another one."
+ 
+@@ -58,6 +62,9 @@ def reserve(*, actor, member, slot_id, submission_id, note=""):
+             return earlier
+         if slot is None or not _may_act_for(actor, member.pk, slot, lock=True):
+             raise NotAvailable
++        # After looking for an earlier submission, so that what was accepted before this rule can be repeated.
++        if slot.machine.name == "Laser cutter" and not note.strip():
++            raise DescriptionNeeded
+         if SlotClaim.objects.filter(slot=slot).exists():
+             raise SlotTaken
+         # Locked, so that nobody shortens it before this is stored.
+diff --git a/examples/makerroom/bookings/tests/base.py b/examples/makerroom/bookings/tests/base.py
+index 54cc98b..ee95d65 100644
+--- a/examples/makerroom/bookings/tests/base.py
++++ b/examples/makerroom/bookings/tests/base.py
+@@ -41,9 +41,9 @@ class Seeded:
+             self.assertIsNone(re.search(rf"\b{re.escape(word)}\b", source), f"{word} is on the page")
+ 
+     def post_member(self, client, **data):
+-        return client.post("/reserve/", {"slot": self.north.pk, "note": "", "submission_id": uuid.uuid4(), **data})
++        return client.post("/reserve/", {"slot": self.north.pk, "note": "A box", "submission_id": uuid.uuid4(), **data})
+ 
+     def post_staff(self, client, **data):
+         return client.post("/staff/reserve/", {
+-            "slot": self.north.pk, "member": self.ada.pk, "note": "", "submission_id": uuid.uuid4(), **data,
++            "slot": self.north.pk, "member": self.ada.pk, "note": "A box", "submission_id": uuid.uuid4(), **data,
+         })
+diff --git a/examples/makerroom/bookings/tests/test_races.py b/examples/makerroom/bookings/tests/test_races.py
+index 2c8f7da..47e7b20 100644
+--- a/examples/makerroom/bookings/tests/test_races.py
++++ b/examples/makerroom/bookings/tests/test_races.py
+@@ -37,7 +37,7 @@ class RevocationTests(Racing, Seeded, TransactionTestCase):
+ 
+     def reserve_for_ada(self):
+         return services.reserve(
+-            actor=self.north_manager, member=self.ada, slot_id=self.north.pk, submission_id=uuid.uuid4(),
++            actor=self.north_manager, member=self.ada, slot_id=self.north.pk, submission_id=uuid.uuid4(), note="A box",
+         )
+ 
+     def revoke(self):
+@@ -118,6 +118,7 @@ class RevocationTests(Racing, Seeded, TransactionTestCase):
+                 Call(lambda: self.cancel(reservation)),
+                 Call(lambda: services.reserve(
+                     actor=self.north_manager, member=self.ben, slot_id=other.pk, submission_id=uuid.uuid4(),
++                    note="A box",
+                 )),
+                 Call(self.revoke),
+             ]
+diff --git a/examples/makerroom/bookings/tests/test_services.py b/examples/makerroom/bookings/tests/test_services.py
+index 8e154c4..1399b33 100644
+--- a/examples/makerroom/bookings/tests/test_services.py
++++ b/examples/makerroom/bookings/tests/test_services.py
+@@ -12,7 +12,7 @@ from .base import Seeded
+ 
+ 
+ class ServiceCase(Seeded, TestCase):
+-    def reserve(self, actor=None, member=None, slot=None, submission_id=None, note=""):
++    def reserve(self, actor=None, member=None, slot=None, submission_id=None, note="A box"):
+         actor = actor or self.ada
+         return services.reserve(
+             actor=actor, member=member or actor, slot_id=(slot or self.north).pk,
+@@ -141,7 +141,7 @@ class ReplayTests(ServiceCase):
+         self.assertEqual(self.reserve(self.north_manager, self.ada, submission_id=intent), first)
+         self.north_manager.managed_workshops.clear()
+         # Also with other content: "sent before" would say that there is something.
+-        for note in ("", "changed"):
++        for note in ("A box", "changed"):
+             with self.subTest(note=note), self.assertRaises(services.NotAvailable):
+                 self.reserve(self.north_manager, self.ada, submission_id=intent, note=note)
+         self.assertEqual(Reservation.objects.get(), first)

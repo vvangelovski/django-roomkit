@@ -103,3 +103,22 @@ limitations = "The tests use Django's test client. A browser was tried apart fro
 [rows.revisions]
 "vvangelovski/frontroom" = "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
 "vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+
+[[rows]]
+id = "RC-5"
+roomkit_commit = "0153d1fd5fc3433ffc37bcab3c6413997cb7c8dc"
+status = "integration-verified"
+date = 2026-12-28
+summary = "As RC-4, with both pages reserving through Engineroom instead of calling the service: the same tests, and the same race on PostgreSQL."
+scenarios = ["MR-01", "MR-02", "MR-03", "MR-04", "MR-05", "MR-06", "MR-07", "MR-08"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b9 from PyPI", frontroom = "0.1.0a1 from GitHub", engineroom = "0.1.0.dev0 from GitHub", wagtail = "8.1.1", psycopg = "3.3.11" }
+command = "cd examples/makerroom-integrated && MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python manage.py test -v 2 --settings integration.settings_engineroom"
+evidence = "compatibility/evidence/RC-5.txt"
+limitations = "The tests use Django's test client. A browser was tried apart from them, twice, with Chromium 159 only and Django's development server. Only reserving goes through Engineroom, and only pages call it. Backroom's commit is that of the tag v0.1.0b9, and the package from PyPI wasn't compared with it."
+[rows.revisions]
+"vvangelovski/frontroom" = "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+"vvangelovski/engineroom" = "17d2411358fad1306587dab2c548d34a9eaf4eac"

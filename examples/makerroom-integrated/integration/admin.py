@@ -2,12 +2,14 @@
 
 from backroom.actions import action
 from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.template.response import TemplateResponse
 
 from bookings import services
 from bookings.models import Reservation, Slot
 
 from .forms import SlotReservationForm
+from .reserving import way
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
@@ -53,12 +55,12 @@ class SlotAdmin(ReadOnlyAdmin):
         if form.is_valid():
             data = form.cleaned_data
             try:
-                reservation = services.reserve(
-                    actor=request.user, member=data["member"], slot_id=data["slot"].pk,
+                reservation = way.reserve_for_member(
+                    user=request.user, member=data["member"], slot=data["slot"],
                     submission_id=data["submission_id"], note=data["note"],
                 )
-            except services.ReservationError as error:
-                form.add_error(None, str(error))
+            except ValidationError as error:
+                form.add_error(None, error)
             else:
                 self.message_user(request, f"{reservation}.")
                 return None

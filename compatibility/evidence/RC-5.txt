@@ -1,0 +1,152 @@
+== what is imported
+{
+  "python": "3.12.3",
+  "django": "5.2.20",
+  "wagtail": "8.1.1",
+  "psycopg": "3.3.11",
+  "backroom": "0.1.0b9",
+  "frontroom": [
+    "0.1.0a1",
+    "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+  ],
+  "engineroom": [
+    "0.1.0.dev0",
+    "17d2411358fad1306587dab2c548d34a9eaf4eac"
+  ]
+}
+== through Engineroom, SQLite
+Found 61 test(s).
+Ran 61 tests in 8.263s
+OK (skipped=3)
+== through Engineroom, PostgreSQL 16.16
+Found 61 test(s).
+Why only SlotTaken is a conflict here. With two, both would give a page the same answer. ... ok
+test_mr_08_refusals_and_the_log (integration.tests.test_engineroom.DisclosureTests.test_mr_08_refusals_and_the_log) ... ok
+test_mr_08_what_is_described (integration.tests.test_engineroom.DisclosureTests.test_mr_08_what_is_described) ... ok
+test_one_operation_for_both_breaks_mr_03 (integration.tests.test_engineroom.OneOperationTests.test_one_operation_for_both_breaks_mr_03) ... ok
+test_mr_05_a_retry_finds_the_slot_although_its_taken (integration.tests.test_engineroom.ReplayTests.test_mr_05_a_retry_finds_the_slot_although_its_taken) ... ok
+The smallest correction, if a program should call this: also show what the actor has sent already. ... ok
+test_mr_07_a_retry_after_losing_the_workshop (integration.tests.test_engineroom.ReplayTests.test_mr_07_a_retry_after_losing_the_workshop) ... ok
+The manager loses the workshop after Engineroom has looked, and before the service does. ... ok
+test_mr_03_a_member_is_nobody_in_backroom (integration.tests.test_engineroom.ScopeTests.test_mr_03_a_member_is_nobody_in_backroom) ... ok
+Also not for a manager who is a member too, and so finds the slot there. ... ok
+test_mr_03_the_website_has_no_input_for_somebody_else (integration.tests.test_engineroom.ScopeTests.test_mr_03_the_website_has_no_input_for_somebody_else) ... ok
+test_mr_04_slots_and_members_of_another_workshop (integration.tests.test_engineroom.ScopeTests.test_mr_04_slots_and_members_of_another_workshop) ... ok
+test_mr_04_two_workshops_dont_mix (integration.tests.test_engineroom.ScopeTests.test_mr_04_two_workshops_dont_mix) ... ok
+test_other_kinds_of_actors_get_nothing (integration.tests.test_engineroom.ScopeTests.test_other_kinds_of_actors_get_nothing) ... ok
+test_a_form_from_somebody_who_isnt_logged_in_changes_nothing (integration.tests.test_members.MemberTests.test_a_form_from_somebody_who_isnt_logged_in_changes_nothing) ... ok
+test_a_program_that_fills_in_everything_is_refused (integration.tests.test_members.MemberTests.test_a_program_that_fills_in_everything_is_refused) ... ok
+test_an_unpublished_slot_is_nowhere (integration.tests.test_members.MemberTests.test_an_unpublished_slot_is_nowhere) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_members.MemberTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_members.MemberTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_a_member_loses_to_staff_and_is_told (integration.tests.test_members.MemberTests.test_mr_02_a_member_loses_to_staff_and_is_told) ... ok
+They could choose somebody in Backroom. A changed form on the website must not do the same. ... ok
+test_mr_03_the_member_is_who_is_logged_in (integration.tests.test_members.MemberTests.test_mr_03_the_member_is_who_is_logged_in) ... ok
+test_mr_03_there_is_no_field_for_it (integration.tests.test_members.MemberTests.test_mr_03_there_is_no_field_for_it) ... ok
+test_mr_04_slots_of_other_workshops_arent_offered (integration.tests.test_members.MemberTests.test_mr_04_slots_of_other_workshops_arent_offered) ... ok
+test_mr_05_a_link_cannot_choose_the_id (integration.tests.test_members.MemberTests.test_mr_05_a_link_cannot_choose_the_id) ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_members.MemberTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_members.MemberTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_06_an_old_page_loses_and_keeps_what_was_typed (integration.tests.test_members.MemberTests.test_mr_06_an_old_page_loses_and_keeps_what_was_typed) ... ok
+test_mr_08_a_refusal_says_nothing_about_who_was_first (integration.tests.test_members.MemberTests.test_mr_08_a_refusal_says_nothing_about_who_was_first) ... ok
+Otherwise what somebody types could be replaced. ... ok
+test_visitors_see_openings_and_nobody_s_name (integration.tests.test_members.MemberTests.test_visitors_see_openings_and_nobody_s_name) ... ok
+test_the_migrations_are_up_to_date (integration.tests.test_seed.ProjectTests.test_the_migrations_are_up_to_date) ... ok
+test_a_second_run_adds_nothing (integration.tests.test_seed.SeedTests.test_a_second_run_adds_nothing) ... ok
+test_leaves_a_website_with_pages_alone (integration.tests.test_seed.SeedTests.test_leaves_a_website_with_pages_alone) ... ok
+test_refuses_to_run_without_debug (integration.tests.test_seed.SeedTests.test_refuses_to_run_without_debug) ... ok
+test_who_there_is (integration.tests.test_seed.SeedTests.test_who_there_is) ... ok
+test_a_form_without_an_id_is_only_opened (integration.tests.test_staff.StaffTests.test_a_form_without_an_id_is_only_opened) ... ok
+test_cancelling_frees_the_slot_and_keeps_the_history (integration.tests.test_staff.StaffTests.test_cancelling_frees_the_slot_and_keeps_the_history) ... ok
+test_members_and_strangers_have_no_way_in (integration.tests.test_staff.StaffTests.test_members_and_strangers_have_no_way_in) ... ok
+test_mr_01_a_manager_cannot_waive_it (integration.tests.test_staff.StaffTests.test_mr_01_a_manager_cannot_waive_it) ... ok
+test_mr_01_a_qualification_has_to_last_until_the_exact_end (integration.tests.test_staff.StaffTests.test_mr_01_a_qualification_has_to_last_until_the_exact_end) ... ok
+test_mr_02_staff_lose_to_a_member_and_can_go_on (integration.tests.test_staff.StaffTests.test_mr_02_staff_lose_to_a_member_and_can_go_on) ... ok
+test_mr_04_addresses_of_another_workshop_lead_nowhere (integration.tests.test_staff.StaffTests.test_mr_04_addresses_of_another_workshop_lead_nowhere) ... ok
+test_mr_04_ids_of_another_workshop_in_the_form_are_refused (integration.tests.test_staff.StaffTests.test_mr_04_ids_of_another_workshop_in_the_form_are_refused) ... ok
+test_mr_04_nothing_of_another_workshop_is_shown (integration.tests.test_staff.StaffTests.test_mr_04_nothing_of_another_workshop_is_shown) ... ok
+test_mr_04_somebody_with_two_workshops_doesnt_mix_them (integration.tests.test_staff.StaffTests.test_mr_04_somebody_with_two_workshops_doesnt_mix_them) ... ok
+test_mr_05_a_manager_who_lost_the_workshop_learns_nothing (integration.tests.test_staff.StaffTests.test_mr_05_a_manager_who_lost_the_workshop_learns_nothing) ... ok
+Nothing is stored twice, but they don't get their confirmation. The service would give it. ... ok
+test_mr_05_other_content_under_the_same_id_is_refused (integration.tests.test_staff.StaffTests.test_mr_05_other_content_under_the_same_id_is_refused) ... ok
+test_mr_05_sending_it_again_gives_the_first_outcome (integration.tests.test_staff.StaffTests.test_mr_05_sending_it_again_gives_the_first_outcome) ... ok
+test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach (integration.tests.test_staff.StaffTests.test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach) ... ok
+test_the_button_opens_the_form_with_that_slot (integration.tests.test_staff.StaffTests.test_the_button_opens_the_form_with_that_slot) ... ok
+test_there_is_no_way_around_the_service (integration.tests.test_staff.StaffTests.test_there_is_no_way_around_the_service) ... ok
+test_who_acted_and_for_whom_are_both_kept (integration.tests.test_staff.StaffTests.test_who_acted_and_for_whom_are_both_kept) ... ok
+test_a_crash_is_not_a_refusal (integration.tests.test_ways.WayTests.test_a_crash_is_not_a_refusal) ... ok
+Whatever it sends, the module was chosen when the project started. ... ok
+test_the_service_is_called_once (integration.tests.test_ways.WayTests.test_the_service_is_called_once) ... ok
+test_which_way_both_forms_go (integration.tests.test_ways.WayTests.test_which_way_both_forms_go) ... ok
+test_mr_02_backroom_and_the_website_race_for_one_slot (integration.tests.test_races.RaceTests.test_mr_02_backroom_and_the_website_race_for_one_slot) ... ok
+test_mr_05_one_form_twice_at_once_reserves_once (integration.tests.test_races.RaceTests.test_mr_05_one_form_twice_at_once_reserves_once) ... ok
+test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing (integration.tests.test_races.RaceTests.test_mr_07_a_manager_who_loses_the_workshop_while_they_wait_gets_nothing) ... ok
+Ran 61 tests in 18.449s
+OK
+== directly, in an environment without Engineroom, SQLite
+Ran 48 tests in 6.570s
+OK (skipped=4)
+== the same, PostgreSQL 16.16
+Ran 48 tests in 16.295s
+OK (skipped=1)
+== Makerroom without packages, SQLite, then PostgreSQL
+Ran 39 tests in 0.749s
+OK (skipped=8)
+Ran 39 tests in 3.114s
+OK
+== measure.py, SQLite
+1 slots, Backroom's page 7, website's page 11
+1 slots, only the data 1
+10 slots, Backroom's page 7, website's page 11
+10 slots, only the data 1
+50 slots, Backroom's page 7, website's page 11
+50 slots, only the data 1
+integration.direct_way, sqlite
+Backroom  success         19 queries   8 savepoints  1 validations  1 service calls
+Backroom  replay          12 queries   2 savepoints  1 validations  1 service calls
+Backroom  too_long         9 queries   2 savepoints  1 validations  0 service calls
+Backroom  not_qualified   16 queries   5 savepoints  1 validations  1 service calls
+Backroom  occupied        15 queries   5 savepoints  1 validations  1 service calls
+website   success         16 queries   6 savepoints  1 validations  1 service calls
+website   replay           8 queries   0 savepoints  1 validations  1 service calls
+website   too_long        12 queries   0 savepoints  1 validations  0 service calls
+website   not_qualified   18 queries   3 savepoints  1 validations  1 service calls
+website   occupied        16 queries   3 savepoints  1 validations  1 service calls
+== measure.py, SQLite
+1 slots, Backroom's page 7, website's page 11
+1 slots, only the data 2
+10 slots, Backroom's page 7, website's page 11
+10 slots, only the data 2
+50 slots, Backroom's page 7, website's page 11
+50 slots, only the data 2
+integration.engineroom_way, sqlite
+Backroom  success         22 queries   8 savepoints  2 validations  1 service calls
+Backroom  replay          15 queries   2 savepoints  2 validations  1 service calls
+Backroom  too_long         9 queries   2 savepoints  1 validations  0 service calls
+Backroom  not_qualified   19 queries   5 savepoints  2 validations  1 service calls
+Backroom  occupied        18 queries   5 savepoints  2 validations  1 service calls
+website   success         18 queries   6 savepoints  2 validations  1 service calls
+website   replay          10 queries   0 savepoints  2 validations  1 service calls
+website   too_long        12 queries   0 savepoints  1 validations  0 service calls
+website   not_qualified   20 queries   3 savepoints  2 validations  1 service calls
+website   occupied        18 queries   3 savepoints  2 validations  1 service calls
+== node walkthrough.js through Engineroom, with PostgreSQL, at 26784a9, which differs only in tests and documents
+1. A visitor sees the openings, no names, and no form.
+2. The manager opens the form in Backroom. It has this slot: Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00
+3. ben opens the page of the website and chooses the same slot.
+4. Both press Reserve, at once. The website got it: 422 in Backroom, 302 on the website.
+5. The other one is told that it's taken, and their note is still there.
+6. They choose the other slot in the same form, and get it.
+7. The manager cancels ada's. ben's list shows the slot as open by itself, and what ben is typing stays.
+8. No script errors and no server errors. Chromium 159.0.8154.112.
+exit 0
+== node walkthrough.js website-first, the same
+1. A visitor sees the openings, no names, and no form.
+2. The manager opens the form in Backroom. It has this slot: Laser cutter, North Workshop: 03 June 2030, 10:00 to 12:00
+3. ben opens the page of the website and chooses the same slot.
+4. Both press Reserve, the website first. The website got it: 422 in Backroom, 302 on the website.
+5. The other one is told that it's taken, and their note is still there.
+6. They choose the other slot in the same form, and get it.
+7. The manager cancels ada's. ben's list shows the slot as open by itself, and what ben is typing stays.
+8. No script errors and no server errors. Chromium 159.0.8154.112.
+exit 0

@@ -11,6 +11,7 @@ command, the output and what it doesn't show. Nothing follows from two rows abou
 | MK-1 | Makerroom with Django 5.2.20, Python 3.12 and PostgreSQL 16, without any of the four packages | Works: [output](evidence/MK-1.txt) |
 | MK-2 | As MK-1, after a change to what a manager without the workshop can do | Works: [output](evidence/MK-2.txt) |
 | RC-4 | Makerroom with Frontroom `2dd068b`, Backroom 0.1.0b9, Wagtail 8.1.1, Django 5.2.20, Python 3.12 and PostgreSQL 16 | Works, also when both want one slot at the same moment: [output](evidence/RC-4.txt) |
+| RC-5 | As RC-4, with Engineroom `17d2411` between the pages and the service | Works the same: [output](evidence/RC-5.txt). [Whether it pays](../examples/makerroom-integrated/COMPARISON.md) is another question |
 
 ## Status of a row
 
@@ -39,6 +40,7 @@ packages, prints where they were imported from, makes a site with Frontroom's ow
 [follows one record and one form through both](probes/frontroom_backroom/test_crossing.py): staff publish a tool in
 Backroom, a visitor sees it on a Wagtail page and asks for it, and staff see that in Backroom.
 
-RC-4 needs PostgreSQL. [Its README](../examples/makerroom-integrated/README.md#with-postgresql) has every step.
+RC-4 needs PostgreSQL. [Its README](../examples/makerroom-integrated/README.md#with-postgresql) has every step,
+and [those for RC-5](../examples/makerroom-integrated/README.md#through-engineroom).
 
 To add a row, run it from a commit, save the output in `evidence/`, and say in `limitations` what it doesn't show.

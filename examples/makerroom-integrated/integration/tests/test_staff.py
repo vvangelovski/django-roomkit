@@ -2,11 +2,13 @@
 
 import datetime
 import uuid
+from unittest import mock
 
 from django.contrib import admin
 from django.test import TestCase
 from django.urls import reverse
 
+from bookings import services
 from bookings.models import Qualification, Reservation, SlotClaim, Submission
 
 from .base import RESERVE_FORM, Integrated, fields
@@ -150,6 +152,33 @@ class StaffTests(Integrated, TestCase):
         self.assertNotContains(response, "Laser cutter")
         self.assertNoWord(response, "ada")
         self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_mr_07_with_another_workshop_the_old_reservation_is_still_out_of_reach(self):
+        form = self.open_staff(self.staff)
+        sent = self.staff_sends(self.staff, form, note="Glue")
+        self.staff.get(sent["Location"])  # Takes the message away.
+        self.north_manager.managed_workshops.set([self.south.machine.workshop])
+        for opened_from in (self.north, self.south):
+            with self.subTest(opened_from.machine.name):
+                response = self.staff.post(
+                    self.reserve_address(opened_from), {**form, "member": self.ada.pk, "note": "Glue"}, follow=True,
+                )
+                self.assertNotContains(response, "Laser cutter", status_code=response.status_code)
+                self.assertNoWord(response, "ada")
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_mr_05_a_retry_after_the_slot_began_is_refused_by_the_form(self):
+        """Nothing is stored twice, but they don't get their confirmation. The service would give it."""
+        form = self.open_staff(self.staff)
+        self.staff_sends(self.staff, form)
+        with mock.patch("bookings.clock.now", return_value=self.north.starts_at):
+            response = self.staff_sends(self.staff, form, self.spare)
+            self.assertRefused(response, "Select a valid choice")
+            again = services.reserve(
+                actor=self.north_manager, member=self.ada, slot_id=self.north.pk,
+                submission_id=uuid.UUID(form["submission_id"]),
+            )
+        self.assertEqual(again, Reservation.objects.get())
 
     def test_there_is_no_way_around_the_service(self):
         self.staff_sends(self.staff, self.open_staff(self.staff))
