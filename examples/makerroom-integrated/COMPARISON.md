@@ -147,6 +147,16 @@ Let the outcome of a conflict carry the exception that the service raised, for t
 success. The example that needs it is `ConflictTests` in [test_engineroom.py](integration/tests/test_engineroom.py). Nothing was
 sent there.
 
+It's still open at `f604b74`, whose package is the same as that of `17d2411`. There, Engineroom's own discovery example has the
+same gap: its catalog says which of two conflicts an operation has, and its report says that an operation with both would need more. In Makerroom the cost is one line:
+`engineroom_way.py` has to know by itself that a conflict means a slot that's taken.
+
+## The same steps, both ways
+
+[observe.py](integration/tests/observe.py) goes through 30 steps on both pages, mostly ones that end in a refusal, and writes down the answer, the words, what's still
+in the form, and what's stored. [A script](../../compatibility/README.md#engineroom-by-hand) does that directly and through Engineroom, and compares. On
+28 December 2026 there was no difference, with `17d2411` and with `f604b74`. That doesn't change the advice.
+
 ## Not shown
 
 - Time. Queries were counted, and nothing was timed.

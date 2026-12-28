@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import io
 import json
@@ -55,6 +56,23 @@ def write_text(path: Path, text: str) -> None:
     temporary = path.with_name(f".{path.name}.new")
     temporary.write_text(text, encoding="utf-8", newline="\n")
     temporary.replace(path)
+
+
+def remove(folder: Path, *names: str) -> None:
+    """Takes away older results first, so that nobody reads them as those of a command that then failed."""
+    for name in names:
+        (folder / name).unlink(missing_ok=True)
+
+
+def write_rehearsal(folder: Path, task: dict, wrong: dict[str, list[str]]) -> None:
+    """How the evaluator did with submissions made by hand. The health report shows it, and never as a result of a skill."""
+    changed = git("status", "--porcelain", "--untracked-files=no", "--", "evaluations").decode().strip()
+    write_json(folder / "rehearsal.json", {
+        "schema": SCHEMA, "synthetic": True, "task": task["id"], "revision": task["revision"],
+        "date": datetime.datetime.now(datetime.UTC).date().isoformat(),
+        "roomkit": git("rev-parse", "HEAD").decode().strip() + (", with changes" if changed else ""),
+        "submissions": [{"name": name, "as_expected": not problems} for name, problems in wrong.items()],
+    })
 
 
 def files_in(folder: Path) -> dict[str, Path]:

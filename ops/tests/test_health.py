@@ -33,6 +33,23 @@ class HealthCommandTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual((self.out / name).read_text(), (ROOT / "golden/mixed" / name).read_text())
 
+    def test_with_a_downstream_report_it_matches_the_golden_one_too(self):
+        self.assertEqual(self.run_command("--fixture", str(ROOT / "fixtures/mixed"),
+                                          "--downstream", str(ROOT / "golden/downstream/downstream.json")), 0)
+        for name in ("report.json", "report.md"):
+            with self.subTest(name):
+                self.assertEqual((self.out / name).read_text(), (ROOT / "golden/with-downstream" / name).read_text())
+
+    def test_invalid_input_leaves_no_older_report(self):
+        damaged = self.out / "damaged.json"
+        damaged.write_text("{}")
+        for args in (["--fixture", "/nowhere"], ["--fixture", str(ROOT / "fixtures/mixed"), "--downstream", str(damaged)]):
+            with self.subTest(args):
+                for name in ("report.json", "report.md"):
+                    (self.out / name).write_text("passed, long ago")
+                self.assertEqual(self.run_command(*args), 2)
+                self.assertEqual([path.name for path in self.out.glob("report.*")], [])
+
     def test_incomplete_collection_exits_1_and_still_writes(self):
         self.assertEqual(self.run_command("--fixture", str(ROOT / "fixtures/partial")), 1)
         report = json.loads((self.out / "report.json").read_text())

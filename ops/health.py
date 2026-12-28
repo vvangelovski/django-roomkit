@@ -22,6 +22,7 @@ from ops.collect import collect
 from ops.downstream import DownstreamError, load_findings
 from ops.evidence import EvidenceError, load_evidence
 from ops.inventory import InventoryError, load_inventory
+from ops.studies import StudiesError, compatibility_history, load_studies, moved, open_questions
 
 ROOT = Path(__file__).parent
 
@@ -36,11 +37,14 @@ def main(argv: list[str] | None = None) -> int:
     options = parser.parse_args(argv)
 
     try:
+        # First, so that input that can't be read doesn't leave an older report that looks like the answer.
+        reporting.remove(options.out)
         if options.fixture:
             source, observed_at = _fixture(options.fixture)
             projects = load_inventory(options.fixture / "inventory.toml")
             table = options.fixture / "evidence.toml"
             evidence = load_evidence(table) if table.exists() else []
+            studies = load_studies(options.fixture / "evaluations")
         else:
             token = os.environ.get("GITHUB_TOKEN") or None
             # Without a token GitHub allows 60 requests an hour.
@@ -48,14 +52,18 @@ def main(argv: list[str] | None = None) -> int:
             observed_at = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
             projects = load_inventory(ROOT / "inventory.toml")
             evidence = load_evidence(ROOT.parent / "compatibility/evidence.toml")
-        options.out.mkdir(parents=True, exist_ok=True)
-        reporting.remove(options.out)
+            studies = load_studies(ROOT.parent / "evaluations")
         findings = load_findings(options.downstream) if options.downstream else None
         report = collect(projects, source, observed_at, evidence)
+        heads = {item["identity"]["slug"]: item["identity"]["head_sha"] for item in report["repositories"]}
+        for finding in (findings or {}).get("findings", []):
+            finding["moved_since"] = moved(finding, heads)
         if findings:
             report["downstream"] = findings
+        report |= {"compatibility_rows": compatibility_history(evidence, heads), "studies": studies}
+        report["open_questions"] = open_questions(report)
         reporting.write(report, options.out)
-    except (InventoryError, EvidenceError, DownstreamError, transport.FixtureError, OSError) as error:
+    except (InventoryError, EvidenceError, DownstreamError, StudiesError, transport.FixtureError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 
@@ -65,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
               f"{_printable(attention['action'])}")
     for finding in report.get("downstream", {}).get("findings", []):
         print(f"downstream {_printable(finding['channel'])}: {_printable(finding['status'])}")
+    for study in report["studies"]:
+        print(f"evaluation {_printable(study['id'])}: {study['pairs_reviewed']} real pairs reviewed")
     print(f"Wrote {options.out / 'report.json'} and {options.out / 'report.md'}")
     if not report["complete"]:
         print("Some evidence couldn't be read. The report lists the gaps.", file=sys.stderr)

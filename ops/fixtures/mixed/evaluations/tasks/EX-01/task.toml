@@ -1,0 +1,5 @@
+id = "EX-01"
+revision = 1
+
+[skill]
+name = "example-skill"

@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evaluations.common import EvaluationError, read_json, write_json
-from evaluations.compare import compare, to_markdown
+from evaluations.common import EvaluationError, load_task, read_json, write_json
+from evaluations.compare import GROUPS, by_criterion, by_group, compare, conclude, interval, to_markdown
 from evaluations.tests.test_score import EXAMPLE
 
 
@@ -157,3 +157,45 @@ class CompareTests(unittest.TestCase):
                 data["critical"]["double_booking"]["found"] = False
 
         self.assertIn("more critical findings", self.live(8, 8, run=[worse])["conclusion"])
+
+
+class GroupTests(unittest.TestCase):
+    def test_each_criterion_of_the_task_is_in_one_group(self):
+        members = [key for group in GROUPS["RK-01"].values() for key in group]
+        self.assertEqual(sorted(members), sorted(item["id"] for item in load_task("RK-01")["criteria"]))
+
+    def pair(self, control=(), treatment=(), unknown=()):
+        """The criteria that failed in each run, and those that nobody could verify with the skill."""
+        def score(failed, unverified):
+            criteria = {item["id"]: {"title": item["title"], "result": "fail" if item["id"] in failed else
+                                     "unverified" if item["id"] in unverified else "pass"} for item in load_task("RK-01")["criteria"]}
+            return {"criteria": criteria}
+        return {"task": "RK-01", "runs": [
+            {"condition": "control", "replaced_by": None, "score": score(control, ())},
+            {"condition": "treatment", "replaced_by": None, "score": score(treatment, unknown)}]}
+
+    def test_following_the_advice_isnt_a_better_application(self):
+        groups = by_group([self.pair(control={"one_service", "losing_well"}) for _ in range(5)])
+        self.assertEqual(groups["advice"]["better"], {"with": 5, "without": 0, "tie": 0, "undetermined": 0})
+        self.assertEqual(groups["advice"]["sign_test"], 0.0625)
+        self.assertEqual(groups["application"]["better"]["tie"], 5)
+        self.assertIsNone(groups["application"]["sign_test"])
+
+    def test_points_for_advice_alone_name_no_winner(self):
+        better = {"with": 6, "without": 0, "tie": 0, "undetermined": 0}
+        summary = {"pairs": 6, "better": better, "sign_test": 0.03, "runs_with_critical_findings": {"control": 0, "treatment": 0},
+                   "groups": {"application": {"better": better}}}
+        self.assertIn("More criteria held with", conclude("live", summary))
+        summary["groups"]["application"] = {"better": better | {"with": 0, "tie": 6}}
+        self.assertIn("No winner", conclude("live", summary))
+
+    def test_raw_counts_keep_what_nobody_verified(self):
+        found = by_criterion([self.pair(control={"race"}), self.pair(treatment={"race"}), self.pair(unknown={"race"}),
+                              self.pair(control={"race"}, treatment={"race"}), self.pair()])["race"]
+        self.assertEqual(found, {"title": "Race", "with_only": 1, "without_only": 1, "both": 1, "neither": 1, "unknown": 1})
+        self.assertEqual(by_group([self.pair(unknown={"race"})])["application"]["better"]["undetermined"], 1)
+
+    def test_five_that_agree_still_leave_half_open(self):
+        self.assertEqual(interval(5, 5), [0.478, 1.0])
+        self.assertEqual(interval(0, 5), [0.0, 0.522])
+        self.assertEqual(interval(3, 5), [0.147, 0.947])

@@ -51,7 +51,7 @@ def compatibility(slug: str, heads: dict[str, str | None], evidence: list[dict])
         revisions = verified[-1]["revisions"]
         result |= {
             "evidence": verified[-1]["id"], "last_verified_sha": revisions[slug],
-            "moved_since": sorted(name for name, sha in revisions.items() if heads.get(name) != sha),
+            "moved_since": sorted(name for name, sha in revisions.items() if heads.get(name) not in (None, sha)),
         }
     return result
 

@@ -34,6 +34,10 @@ optional. Don't ask for it unless the limit of requests was reached, and never p
    | `verification.supplementary[]` | Did anything else fail? It's kept apart on purpose |
    | `pull_requests.items[].checks` | What do the pull requests prove, about themselves? |
    | `compatibility` | Was this very commit tried together with the others? |
+   | `downstream`, if it's there | Which versions were tried, when, with which database? Was a recovery verified, and did a branch move since? |
+   | `compatibility_rows[].current` | Is this about today's commits, or history? |
+   | `studies` | How many *real* pairs were reviewed? A rehearsal is synthetic and says nothing about a skill |
+   | `open_questions` | What must not be claimed? |
 
 3. **Take the first repository.** They're sorted by severity. Open the evidence that it links to, if you can, and see that
    it says the same.

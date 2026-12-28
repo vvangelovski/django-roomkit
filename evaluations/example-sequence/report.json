@@ -32,6 +32,7 @@
       "own_failed": [],
       "repaired": [],
       "unknown": [],
+      "superseded": [],
       "checks": {
         "all": 49,
         "passed": 49
@@ -88,6 +89,7 @@
       "own_failed": [],
       "repaired": [],
       "unknown": [],
+      "superseded": [],
       "checks": {
         "all": 63,
         "passed": 62

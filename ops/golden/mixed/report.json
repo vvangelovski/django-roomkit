@@ -168,8 +168,8 @@
       "skills": [],
       "gaps": [],
       "compatibility": {
-        "status": "unverified",
-        "evidence": null,
+        "status": "integration-verified",
+        "evidence": "EX-1",
         "last_verified_sha": null,
         "moved_since": []
       },
@@ -414,8 +414,8 @@
       ],
       "gaps": [],
       "compatibility": {
-        "status": "unverified",
-        "evidence": null,
+        "status": "integration-verified",
+        "evidence": "EX-1",
         "last_verified_sha": null,
         "moved_since": []
       },
@@ -425,5 +425,66 @@
         "url": null
       }
     }
+  ],
+  "compatibility_rows": [
+    {
+      "id": "EX-1",
+      "date": "2026-01-10",
+      "status": "integration-verified",
+      "summary": "A made-up pair at the commits that are today's heads.",
+      "database": "PostgreSQL 16",
+      "roomkit_commit": "3333333333333333333333333333333333333333",
+      "revisions": {
+        "example/healthy": "2222222222222222222222222222222222222222",
+        "example/renamed-branch": "1111111111111111111111111111111111111111"
+      },
+      "current": true
+    },
+    {
+      "id": "EX-2",
+      "date": "2026-01-09",
+      "status": "blocked",
+      "summary": "A made-up pair that didn't work, before one of them changed.",
+      "database": "PostgreSQL 16",
+      "roomkit_commit": "3333333333333333333333333333333333333333",
+      "revisions": {
+        "example/healthy": "4444444444444444444444444444444444444444"
+      },
+      "current": false
+    }
+  ],
+  "studies": [
+    {
+      "id": "EX-01",
+      "revision": 1,
+      "skill": "example-skill",
+      "pairs": 0,
+      "pairs_valid": 0,
+      "pairs_reviewed": 0,
+      "pairs_of_other_revisions": 0,
+      "rehearsal": {
+        "date": "2026-01-10",
+        "revision": 1,
+        "roomkit": "3333333333333333333333333333333333333333",
+        "submissions": 2,
+        "as_expected": 2,
+        "current": true
+      }
+    },
+    {
+      "id": "EX-02",
+      "revision": 2,
+      "skill": null,
+      "pairs": 0,
+      "pairs_valid": 0,
+      "pairs_reviewed": 0,
+      "pairs_of_other_revisions": 0,
+      "rehearsal": null
+    }
+  ],
+  "open_questions": [
+    "Whether today's packages work together. No downstream report was given to this one.",
+    "Whether example-skill helps. EX-01, revision 1 has 0 of 5 valid pairs with an independent review.",
+    "Whether the evaluator of EX-02, revision 2 works. No rehearsal is on record."
   ]
 }

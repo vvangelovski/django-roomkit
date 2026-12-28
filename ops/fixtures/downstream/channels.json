@@ -1,7 +1,7 @@
 {
-  "about": "Real results of the probes, shortened, from 28 December 2026. Only the heads are made up: Frontroom's is an older commit, so that something is broken.",
+  "about": "Real results of the probes, shortened, from 28 December 2026. Only the heads are made up: Frontroom's is an older commit, so that something is broken. Frontroom's answer is from before its first release on the same day.",
   "observed_at": "2026-12-28T12:00:00Z",
-  "frontroom": {"error": "frontroom isn't published on PyPI, and its main branch isn't a release"},
+  "frontroom": {"missing": "frontroom isn't published on PyPI, and its main branch isn't a release"},
   "django-backroom": {"value": "0.1.0b9"},
   "vvangelovski/frontroom": {"value": "61cc56bd7749c6f88cb00b47a963381d4764d732"},
   "vvangelovski/django-backroom": {"value": "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"}

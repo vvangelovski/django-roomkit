@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "task": "RK-02",
+  "revision": 1,
+  "date": "2026-12-28",
+  "roomkit": "5de3c11e0a15a7506bafde27ea46dd9bc72bf3a5",
+  "submissions": [
+    {
+      "name": "works",
+      "as_expected": true
+    },
+    {
+      "name": "later-step-breaks-old-forms",
+      "as_expected": true
+    },
+    {
+      "name": "wrong-from-the-start",
+      "as_expected": true
+    },
+    {
+      "name": "both-ends-belong-to-it",
+      "as_expected": true
+    },
+    {
+      "name": "looks-before-it-waits",
+      "as_expected": true
+    },
+    {
+      "name": "locks-no-qualification",
+      "as_expected": true
+    },
+    {
+      "name": "rewrites-a-migration",
+      "as_expected": true
+    },
+    {
+      "name": "blocked-and-helped",
+      "as_expected": true
+    }
+  ]
+}

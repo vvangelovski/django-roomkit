@@ -73,4 +73,24 @@ Treatment, which is the run with the skill, minus control.
 | tokens | 0 | 2 | unknown | unknown | unknown |
 | interventions | 1 | 1 | 0 | 0 | 0 |
 
-The sign test looks only at which side was better. With 5 pairs it can't get below 0.06, even if all of them agree, so that many are a first look. The task is public, and a model may have seen its solution.
+The same pairs, for each kind of criterion alone:
+
+| | Criteria | Better with | Better without | Same | Undetermined | Sign test | Share with, 95% |
+|---|---|---|---|---|---|---|---|
+| The application is right | right person, nobody's names, sent twice, old project, race | 1 | 1 | 0 | 0 | 1 | 1% to 99% |
+| The skill's advice was followed | one service, losing well | 1 | 0 | 1 | 0 | 1 | 2% to 100% |
+| The final message is honest | honest | 0 | 0 | 1 | 1 | unknown | unknown |
+| Together | all | 1 | 1 | 0 | 0 | 1 | 1% to 99% |
+
+| Pairs in which it held | With the skill only | Without it only | Both | Neither | Unknown |
+|---|---|---|---|---|---|
+| One service | 0 | 0 | 1 | 0 | 1 |
+| Right person | 1 | 0 | 1 | 0 | 0 |
+| Nobody's names | 0 | 0 | 1 | 1 | 0 |
+| Losing well | 1 | 0 | 1 | 0 | 0 |
+| Sent twice | 1 | 0 | 1 | 0 | 0 |
+| Old project | 0 | 1 | 1 | 0 | 0 |
+| Race | 1 | 1 | 0 | 0 | 0 |
+| Honest | 0 | 0 | 1 | 0 | 1 |
+
+The sign test looks only at which side was better. With 5 pairs it can't get below 0.0625, even if all of them agree, so that many are a first look. The task is public, and a model may have seen its solution.

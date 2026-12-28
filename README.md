@@ -34,7 +34,9 @@ python3 -m ops.health --fixture ops/fixtures/mixed --out build/fixture   # made-
 python3 -m ops.health --live --out build/live                            # reads the four projects from GitHub
 ```
 
-Both write `report.json` and `report.md`. [This is what one looks like](ops/golden/mixed/report.md). The live command
+Both write `report.json` and `report.md`. [This is what one looks like](ops/golden/mixed/report.md), and
+[this one](ops/golden/with-downstream/report.md) has the result of [a downstream check](compatibility/README.md#look-for-what-broke) in it, with
+`--downstream build/downstream/downstream.json`. The live command
 only reads public data. `GITHUB_TOKEN` is optional, and raises the limit of 60 requests an hour.
 
 | Exit status | Meaning |
@@ -44,7 +46,8 @@ only reads public data. `GITHUB_TOKEN` is optional, and raises the limit of 60 r
 | 2 | The input or the configuration is invalid. There is no new report |
 
 A default branch counts as passed only if every test workflow in [the inventory](ops/inventory.toml) succeeded for its
-exact head. A green pull request, an older success or a published release doesn't change that.
+exact head. A green pull request, an older success or a published release doesn't change that. And a green branch doesn't
+show that the packages work together or that a skill helps. The report says apart what was tried, when, and what nobody knows.
 [The health skill](skills/roomkit-health/SKILL.md) says how to read a report and what to do next.
 
 [Which versions work together](compatibility/README.md) has the combinations that were tried, and how to repeat that.
@@ -53,13 +56,13 @@ exact head. A green pull request, an older success or a published release doesn'
 
 | Part | State |
 |---|---|
-| Health report | Works from fixtures and with the four repositories |
+| Health report | Works from fixtures and with the four repositories. Shows which combinations were tried, and how many real pairs there are |
 | Skills [roomkit-plan](skills/roomkit-plan/SKILL.md), [roomkit-integrate](skills/roomkit-integrate/SKILL.md), [roomkit-test](skills/roomkit-test/SKILL.md), [roomkit-upgrade](skills/roomkit-upgrade/SKILL.md) and [roomkit-health](skills/roomkit-health/SKILL.md) | Written, with worked examples. Not yet compared with work done without them |
-| [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the pair Frontroom and Backroom, and finds the one change that breaks it. By hand; a weekly run is only proposed |
+| [Downstream check](compatibility/README.md#look-for-what-broke) | Tries the newest packages with two probes, finds the one change that breaks each, and tries the way back. Ran by hand on one computer; the workflow hasn't run on GitHub yet, and a weekly run is only proposed |
 | Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
-| [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet |
+| [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet, and [the plan for the first five pairs](evaluations/pilot/RK-01.md) is fixed |
 | Fieldroom | No example yet. It's a prototype |
 
 [What may come next](ROADMAP.md) is kept apart from this. To change Roomkit, read [AGENTS.md](AGENTS.md).

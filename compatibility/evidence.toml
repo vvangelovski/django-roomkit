@@ -156,3 +156,75 @@ command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.
 evidence = "compatibility/evidence/WG-1.txt"
 limitations = "None of the four packages is in it. A site with only Wagtail and four pages, no browser and no traffic during the change. Other versions have other migrations."
 revisions = {}
+
+[[rows]]
+id = "RC-7"
+roomkit_commit = "c13c6843296aab053cc894e71339daad1bea27fc"
+status = "integration-verified"
+date = 2026-12-28
+summary = "The first release of Frontroom with the release of Backroom that it asks for, on Django 6.1: a new site with one form, and Makerroom with its race."
+scenarios = ["MR-01", "MR-02", "MR-03", "MR-04", "MR-05", "MR-06", "MR-07", "MR-08"]
+python = "3.12.3"
+django = "6.1.4"
+database = "PostgreSQL 16.16, and SQLite 3.45.1 for the new site"
+packages = { django-backroom = "0.1.0b10 from PyPI", frontroom = "0.1.0b1 from PyPI", wagtail = "8.1.1", psycopg = "3.3.11" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 -m ops.downstream --baseline RC-4 --try frontroom=0.1.0b1 --try backroom=0.1.0b10 --try django=6.1.4 --out build/downstream"
+evidence = "compatibility/evidence/RC-7.txt"
+limitations = "Django's test client only: no browser, no phone and no screen reader. The commits are those of the tags v0.1.0b1 and v0.1.0b10, and the packages from PyPI weren't compared with them. Makerroom's own requirements still name the older pair."
+[rows.revisions]
+"vvangelovski/frontroom" = "5cc3a9f68a225be61ab2c46c15ad76ede97a137b"
+"vvangelovski/django-backroom" = "af05a021be8d2af33f5b9def0a4ab6910dbf43d0"
+
+[[rows]]
+id = "RC-8"
+roomkit_commit = "c13c6843296aab053cc894e71339daad1bea27fc"
+status = "integration-verified"
+date = 2026-12-28
+summary = "Makerroom directly and through a newer Engineroom, in one environment: all tests pass both ways, and 30 steps on both pages leave the same words, forms and rows."
+scenarios = ["MR-01", "MR-02", "MR-03", "MR-04", "MR-05", "MR-06", "MR-07", "MR-08"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b9 from PyPI", frontroom = "0.1.0a1 from GitHub", engineroom = "0.1.0.dev0 from GitHub", wagtail = "8.1.1", psycopg = "3.3.11" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/two_ways/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7"
+evidence = "compatibility/evidence/RC-8.txt"
+limitations = "Django's test client only: no browser, no phone and no screen reader. Only reserving goes through Engineroom, and only pages call it. The 30 steps come one after the other; the races are among the tests. Backroom's commit is that of the tag v0.1.0b9, and the package from PyPI wasn't compared with it."
+[rows.revisions]
+"vvangelovski/frontroom" = "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+"vvangelovski/engineroom" = "f604b74f0ecdec915f654afaa2890685956f2ae7"
+
+[[rows]]
+id = "RC-9"
+roomkit_commit = "c13c6843296aab053cc894e71339daad1bea27fc"
+status = "blocked"
+date = 2026-12-28
+summary = "As RC-6, with Backroom from its commit, and each step of the diagnosis tried: only the change of Frontroom breaks Makerroom, and with only Frontroom going back both probes work again."
+scenarios = ["MR-01", "MR-02", "MR-05", "MR-06", "MR-08"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b9 from GitHub", frontroom = "0.1.0a1 from GitHub", wagtail = "8.1.1", psycopg = "3.3.11" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 -m ops.downstream --baseline RC-4 --try frontroom=61cc56bd7749c6f88cb00b47a963381d4764d732 --try backroom=d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7 --out build/downstream"
+evidence = "compatibility/evidence/RC-9.txt"
+limitations = "Django's test client only: no browser, no phone and no screen reader. One of the failing tests is a race, and fails only if the website loses it. The recovery was tried once with each probe, and with no database that was in use before."
+[rows.revisions]
+"vvangelovski/frontroom" = "61cc56bd7749c6f88cb00b47a963381d4764d732"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+
+[[rows]]
+id = "EN-1"
+roomkit_commit = "c13c6843296aab053cc894e71339daad1bea27fc"
+status = "example-verified"
+date = 2026-12-28
+summary = "Engineroom's own example of a client that finds out what it can do: an empty queue, a job assigned meanwhile, a mistake at one field, a third choice, and nobody else seeing the job."
+scenarios = ["compatibility/probes/engineroom_discovery/run.py"]
+python = "3.12.3"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { engineroom = "0.1.0.dev0 from GitHub", psycopg = "3.3.11" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres python3.12 compatibility/probes/engineroom_discovery/run.py --engineroom f604b74f0ecdec915f654afaa2890685956f2ae7"
+evidence = "compatibility/evidence/EN-1.txt"
+limitations = "It's Engineroom's example and not Makerroom. Only its commands were used, with a name instead of signing in, and client and server in one process: no network, no app. Whether somebody could ask for a job by its number was left to Engineroom's own tests. The format of the messages is an experiment there."
+[rows.revisions]
+"vvangelovski/engineroom" = "f604b74f0ecdec915f654afaa2890685956f2ae7"

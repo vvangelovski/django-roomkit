@@ -14,7 +14,7 @@ say that names can still change.
 | | Commit | Python | Django | To install |
 |---|---|---|---|---|
 | Backroom | `d3ed156`, which is 0.1.0b9 | 3.8 or newer | 2.2 to 6.1 | PyPI, as a beta |
-| Frontroom | `4f14425` | 3.12 or newer | 5.2 or newer, with Wagtail 8.1 or newer | From GitHub. Not on PyPI |
+| Frontroom | `4f14425` | 3.12 or newer | 5.2 or newer, with Wagtail 8.1 or newer | This commit from GitHub. 0.1.0b1, which is newer, from PyPI |
 | Engineroom | `2f795cf` | 3.12 or newer | 5.2 or newer | From GitHub. A prototype, not on PyPI |
 | Fieldroom | `a256670` | | | Nothing to install |
 
