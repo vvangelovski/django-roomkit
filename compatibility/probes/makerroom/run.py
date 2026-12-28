@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from stages import Stages, add_options, requirements  # noqa: E402
+from stages import Stages, add_options, pins, requirements  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 
@@ -28,19 +28,16 @@ def main():
     add_options(parser, "pinned", "pinned")
     parser.add_argument("--loose", action="store_true", help="let pip choose everything that isn't named")
     options = parser.parse_args()
-    pins = {}
-    for line in (EXAMPLES / "makerroom-integrated/requirements.txt").read_text().splitlines():
-        if line and not line.startswith("#"):
-            pins[re.match(r"[\w.-]+", line)[0]] = line
+    pinned = pins(EXAMPLES / "makerroom-integrated/requirements.txt")
     for name in ("django", "wagtail"):
         if getattr(options, name) == "pinned":
-            setattr(options, name, re.search(r"==(.+)", pins[{"django": "Django"}.get(name, name)])[1])
+            setattr(options, name, re.search(r"==(.+)", pinned[{"django": "Django"}.get(name, name)])[1])
     try:
         wanted = requirements(options)
     except ValueError as error:
         parser.error(str(error))
     # Loose, only what the project needs by itself is asked for.
-    base = {name: line for name, line in pins.items() if not options.loose or name in ("psycopg", "psycopg-binary")}
+    base = {name: line for name, line in pinned.items() if not options.loose or name in ("psycopg", "psycopg-binary")}
 
     with tempfile.TemporaryDirectory(prefix="roomkit-probe-") as folder:
         work = Path(folder)
@@ -51,10 +48,8 @@ def main():
         (work / "requirements.txt").write_text("\n".join({**base, **wanted}.values()) + "\n")
         venv.create(work / "env", with_pip=True)
         python, project = work / "env/bin/python", work / "makerroom-integrated"
-        stages.step("install", "install", python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
-                    "-r", work / "requirements.txt")
+        stages.install(python, "-r", work / "requirements.txt")
         stages.installed(python)
-        stages.step("resolved packages", "setup", python, "-m", "pip", "freeze")
         stages.database(python)
         stages.step("system check", "setup", python, "manage.py", "check", cwd=project)
         stages.tests("tests", python, cwd=project)

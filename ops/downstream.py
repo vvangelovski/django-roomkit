@@ -51,6 +51,22 @@ PROBES = {
     },
 }
 
+# Only ops.preview runs these, and only if it's asked to.
+OPTIONAL = {
+    "two_ways": {
+        "shows": "Makerroom directly and through Engineroom: all its tests both ways, and 30 steps that have to leave the same words and rows. "
+                 "PostgreSQL",
+        "needs": PROBES["makerroom"]["needs"],
+        "tests": ["test_mr_02_backroom_and_the_website_race_for_one_slot", "test_what_happens", "test_who_gets_nowhere"],
+    },
+    "fieldroom_snapshot": {
+        "shows": "Fieldroom's Django package by itself: what it offers, and one person's own records. It only reads. No app, SQLite",
+        "takes": ["django"],
+        "tests": ["test_the_configuration_names_what_was_declared", "test_a_snapshot_has_only_ones_own_records_and_the_declared_fields",
+                  "test_nobody_else_gets_in"],
+    },
+}
+
 WORKS, RESOLUTION, PACKAGING, SETUP = "works", "resolution failed", "packaging failed", "setup failed"
 BEHAVIOR, TIMED_OUT, UNAVAILABLE, NO_EVIDENCE = "behavior differs", "timed out", "unavailable", "no evidence"
 INFRASTRUCTURE, OTHER_VERSION = "infrastructure failed", "unexpected version"
@@ -69,7 +85,7 @@ INSTALL_ERRORS = (
     (PACKAGING, r"metadata-generation-failed|Failed (?:to build|building)|does not appear to be a Python project"
                 r"|subprocess-exited-with-error|inconsistent (?:name|version)"),
 )
-NO_DATABASE = r"connection to server (?:at|on) .* failed|No space left on device"
+NO_DATABASE = r"connection to server (?:at|on) .* failed|No space left on device|database \"test_\w+\" already exists"
 
 
 class DownstreamError(ValueError):
@@ -82,6 +98,16 @@ class NotAvailable(Exception):
 
 class Unreachable(NotAvailable):
     """Nobody could say whether there is, because the place to ask didn't answer."""
+
+
+def described(probe: str) -> dict:
+    return PROBES.get(probe) or OPTIONAL[probe]
+
+
+def takes(probe: str, packages: dict[str, str]) -> dict[str, str]:
+    """The packages that a probe installs."""
+    names = described(probe).get("takes", packages)
+    return {name: value for name, value in packages.items() if name in names}
 
 
 # What a probe's result means.
@@ -106,6 +132,8 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
         # With another version than the one that was asked for, a failure says nothing about that one.
         if result.get("installed") and (other := _other_source(result["installed"], wanted)):
             return _outcome(OTHER_VERSION, other)
+        if last["kind"] == "comparison":
+            return _outcome(BEHAVIOR, output.strip()[:300])
         if last["kind"] == "tests" and (tests := collected(last)):
             failed = sorted({test["name"] for test in tests if test["status"] in FAILED and test["name"].startswith("test_")})
             if failed:
@@ -118,7 +146,7 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
     if other := _other_source(result.get("installed") or {}, wanted):
         return _outcome(OTHER_VERSION, other)
     # What the test runner wrote down, and never what the output looks like: other lines can hide a test there, or look like one.
-    tests = collected(last)
+    tests = all_collected(result)
     if tests is None:
         return _outcome(NO_EVIDENCE, "The tests ended well, and left no usable list of what ran.")
     if any(test["status"] in FAILED for test in tests):
@@ -126,7 +154,8 @@ def classify(probe: str, result: dict | None, wanted: dict[str, str]) -> dict:
     if missing := [f"{name} ({ended})" for name, ended in required(probe, tests).items() if ended != "passed"]:
         return _outcome(NO_EVIDENCE, f"Nothing failed, but this didn't pass: {', '.join(missing)}.")
     count = {ended: sum(test["status"] == ended for test in tests) for ended in dict.fromkeys(test["status"] for test in tests)}
-    return _outcome(WORKS, f"Ran {last['collected']['ran']} tests: {', '.join(f'{number} {ended}' for ended, number in count.items())}.")
+    ran = sum(stage["collected"]["ran"] for stage in result["stages"] if stage["kind"] == "tests")
+    return _outcome(WORKS, f"Ran {ran} tests: {', '.join(f'{number} {ended}' for ended, number in count.items())}.")
 
 
 def collected(stage: dict) -> list[dict] | None:
@@ -139,9 +168,15 @@ def collected(stage: dict) -> list[dict] | None:
     return data["tests"]
 
 
+def all_collected(result: dict | None) -> list[dict] | None:
+    """The same for every time that the probe ran tests. If one of them left nothing, that isn't made up for by another."""
+    lists = [collected(stage) for stage in (result or {}).get("stages", []) if stage["kind"] == "tests"]
+    return None if not lists or None in lists else [test for tests in lists for test in tests]
+
+
 def required(probe: str, tests: list[dict]) -> dict[str, str]:
     """How the tests ended that a probe is about. One that was found twice, or skipped in part, has to have passed each time."""
-    ended = {name: sorted({test["status"] for test in tests if test["name"] == name}) for name in PROBES[probe]["tests"]}
+    ended = {name: sorted({test["status"] for test in tests if test["name"] == name}) for name in described(probe)["tests"]}
     return {name: " and ".join(statuses) or "didn't run" for name, statuses in ended.items()}
 
 
@@ -245,9 +280,9 @@ def own_revision() -> str:
 # Running and comparing.
 
 
-def command(probe: str, packages: dict[str, str]) -> list[str]:
-    parts = ["python3.12", f"compatibility/probes/{probe}/run.py"]
-    for name, value in packages.items():
+def command(probe: str, packages: dict[str, str], more: list[str] | None = None) -> list[str]:
+    parts = ["python3.12", f"compatibility/probes/{probe}/run.py", *(more or [])]
+    for name, value in takes(probe, packages).items():
         parts += [f"--{name}", value]
     return [*parts, "--loose"] if probe == "makerroom" and packages["backroom"] == "any" else parts
 
@@ -255,20 +290,25 @@ def command(probe: str, packages: dict[str, str]) -> list[str]:
 class Runner:
     """Runs a probe in an environment that's made for it and deleted afterwards."""
 
-    def __init__(self, timeout: float, python: str = sys.executable, output: Path | None = None) -> None:
-        self.timeout, self.python, self.output = timeout, python, output
+    def __init__(self, timeout: float, python: str = sys.executable, output: Path | None = None,
+                 more: dict[str, list[str]] | None = None) -> None:
+        self.timeout, self.python, self.output, self.more = timeout, python, output, more or {}
 
     def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict | None:
         print(f"Trying {probe} with {', '.join(f'{n} {v[:12]}' for n, v in packages.items())}{', once more' if again else ''}", flush=True)
         with tempfile.TemporaryDirectory(prefix="roomkit-downstream-") as folder:
             target = Path(folder) / "result.json"
-            parts = [self.python, *command(probe, packages)[1:], "--json", str(target), "--timeout", str(self.timeout)]
+            parts = [self.python, *command(probe, packages, self.more.get(probe))[1:], "--json", str(target), "--timeout", str(self.timeout)]
             subprocess.run(parts, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
             result = json.loads(target.read_text()) if target.exists() else None
         if self.output:
-            text = "".join(f"== {stage['name']}: {stage['status']}\n{stage['output'].rstrip()}\n" for stage in (result or {}).get("stages", []))
-            write_files(self.output, {f"{run_id(probe, packages, again)}.txt": text or "The probe left no result.\n"})
+            write_files(self.output, {f"{run_id(probe, packages, again)}.txt": printed(result)})
         return result
+
+
+def printed(result: dict | None) -> str:
+    stages = (result or {}).get("stages", [])
+    return "".join(f"== {stage['name']}: {stage['status']}\n{stage['output'].rstrip()}\n" for stage in stages) or "The probe left no result.\n"
 
 
 class Stored:
@@ -308,8 +348,11 @@ def run_id(probe: str, packages: dict[str, str], again: bool = False) -> str:
 class Runs:
     """Every run of this report, once each, however often it's asked for."""
 
-    def __init__(self, run: Callable) -> None:
-        self.run, self.done = run, {}
+    def __init__(self, run: Callable, more: dict[str, list[str]] | None = None) -> None:
+        self.run, self.more, self.done = run, more or {}, {}
+
+    def judge(self, probe: str, result: dict | None, packages: dict[str, str]) -> dict:
+        return classify(probe, result, takes(probe, packages))
 
     def __call__(self, probe: str, packages: dict[str, str], again: bool = False) -> dict:
         packages = {name: packages[name] for name in ON_INDEX}
@@ -320,13 +363,12 @@ class Runs:
                          for key, item in ((result or {}).get("installed") or {}).items()}
             imported = {key: re.sub(r"^.*?/(?=env/)", "", item["file"])
                         for key, item in ((result or {}).get("installed") or {}).items() if isinstance(item, dict)}
-            stages = (result or {}).get("stages") or [{}]
             self.done[name] = {
-                "id": name, "probe": probe, "packages": packages, **classify(probe, result, packages),
+                "id": name, "probe": probe, "packages": packages, **self.judge(probe, result, packages),
                 "installed": installed, "imported_from": imported, "database": _database(result),
-                "required_tests": required(probe, collected(stages[-1]) or []),
+                "required_tests": required(probe, all_collected(result) or []),
                 "stages": [{key: stage[key] for key in ("name", "status", "seconds")} for stage in (result or {}).get("stages", [])],
-                "command": PROBES[probe].get("needs", "") + " ".join(command(probe, packages)),
+                "command": described(probe).get("needs", "") + " ".join(command(probe, packages, self.more.get(probe))),
             }
         return self.done[name]
 
@@ -365,7 +407,7 @@ def examine(channel: str, good: dict, runs: Runs, resolver: Callable) -> dict:
 def diagnose(probe: str, packages: dict[str, str], good: dict[str, str], runs: Runs) -> dict:
     """One probe, by itself. Another one can fail for another reason."""
     first = runs(probe, packages)
-    finding = {"probe": probe, "shows": PROBES[probe]["shows"], "status": "unknown", "statement": "", "candidate": short(first),
+    finding = {"probe": probe, "shows": described(probe)["shows"], "status": "unknown", "statement": "", "candidate": short(first),
                "again": None, "baseline": None, "changes": [], "failed_both_times": [], "failed_once": []}
 
     def end(status: str, statement: str) -> dict:
