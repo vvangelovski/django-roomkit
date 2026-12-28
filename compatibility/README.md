@@ -7,6 +7,7 @@ command, the output and what it doesn't show. Nothing follows from two rows abou
 |---|---|---|
 | RC-1 | Frontroom `4f14425` with Backroom 0.1.0b9, Wagtail 8.1.1, Django 5.2.20, Python 3.12 and SQLite | Works: [output](evidence/RC-1.txt) |
 | RC-2 | The same with Backroom 0.1.0b8 | Can't be installed, because Frontroom asks for 0.1.0b9 or newer: [output](evidence/RC-2.txt) |
+| RC-3 | As RC-1, with Frontroom `2dd068b` | Works: [output](evidence/RC-3.txt) |
 | MK-1 | Makerroom with Django 5.2.20, Python 3.12 and PostgreSQL 16, without any of the four packages | Works: [output](evidence/MK-1.txt) |
 
 ## Status of a row

@@ -37,6 +37,24 @@ limitations = "It stops at the installation, so it doesn't show whether the code
 "vvangelovski/django-backroom" = "8f52066498a595e4a7054164c6efa844187abedc"
 
 [[rows]]
+id = "RC-3"
+roomkit_commit = "b3cc08d8c77e7411041f3eaded13fef6fa439e86"
+status = "integration-verified"
+date = 2026-12-28
+summary = "As RC-1, with a newer Frontroom. Staff publish a record in Backroom, a visitor sees it on a Wagtail page and sends a form, and staff see that."
+scenarios = ["compatibility/probes/frontroom_backroom/test_crossing.py"]
+python = "3.12.3"
+django = "5.2.20"
+database = "SQLite"
+packages = { django-backroom = "0.1.0b9 from PyPI", frontroom = "0.1.0a1 from GitHub", wagtail = "8.1.1" }
+command = "python3.12 compatibility/probes/frontroom_backroom/run.py --frontroom 2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774 --backroom 0.1.0b9"
+evidence = "compatibility/evidence/RC-3.txt"
+limitations = "Django's test client only: no browser, no JavaScript, no PostgreSQL. Backroom came from PyPI. Its commit is that of the tag v0.1.0b9, and the package wasn't compared with it."
+[rows.revisions]
+"vvangelovski/frontroom" = "2dd068bbc96d5973d8e45c1cd35cc7d2bf21e774"
+"vvangelovski/django-backroom" = "d3ed156d9c95fdd6a5ee41b6e44ba0b714769ec7"
+
+[[rows]]
 id = "MK-1"
 roomkit_commit = "b637b6b1cceb8ec30e8ec2a80d11931bd66344b8"
 status = "example-verified"
