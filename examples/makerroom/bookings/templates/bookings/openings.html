@@ -1,0 +1,25 @@
+{% extends "bookings/base.html" %}
+{% block content %}
+  <h1>Openings</h1>
+  <p>Somebody else can take a slot while you look at this page.</p>
+  <ul>
+    {% for slot in slots %}
+      <li>{{ slot }}: {% if slot.taken %}Taken{% else %}Open{% endif %}</li>
+    {% empty %}
+      <li>There are no slots to reserve.</li>
+    {% endfor %}
+  </ul>
+  {% if own %}
+    <h2>Your reservations</h2>
+    <ul>
+      {% for reservation in own %}
+        <li>
+          {{ reservation.slot }}
+          <form method="post" action="{% url 'cancel' reservation.pk %}">
+            {% csrf_token %}<button>Cancel it</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}
