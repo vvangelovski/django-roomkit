@@ -90,6 +90,10 @@ versions. None of this says which project has to change. Equal runs happen once,
 
 Only the first line counts as a failure of the packages. The others are never a regression, and never a success.
 
+A probe works only if the tests that it's about are down as *passed*. [The test runner](probes/collecting/roomkit_tests.py) writes that
+list, and the printed output isn't evidence: another line can be in front of a test's name there, or look like one. Skipped, missing or
+no list at all is `no evidence`. What each run printed is in `output/`, beside the report.
+
 **An example.** The second command above is Frontroom one commit before a form could refuse while saving. pip installs it
 without a word, the version is the same `0.1.0a1`, `manage.py check` is content, and the small probe passes. In Makerroom,
 whoever loses a slot gets a server error. The smallest change that helps is one commit:

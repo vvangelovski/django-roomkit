@@ -91,7 +91,8 @@ class ClassifyTests(unittest.TestCase):
                 self.assertEqual(self.outcome(result(stage(tests=tests), complete=True)), expected)
 
     def test_the_output_neither_proves_nor_hides_anything(self):
-        for output in ("", "a line that didn't end test_both_directions (x) ... ok\n", "test_both_directions (x) ... skipped 'no'\n"):
+        # The second is what GitHub's runner showed: Python kept the "OK" of the migration until the tests were over.
+        for output in ("", "  Applying website.0001_initial...test_both_directions (x) ... Unprocessable Entity: /\nok\n", "test_both_directions (x) ... skipped 'no'\n"):
             with self.subTest(output):
                 self.assertEqual(self.outcome(result(stage(output=output, tests=[("test_both_directions", "passed")]), complete=True)), d.WORKS)
         output = "test_both_directions (x) ... ok\nRan 1 test in 1s\n\nOK\n"
