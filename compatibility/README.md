@@ -99,9 +99,17 @@ without a word, the version is the same `0.1.0a1`, `manage.py check` is content,
 whoever loses a slot gets a server error. The smallest change that helps is one commit:
 `8f3fbb9cbb14a5b2ff78a843248749116567ce7b`. Row RC-2 is the other kind: pip refuses, and nothing ever ran.
 
-[The workflow](../.github/workflows/downstream.yml) does this by hand from GitHub's page, with read-only rights, and keeps the
-reports for 30 days: `gh workflow run downstream.yml --ref main`. A weekly run is in it as a comment, for a maintainer to turn on. It never commits, opens an issue or
-blocks anything. `python3 -m ops.health … --downstream build/downstream/downstream.json` adds the findings to the health report.
+[The workflow](../.github/workflows/downstream.yml) does this on GitHub each Monday at 05:23 UTC, or somewhat later if GitHub is busy, and by hand.
+It has read-only rights, keeps the reports for 30 days, and never commits, opens an issue or blocks anything. A green job says that nothing is known to be
+broken, also if a channel was `unavailable`. What was found is in the report.
+
+```sh
+gh workflow run downstream.yml --ref main
+gh run list --workflow downstream.yml --event schedule --limit 3     # did the timer start it?
+```
+
+To pause it, take out only the `schedule:` part, and leave `workflow_dispatch:`. GitHub also turns schedules off by itself in a public repository
+in which nothing has happened for 60 days, and then somebody has to enable the workflow again. `python3 -m ops.health … --downstream build/downstream/downstream.json` adds the findings to the health report.
 
 ## Engineroom, by hand
 
