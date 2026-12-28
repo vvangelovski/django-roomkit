@@ -2,9 +2,8 @@
 name: Downstream
 on:
   workflow_dispatch:
-  # Proposed, and off until a maintainer has read a few reports from runs by hand:
-  # schedule:
-  #   - cron: "23 5 * * 1" # Mondays
+  schedule:
+    - cron: "23 5 * * 1"
 permissions:
   contents: read
 concurrency:
