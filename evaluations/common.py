@@ -57,6 +57,12 @@ def write_text(path: Path, text: str) -> None:
     temporary.replace(path)
 
 
+def remove(folder: Path, *names: str) -> None:
+    """Takes away older results first, so that nobody reads them as those of a command that then failed."""
+    for name in names:
+        (folder / name).unlink(missing_ok=True)
+
+
 def files_in(folder: Path) -> dict[str, Path]:
     """Every regular file by its relative name. A link is an error, because it can lead out of the folder."""
     found = {}

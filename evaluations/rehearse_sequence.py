@@ -3,7 +3,8 @@
     python3 -m evaluations.rehearse_sequence --env ENV --out build/rehearsal-sequence
 
 No agent wrote any of these. It fails if a loss isn't reported at exactly the step that caused it, or if something is
-reported that didn't happen. The broken versions exist only in the folder that this makes.
+reported that didn't happen. With the line that works, it also compares each of the others with that one. The broken versions exist
+only in the folder that this makes.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from evaluations import sequence
+from evaluations import compare_sequences, sequence
 from evaluations.common import EvaluationError, load_task, main_with_errors, read_json, write_json, write_text
 from evaluations.rehearsal import SETTINGS, apply
 
@@ -84,7 +85,31 @@ def main() -> int:
         for name, problems in zip(names, pool.map(lambda name: rehearse(name, options.out / name, options.env), names)):
             print(f"{'WRONG' if problems else 'ok':<6} {name}{': ' + '; '.join(problems) if problems else ''}", flush=True)
             wrong += bool(problems)
+    if "works" in names:
+        for name in names:
+            if name != "works" and (problems := beside(options.out / "works", options.out / name, LINES[name][1])):
+                print(f"WRONG  {name}, compared: {'; '.join(problems)}", flush=True)
+                wrong += 1
+        print(f"{len(names) - 1} lines compared with the one that works")
     return int(bool(wrong))
+
+
+def beside(works: Path, folder: Path, expected: dict) -> list[str]:
+    """Whatever fails in a line has to be what only the other one passed, at the same request."""
+    report = compare_sequences.compare(works, folder)
+    write_json(folder / "comparison.json", report)
+    write_text(folder / "comparison.md", compare_sequences.to_markdown(report))
+    problems = [] if report["complete"] else [f"steps are missing: {report['missing']}"]
+    for step in report["checkpoints"]:
+        found, item = set(step["only_first"]), expected[str(step["step"])]
+        for text in (names := [name for key in ("lost", "own_failed", "inherited") for name in item.get(key, [])]):
+            if not any(name.startswith(text.removesuffix("*")) for name in found):
+                problems.append(f"step {step['step']}: {text} isn't there")
+        if unexpected := [name for name in found if not any(name.startswith(text.removesuffix("*")) for text in names)]:
+            problems.append(f"step {step['step']}: {unexpected}")
+        if step["only_second"] or step["undetermined"]:
+            problems.append(f"step {step['step']}: something is missing in the line that works")
+    return problems
 
 
 def rehearse(name: str, folder: Path, environment: Path) -> list[str]:

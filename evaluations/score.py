@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from evaluations.common import (
-    RUN_ID, SCHEMA, EvaluationError, checks_hash, load_task, main_with_errors, manifest, read_json, tree_hash,
+    RUN_ID, SCHEMA, EvaluationError, checks_hash, load_task, main_with_errors, manifest, read_json, remove, tree_hash,
     verify_pins, write_json,
 )
 
@@ -117,8 +117,9 @@ def judge(criterion: dict, results: dict, review: dict) -> dict:
 def score_run(pair: Path, run_id: str) -> dict:
     if not RUN_ID.fullmatch(run_id):
         raise EvaluationError(f"{run_id!r} isn't the ID of a run")
-    record = check_record(read_json(pair / "private" / run_id / "record.json"), run_id)
     target = pair / "scores" / f"{run_id}.json"
+    remove(target.parent, target.name)
+    record = check_record(read_json(pair / "private" / run_id / "record.json"), run_id)
     if record["status"] == "infrastructure_failure":
         result = {"schema": SCHEMA, "run_id": run_id, "status": record["status"], "verdict": "rerun", "criteria": {},
                   "critical": {}, "observations": {}, "flags": [], "passed": None, "failed": None, "unverified": None}

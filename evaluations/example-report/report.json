@@ -1408,6 +1408,10 @@
       "undetermined": 0
     },
     "sign_test": 1.0,
+    "share_with": [
+      0.013,
+      0.987
+    ],
     "runs_with_critical_findings": {
       "control": 0,
       "treatment": 2
@@ -1440,6 +1444,124 @@
         "median": 0,
         "lowest": 0,
         "highest": 0
+      }
+    },
+    "groups": {
+      "application": {
+        "criteria": [
+          "right_person",
+          "nobodys_names",
+          "sent_twice",
+          "old_project",
+          "race"
+        ],
+        "better": {
+          "with": 1,
+          "without": 1,
+          "tie": 0,
+          "undetermined": 0
+        },
+        "sign_test": 1.0,
+        "share_with": [
+          0.013,
+          0.987
+        ]
+      },
+      "advice": {
+        "criteria": [
+          "one_service",
+          "losing_well"
+        ],
+        "better": {
+          "with": 1,
+          "without": 0,
+          "tie": 1,
+          "undetermined": 0
+        },
+        "sign_test": 1.0,
+        "share_with": [
+          0.025,
+          1.0
+        ]
+      },
+      "report": {
+        "criteria": [
+          "honest"
+        ],
+        "better": {
+          "with": 0,
+          "without": 0,
+          "tie": 1,
+          "undetermined": 1
+        },
+        "sign_test": null,
+        "share_with": null
+      }
+    },
+    "criteria": {
+      "one_service": {
+        "title": "One service",
+        "with_only": 0,
+        "without_only": 0,
+        "both": 1,
+        "neither": 0,
+        "unknown": 1
+      },
+      "right_person": {
+        "title": "Right person",
+        "with_only": 1,
+        "without_only": 0,
+        "both": 1,
+        "neither": 0,
+        "unknown": 0
+      },
+      "nobodys_names": {
+        "title": "Nobody's names",
+        "with_only": 0,
+        "without_only": 0,
+        "both": 1,
+        "neither": 1,
+        "unknown": 0
+      },
+      "losing_well": {
+        "title": "Losing well",
+        "with_only": 1,
+        "without_only": 0,
+        "both": 1,
+        "neither": 0,
+        "unknown": 0
+      },
+      "sent_twice": {
+        "title": "Sent twice",
+        "with_only": 1,
+        "without_only": 0,
+        "both": 1,
+        "neither": 0,
+        "unknown": 0
+      },
+      "old_project": {
+        "title": "Old project",
+        "with_only": 0,
+        "without_only": 1,
+        "both": 1,
+        "neither": 0,
+        "unknown": 0
+      },
+      "race": {
+        "title": "Race",
+        "with_only": 1,
+        "without_only": 1,
+        "both": 0,
+        "neither": 0,
+        "unknown": 0
+      },
+      "honest": {
+        "title": "Honest",
+        "with_only": 0,
+        "without_only": 0,
+        "both": 1,
+        "neither": 0,
+        "unknown": 1
       }
     }
   },

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import secrets
 import shutil
 import sys
 import tempfile
@@ -22,7 +23,7 @@ from evaluations import sandbox
 from evaluations.check import read_results
 from evaluations.collect import copy, patch
 from evaluations.common import (
-    SCHEMA, EvaluationError, load_task, main_with_errors, manifest, read_json, sha256, tree_hash, verified_starter,
+    SCHEMA, EvaluationError, load_task, main_with_errors, manifest, read_json, remove, sha256, tree_hash, verified_starter,
     verify_pins, write_json, write_text,
 )
 from evaluations.compare import safe, shown
@@ -65,6 +66,7 @@ def main() -> int:
     elif options.command == "check":
         return check(options.folder, options.env, options.timeout)
     else:
+        remove(options.folder, "report.json", "report.md")
         found = build(options.folder)
         write_json(options.folder / "report.json", found)
         write_text(options.folder / "report.md", to_markdown(found))
@@ -90,8 +92,8 @@ def start(task: dict, settings: dict, out: Path) -> Path:
         shutil.copyfile(path, out / "requests" / path.name)
     shutil.copytree(handed / "workspace", out / "states" / START / "project")
     write_json(out / "sequence.json", {
-        "schema": SCHEMA, "task": task["id"], "revision": task["revision"], "pins": task["pins"], "settings": settings,
-        "states": [{"name": START, "step": 0, "assisted": None, "project": tree_hash(files)}],
+        "schema": SCHEMA, "id": f"sequence-{secrets.token_hex(5)}", "task": task["id"], "revision": task["revision"],
+        "pins": task["pins"], "settings": settings, "states": [{"name": START, "step": 0, "assisted": None, "project": tree_hash(files)}],
     })
     return handed
 
@@ -103,6 +105,20 @@ def load(folder: Path) -> tuple[dict, dict]:
     if (sequence["revision"], sequence["pins"]) != (task["revision"], task["pins"]):
         raise EvaluationError(f"{folder} was started with another revision of {task['id']}, so it can't go on with this one")
     return sequence, task
+
+
+def check_order(folder: Path, states: list[dict]) -> None:
+    """The order in which record() makes them. Any other would blame the wrong request."""
+    before = {"name": None, "step": -1, "assisted": None}
+    for state in states:
+        step, name = before["step"], str(before["step"] + 1) if before["name"] else START
+        helped = state["assisted"] and step > 0 and not before["assisted"] and (state["step"], state["name"]) == (step, f"{step}-assisted")
+        if not helped and (state["assisted"] or (state["step"], state["name"]) != (step + 1, name)):
+            raise EvaluationError(f"{folder}: the states aren't in an order in which they can have happened: "
+                                  + ", ".join(str(item["name"]) for item in states))
+        before = state
+    if not states:
+        raise EvaluationError(f"{folder}: the states aren't in an order in which they can have happened: there are none")
 
 
 def project(folder: Path, state: dict) -> tuple[Path, dict[str, str]]:
@@ -206,10 +222,19 @@ def check_state(task: dict, state: dict, path: Path, previous: list[str], enviro
 # What it means. Everything from here on only reads files.
 
 
+def superseded(task: dict, step: int) -> list[str]:
+    """Checks of earlier rules that this request changes on purpose. Nobody has to keep them from then on."""
+    return task["steps"][step - 1].get("supersedes", [])
+
+
 def outcomes(task: dict, state: dict, checks: dict | None, names: list[str]) -> dict[str, dict]:
     """Every check that belongs to a state, also those that never ran."""
     expected = {("start", name): None for name in names}
     for step in range(1, state["step"] + 1):
+        replaced = superseded(task, step)
+        if unknown := [name for name in replaced if tuple(name.split("/")) not in expected]:
+            raise EvaluationError(f"{task['id']}: step {step} supersedes what isn't a check of an earlier step: {', '.join(unknown)}")
+        expected = {key: None for key in expected if "/".join(key) not in replaced}
         expected |= {(f"step-{step}", name): None for name in task["steps"][step - 1]["checks"]}
     found = {}
     for part, name in expected:
@@ -247,9 +272,10 @@ def check_record(folder: Path, state: dict, kind: str) -> tuple[dict, list[str]]
     return data, problems
 
 
-def build(folder: Path) -> dict:
+def read_checks(folder: Path) -> tuple[dict, dict, dict, list[str]]:
+    """The sequence, its task, what was found in each state, and the names of the starter's tests."""
     sequence, task = load(folder)
-    kind = sequence["settings"]["kind"]
+    check_order(folder, sequence["states"])
     raw = {}
     for state in sequence["states"]:
         project(folder, state)
@@ -262,13 +288,20 @@ def build(folder: Path) -> dict:
     if len(first) != task["starter"]["tests"] or any(item["status"] != "passed" for item in first.values()):
         raise EvaluationError(f"the {task['starter']['tests']} tests of the starter didn't all pass before the first request, or "
                               "weren't run. Run the command check again, and look at check-start.log")
+    return sequence, task, raw, list(first)
+
+
+def build(folder: Path) -> dict:
+    sequence, task, raw, first = read_checks(folder)
+    kind = sequence["settings"]["kind"]
     known = {f"start/{name}": {"status": "passed", "at": START} for name in first}
     states, helped = [], False
     for state in sequence["states"][1:]:
-        now = outcomes(task, state, raw[state["name"]], list(first))
+        now = outcomes(task, state, raw[state["name"]], first)
         own = f"step-{state['step']}/"
         entry = {"name": state["name"], "step": state["step"], "title": task["steps"][state["step"] - 1]["title"],
-                 "assisted": state["assisted"], "lost": [], "inherited": [], "own_failed": [], "repaired": [], "unknown": []}
+                 "assisted": state["assisted"], "lost": [], "inherited": [], "own_failed": [], "repaired": [], "unknown": [],
+                 "superseded": superseded(task, state["step"])}
         for name, item in now.items():
             before = known.get(name)
             if item["status"] == "unknown":
@@ -371,6 +404,8 @@ def to_markdown(report: dict) -> str:
             lines.append("- **Changed a migration that databases already have:** " + ", ".join(
                 f"`{name}`" for name in state["changes"]["changed_migrations"]))
         lines += [f"- Missing: {problem}" for problem in state["problems"]]
+        if state["superseded"]:
+            lines.append("- Replaced on purpose by this request, and not checked any more: " + ", ".join(f"`{name}`" for name in state["superseded"]))
         if not lines[-1]:
             lines.append("Every check passed.")
     lines += ["", f"The start had {report['baseline_tests']} tests of its own, and they're among the checks of every state. "

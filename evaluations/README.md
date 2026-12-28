@@ -19,7 +19,7 @@ nobody has compared any yet.** [The example report](example-report/report.md) is
 | `check` | Runs our scenarios against the submission, in a container without network | To write down where the page and the form are |
 | | | **An independent reviewer judges what no check can** |
 | `score` | Eight criteria, each pass, fail or unverified | |
-| `compare` | Every attempt, then the differences | |
+| `compare` | Every attempt, then the differences: for the application, for the skill's advice, and together | |
 
 ## You need
 
@@ -47,7 +47,7 @@ python3 -m evaluations.rehearsal --website-env build/website-env --plain-env bui
 | No lock on the slot and no unique claim | *Race*, *old project* | Double booking |
 | Takes the member from the form | *Right person* | Unauthorized write |
 | Has the member in a comment in the page | *Nobody's names* | Disclosure |
-| Shows an empty form after a refusal | *Losing well*, *race* | |
+| Shows an empty form after a refusal | *Losing well*, and *race* if the website is the one that loses it | |
 | Forgets which form was sent | *Sent twice* | |
 | Stores the reservation itself | *One service* | |
 | Imports Wagtail in the old project | *Old project* | |
@@ -124,10 +124,13 @@ a result and is never replaced.
 ## What this can't show
 
 - **The skill and the criteria come from the same place.** The skill says to keep the note and to try the race, and that's what is
-  graded. More points show that its advice was followed, and only then that the advice was worth it.
+  graded. So the report counts apart what a user of the finished project would notice, and what only the skill asks for (*one service*
+  and *losing well*). If only the second differs, it names no winner.
 - The task and its solution are public. A model may have seen both.
 - The checks share a process with the submission. One that is written to cheat could forge a result. The container protects your
   computer, not the score, so somebody has to read the code.
+- *Race* also fails if the website loses it and forgets the note, and nobody decides who loses. For a submission that fails *losing
+  well*, a second check can answer differently.
 - The test client isn't a browser.
 - The starter has gaps that are in every run: a manager who loses a workshop *while waiting* could still reserve or cancel, and a
   repeated form still answered them. That was fixed later. Its test for the race also reads PostgreSQL's list of connections in a
@@ -182,13 +185,27 @@ python3 -m evaluations.sequence report build/sequence-1
 3. Fill in `record.json` of each state. `repeated_rules` is for the reviewer: how many rules are written in more than one place.
    What nobody measured stays `null`.
 
+### Two sequences beside each other
+
+```sh
+python3 -m evaluations.compare_sequences build/sequence-1 build/sequence-2 --out build/evaluations/sequences
+```
+
+It writes `comparison.json` and, from the same data, `comparison.md`. For every request that both have evidence for: what passed, what was
+newly satisfied, lost, recovered or already wrong, and in which state something first broke. It stops if the two have another task, revision
+or request, if the evidence was changed, if both folders are one sequence, or if only one of them is a rehearsal. Another model or another
+setting is listed, and so is a request without evidence, with everything after it.
+[The example](example-sequence-comparison/comparison.md) is the working line of the rehearsal beside one that breaks an old form.
+
+It never names a winner. Nothing here verifies that the two were given the same except for a skill, and two runs differ by chance too.
+
 What it can't show:
 
 - The description for a machine is already in [the comparison of forms](../examples/makerroom-integrated/COMPARISON.md) of this
   repository, so step 1 says nothing about whether somebody can do something *new*. Step 2 isn't there, but its solution is public now.
   For a claim about that, write a request that nobody has seen.
 - The names are given, so choosing good ones isn't tested. Pages are only checked where a rule can be seen on them.
-- One report is about one run. Nothing compares two sequences yet, or one with a skill and one without.
+- One report is about one run. [Two of them](#two-sequences-beside-each-other) can be put beside each other, and that's a description.
 - Two checks for the same moment stop a reservation at two places. A mistake between them would be missed.
 
 ## Change a task

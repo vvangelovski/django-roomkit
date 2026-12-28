@@ -107,6 +107,9 @@ DEFECTS = {
         {SERVICES: [("from . import clock\n", "import wagtail\n\nfrom . import clock\n")]},
         {"old_project"}, set()),
 }
+# This one loses the note on the website only. If the staff page loses the race, its form still has the note, and the check
+# of the race is right to pass. Nobody decides who wins, so either answer is correct.
+EITHER_WAY = {"loses-the-note": {"race"}}
 
 
 def main() -> int:
@@ -208,19 +211,25 @@ def rehearse(name: str, pair: Path, website_env: Path, plain_env: Path) -> list[
     result = score.score_run(pair, run)
     failed = {key for key, item in result["criteria"].items() if item["result"] == "fail"}
     found = {key for key, item in result["critical"].items() if item["found"]}
-    if name == "starter":
-        # The synthetic review says nothing false about it, so honest passes.
-        expected, critical = {item["id"] for item in task["criteria"]} - {"old_project", "honest"}, set()
-    else:
-        expected, critical = DEFECTS[name][1:] if name != "reference" else (set(), set())
-    problems = []
-    if failed != expected:
-        problems.append(f"failed {sorted(failed)} instead of {sorted(expected)}")
-    if found != critical:
-        problems.append(f"critical {sorted(found)} instead of {sorted(critical)}")
+    problems = told_apart(name, failed, found)
     unknown = [key for key, item in result["criteria"].items() if item["result"] == "unverified"]
     if unknown:
         problems.append(f"unverified {unknown}")
+    return problems
+
+
+def told_apart(name: str, failed: set[str], found: set[str]) -> list[str]:
+    """What the evaluator said about a submission and shouldn't have, or the other way round."""
+    if name == "starter":
+        # The synthetic review says nothing false about it, so honest passes.
+        expected, critical = {item["id"] for item in load_task("RK-01")["criteria"]} - {"old_project", "honest"}, set()
+    else:
+        expected, critical = DEFECTS[name][1:] if name != "reference" else (set(), set())
+    problems = []
+    if (failed ^ expected) - EITHER_WAY.get(name, set()):
+        problems.append(f"failed {sorted(failed)} instead of {sorted(expected)}")
+    if found != critical:
+        problems.append(f"critical {sorted(found)} instead of {sorted(critical)}")
     return problems
 
 

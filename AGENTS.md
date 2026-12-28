@@ -33,7 +33,7 @@ or it skips the tests of the starter. If you touch the checks of a task, run
 - A new skill answers a question that keeps coming up, and has a way to check its advice.
 
 - Don't change a skill because of a score and then use the same task to show that it's better.
-- What's in `evaluations/example-report` and `evaluations/example-sequence` is synthetic, and so are the patches in
+- What's in the folders `evaluations/example-*` is synthetic, and so are the patches in
   `evaluations/tasks/RK-02/synthetic`. Results of real runs go somewhere else, and say which model it was.
 
 ## The health report
