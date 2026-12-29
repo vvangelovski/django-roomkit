@@ -293,3 +293,26 @@ limitations = "One Django test with synthetic delivery and in-memory files. No d
 "vvangelovski/fieldroom" = "8e358e7c05579778979865c094da8594f31d2929"
 "vvangelovski/mailroom" = "66129ee8fc31bbd3819d268b922f620dd718236a"
 "vvangelovski/storeroom" = "1ffd7151248ae2706e56d99cbb23d8673f3bd358"
+
+[[rows]]
+id = "RC-13"
+roomkit_commit = "34d1fae7752f9054525a4146fef70256db4f95e4"
+status = "integration-verified"
+date = 2026-12-29
+summary = "The seven-project tutorial passes with Mailroom M21 and Storeroom M19."
+scenarios = ["examples/makerroom-integrated/GETTING_STARTED.md"]
+python = "3.12.9"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b10", frontroom = "0.1.0b3", engineroom = "0.1.0.dev0", ledgerroom = "0.1.0.dev1", django-fieldroom = "0.0.0", django-mailroom = "0.1.0.dev0", django-storeroom = "0.1.0.dev1", wagtail = "8.1.1" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres bash compatibility/tutorial.sh"
+evidence = "compatibility/evidence/RC-13.txt"
+limitations = "One Django test with synthetic delivery and in-memory files. No device or live provider. Installed with uv."
+[rows.revisions]
+"vvangelovski/django-backroom" = "e949427f2410770aaadf2203f8575b01ddb1a8b1"
+"vvangelovski/frontroom" = "79f5c96919e12f7189f72eb876dc6f2853521515"
+"vvangelovski/engineroom" = "c74b9f560cca7bb3f9eb00010fb7b47e8a6a0c23"
+"vvangelovski/ledgerroom" = "c4e26f4dcdcc226556884f7f35e2a9187322a7f7"
+"vvangelovski/fieldroom" = "8e358e7c05579778979865c094da8594f31d2929"
+"vvangelovski/mailroom" = "b4b429270c344031f5d2890053b2f848e42c35d4"
+"vvangelovski/storeroom" = "a612e0fbbc155ff2ae1092b7f11df8100c375561"

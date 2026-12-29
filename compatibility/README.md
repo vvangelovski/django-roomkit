@@ -20,6 +20,7 @@ command, the output and what it doesn't show. Nothing follows from two rows abou
 | RC-10 | [Five pinned projects](#five-projects) on PostgreSQL 16 | Booking history, access and rollback passed with the integrated suite. [Output](evidence/RC-10.txt) |
 | RC-11 | RC-10 with Ledgerroom `c4e26f4` on PostgreSQL 16.16 | All 63 integrated tests passed. [Output](evidence/RC-11.txt) |
 | RC-12 | RC-11 plus Mailroom and Storeroom on PostgreSQL 16.16 | [Seven-project tutorial passed](evidence/RC-12.txt) |
+| RC-13 | RC-12 with Mailroom M21 and Storeroom M19 | [Seven-project tutorial passed](evidence/RC-13.txt) |
 | EN-1 | Engineroom's own discovery example at `f604b74`, without Backroom and Frontroom | Works: [output](evidence/EN-1.txt) |
 
 ## Status of a row
