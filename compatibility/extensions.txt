@@ -1,0 +1,2 @@
+django-mailroom @ git+https://github.com/vvangelovski/mailroom@66129ee8fc31bbd3819d268b922f620dd718236a
+django-storeroom @ git+https://github.com/vvangelovski/storeroom@1ffd7151248ae2706e56d99cbb23d8673f3bd358

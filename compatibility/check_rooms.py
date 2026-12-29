@@ -1,4 +1,5 @@
-"""Check a clean installation of the five Git pins before running Makerroom."""
+"""Check a clean installation of the requested Git pins before running Makerroom."""
+import argparse
 import json
 import re
 from importlib.metadata import distribution
@@ -11,8 +12,14 @@ projects = {
     "ledgerroom": "ledgerroom",
     "django-fieldroom": "fieldroom",
 }
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--extensions", action="store_true")
+pins = Path(__file__).with_name("rooms.txt").read_text().splitlines()
+if parser.parse_args().extensions:
+    projects.update({"django-mailroom": "mailroom", "django-storeroom": "storeroom"})
+    pins.extend(Path(__file__).with_name("extensions.txt").read_text().splitlines())
 remaining = projects.copy()
-for line in Path(__file__).with_name("rooms.txt").read_text().splitlines():
+for line in pins:
     name, ref = line.split(" @ git+")
     repo = remaining.pop(name)
     url = f"https://github.com/vvangelovski/{repo}"

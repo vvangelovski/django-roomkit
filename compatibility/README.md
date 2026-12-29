@@ -221,3 +221,17 @@ The optional settings route a Frontroom booking through Engineroom and record th
 and Backroom cancellation in Ledgerroom inside Makerroom's transactions. Fieldroom reads
 only the member's own event types and stream names. Credentials exist only during tests.
 Use a fresh database. There is no history backfill, device test or archive verification here.
+
+## Try the seven projects together
+
+Run `bash compatibility/tutorial.sh` from the repository root with Git and
+Python 3.12. It installs [the five core pins](rooms.txt) and [two optional
+extensions](extensions.txt) in a disposable environment, checks all seven
+installed Git revisions and executes the [tutorial](../examples/makerroom-integrated/GETTING_STARTED.md).
+Expect one passing Django test. An installation or revision error occurs
+before the tutorial starts. For a failing example, the traceback identifies
+the Markdown block. Keep assertions enabled.
+
+The default uses SQLite. For PostgreSQL set MAKERROOM_DATABASE=postgres
+and PGHOST, PGPORT, PGUSER and PGPASSWORD for a disposable server where
+the role can create a test database. CI uses this path.

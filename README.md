@@ -7,6 +7,12 @@ Guides, agent skills and tested examples for building Django applications with
 [Engineroom](https://github.com/vvangelovski/engineroom), [Fieldroom](https://github.com/vvangelovski/fieldroom)
 and [Ledgerroom](https://github.com/vvangelovski/ledgerroom). Roomkit tracks all five projects. It also helps when a project needs none of them.
 
+[Get started with all seven projects](examples/makerroom-integrated/GETTING_STARTED.md).
+Book a machine, inspect it and deliver a report. The tutorial adds optional
+[Storeroom](https://github.com/vvangelovski/storeroom) and
+[Mailroom](https://github.com/vvangelovski/mailroom) to the five projects above.
+Run `bash compatibility/tutorial.sh` from this directory with Python 3.12 and Git.
+
 Nothing here runs in your application. There is no package to install, and nothing calls an AI service.
 
 ## Build a Django application

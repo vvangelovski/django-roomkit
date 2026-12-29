@@ -127,3 +127,11 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: bash compatibility/test-rooms.sh
+      - name: Run the seven-project getting-started tutorial
+        working-directory: .
+        env:
+          MAKERROOM_DATABASE: postgres
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: bash compatibility/tutorial.sh
