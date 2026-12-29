@@ -18,3 +18,4 @@ FIELDROOM_SITE = "jobs.site.Site"
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 BACKEND = os.getenv("LAB_BACKEND", "plain")
+STATIC_URL = "/static/"

@@ -162,6 +162,12 @@ class Native(Fixture, TestCase):
 
 @unittest.skipUnless(os.getenv("BROWSER"), "Set BROWSER=1 with Playwright installed")
 class Browser(Fixture, LiveServerTestCase):
+    def test_shell(self):
+        from urllib.request import urlopen
+
+        with urlopen(self.live_server_url + "/worker.js", timeout=5) as response:
+            self.assertIn(b"self.onfetch", response.read())
+
     def test_mobile_width(self):
         self.roundtrip(390)
 
