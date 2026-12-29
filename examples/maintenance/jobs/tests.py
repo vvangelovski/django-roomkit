@@ -7,7 +7,7 @@ from importlib import import_module
 from uuid import uuid4
 
 from django.contrib.auth.models import User
-from django.test import LiveServerTestCase, TestCase
+from django.test import LiveServerTestCase, TestCase, RequestFactory
 
 from .models import Event, Job
 
@@ -63,8 +63,16 @@ class Contract(Fixture, TestCase):
         module = import_module("jobs." + backend)
         execute = module.execute
 
+        users = User.objects.in_bulk()
+
+        def request(actor, shop="north"):
+            req = RequestFactory().post("/")
+            req.user = users[actor]
+            req.workspace = shop
+            return req
+
         def options(actor):
-            return module.discover("north", actor, self.job.pk)
+            return module.discover(request(actor), self.job.pk)
 
         self.assertIsNone(options(self.other))
         self.assertEqual(options(self.lead), [])
@@ -79,8 +87,7 @@ class Contract(Fixture, TestCase):
             actor, action="inspect", revision=1, data=None, shop="north", version=1
         ):
             return execute(
-                shop,
-                actor,
+                request(actor, shop),
                 self.job.pk,
                 action,
                 revision,
@@ -120,6 +127,9 @@ class Contract(Fixture, TestCase):
 
     def test_plain(self):
         self.check_path("plain")
+
+    def test_simple(self):
+        self.check_path("simple")
 
     def test_engine(self):
         self.check_path("engine")

@@ -47,8 +47,10 @@ staff = engine.expose(
 )
 
 
-def execute(shop, actor, key, action, revision, data, version=1):
-    ctx = CallContext(ActorRef("user", "lab", str(actor)), shop, str(uuid4()))
+def execute(request, key, action, revision, data, version=1):
+    ctx = CallContext(
+        ActorRef("user", "lab", str(request.user.pk)), request.workspace, str(uuid4())
+    )
     return staff.execute(
         ctx,
         key,
@@ -60,7 +62,9 @@ def execute(shop, actor, key, action, revision, data, version=1):
     ).status.value
 
 
-def discover(shop, actor, key):
-    ctx = CallContext(ActorRef("user", "lab", str(actor)), shop, str(uuid4()))
+def discover(request, key):
+    ctx = CallContext(
+        ActorRef("user", "lab", str(request.user.pk)), request.workspace, str(uuid4())
+    )
     record = staff.get(ctx, key)
     return list(record.operations) if record else None

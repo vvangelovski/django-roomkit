@@ -23,11 +23,11 @@ class Orders(Resource):
 
     @Action(key="inspect", form=Report, offline=True)
     def inspect(self, request, record, cleaned_data):
+        request.workspace = site.get_workspace(request)
         execute = import_module("jobs." + settings.BACKEND).execute
         if (
             execute(
-                site.get_workspace(request),
-                request.user.pk,
+                request,
                 record.pk,
                 "inspect",
                 record.revision,
