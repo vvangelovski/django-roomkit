@@ -1,0 +1,5 @@
+-r requirements.txt
+Pillow==13.0.0
+django-storeroom @ git+https://github.com/vvangelovski/storeroom@a612e0fbbc155ff2ae1092b7f11df8100c375561
+django-mailroom @ git+https://github.com/vvangelovski/mailroom@494f4c666ad6dd3960611d237ff48c760b8573de
+ledgerroom @ git+https://github.com/vvangelovski/ledgerroom@eeeae07c797dae5ebdbdfbda161fa511a0529566

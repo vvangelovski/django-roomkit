@@ -53,6 +53,14 @@ class Approval(forms.Form):
     pass
 
 
+class Handoff(forms.Form):
+    if settings.LAB_LEDGER:
+        reason = forms.ChoiceField(
+            choices=[("shift", "Shift change"), ("expertise", "Specialist needed")],
+            required=False,
+        )
+
+
 class Repair(forms.Form):
     reason = forms.CharField(max_length=240)
     priority = forms.ChoiceField(choices=[("normal", "Normal"), ("urgent", "Urgent")])
@@ -137,7 +145,7 @@ def apply(job, actor, action, values):
         job=job,
         actor=actor,
         action=action,
-        **(values if action == "request_repair" else {}),
+        **(values if action in ("request_repair", "reassign", "escalate") else {}),
     )
     if settings.LAB_ROOMS:
         from .rooms import record

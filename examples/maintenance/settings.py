@@ -32,3 +32,10 @@ if LAB_ROOMS:
             "policy": {"quota": 100, "period": 60, "failure_limit": 3},
         }
     }
+
+LAB_LEDGER = os.getenv("LAB_LEDGER") == "1"
+if LAB_LEDGER:
+    if not LAB_ROOMS:
+        raise RuntimeError("LAB_LEDGER requires LAB_ROOMS=1")
+    INSTALLED_APPS.append("ledgerroom.django")
+    LEDGERROOM_PROJECTIONS = {"maintenance": "jobs.history.summary"}

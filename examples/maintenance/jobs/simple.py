@@ -1,7 +1,7 @@
 from engineroom import Resource, available_operations, operation, register
 from engineroom import execute as dispatch
 
-from .models import Changed, Job, Repair, Report, allowed, apply, visible
+from .models import Handoff, Changed, Job, Repair, Report, allowed, apply, visible
 
 
 @register(Job)
@@ -36,16 +36,16 @@ class Orders(Resource):
     def can_reassign(self, request, job):
         return allowed(job, request.user.pk, "reassign")
 
-    @operation
-    def reassign(self, request, job):
-        apply(job, request.user.pk, "reassign", {})
+    @operation(form=Handoff)
+    def reassign(self, request, job, **values):
+        apply(job, request.user.pk, "reassign", values)
 
     def can_escalate(self, request, job):
         return allowed(job, request.user.pk, "escalate")
 
-    @operation
-    def escalate(self, request, job):
-        apply(job, request.user.pk, "escalate", {})
+    @operation(form=Handoff)
+    def escalate(self, request, job, **values):
+        apply(job, request.user.pk, "escalate", values)
 
 
 def execute(request, key, action, revision, data, version=1):

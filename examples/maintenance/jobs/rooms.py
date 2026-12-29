@@ -107,6 +107,10 @@ def record(job, event, token):
         event=payload,
         routes=lambda: [Route("v1", "dispatch", "notify", str(recipient), payload)],
     )
+    if settings.LAB_LEDGER:
+        from .history import append
+
+        append(job, event, payload.get("photo"))
     if settings.LAB_DELIVER:
         transaction.on_commit(work, robust=True)
 
@@ -141,6 +145,10 @@ def destination():
 
 
 def describe(record, job):
+    if settings.LAB_LEDGER:
+        from .history import timeline
+
+        record["details"]["History"] = timeline(job)
     event = job.event_set.order_by("-pk").first()
     if event:
         record["details"]["Dispatch"] = (

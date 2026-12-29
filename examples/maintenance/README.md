@@ -78,6 +78,36 @@ all three implementations. For transaction tests install
 and PGPASSWORD for a disposable PostgreSQL instance with database creation
 rights, then run `sh verify-postgres.sh`. Both scripts use in-memory file storage.
 
+## Replay maintenance history
+
+Use a fresh Python 3.12 environment in this directory.
+
+```sh
+python -m pip install -r requirements-ledger.txt
+sh verify-ledger.sh
+LAB_LEDGER=1 LAB_ROOMS=1 LAB_TEAM=1 python demo.py
+```
+
+On the desk, choose Manager, reassign Press 7 with a shift change reason,
+then switch to Relief and submit an inspection. Switch back to Manager and
+escalate to Supervisor. Check History after each step. Only current viewers
+see the order. The latest 20 changes show the actor, optional handoff reason,
+photo reference and current Mailroom attempt count. Free-text findings and
+photo bytes stay out of the ledger. Actor IDs and storage references still
+require access controls.
+
+Each transition writes an event in the same transaction as the job,
+photo publication and delivery plan. Job revision 2 maps to stream revision 1.
+The full stream rebuilds a summary independently of the job table. The
+projection covers status, assignments and evidence references, not the
+original notes or file contents. The lab leaves Ledgerroom's outbox pending.
+Mailroom alone handles the synthetic notification. No archive is configured.
+Start with fresh fixtures. There is no automatic backfill.
+
+For PostgreSQL use the disposable database settings above and run
+`LAB_POSTGRES=1 sh verify-ledger.sh`. Leave LAB_LEDGER unset to compare
+the original implementation. Use separate environments for the two pin sets.
+
 ## Two orders and a change of shift
 
 Run `LAB_ROOMS=1 LAB_TEAM=1 python demo.py` in a fresh browser profile.

@@ -2,7 +2,17 @@ from uuid import uuid4
 
 from engineroom import ActorRef, CallContext, Engine, ModelResource, operation
 
-from .models import Approval, Changed, Job, Repair, Report, allowed, apply, visible
+from .models import (
+    Approval,
+    Handoff,
+    Changed,
+    Job,
+    Repair,
+    Report,
+    allowed,
+    apply,
+    visible,
+)
 
 engine = Engine()
 
@@ -50,7 +60,7 @@ class Orders(ModelResource):
     @operation(
         key="reassign",
         version=1,
-        form=Approval,
+        form=Handoff,
         allowed=lambda c, j: allowed(j, int(c.actor.key), "reassign"),
         conflict=Changed,
     )
@@ -60,7 +70,7 @@ class Orders(ModelResource):
     @operation(
         key="escalate",
         version=1,
-        form=Approval,
+        form=Handoff,
         allowed=lambda c, j: allowed(j, int(c.actor.key), "escalate"),
         conflict=Changed,
     )

@@ -1,8 +1,8 @@
-from .models import Approval, Changed, Repair, Report, allowed, apply, visible
+from .models import Approval, Handoff, Changed, Repair, Report, allowed, apply, visible
 
 FORMS = {
-    "reassign": Approval,
-    "escalate": Approval,
+    "reassign": Handoff,
+    "escalate": Handoff,
     "inspect": Report,
     "approve": Approval,
     "request_repair": Repair,
