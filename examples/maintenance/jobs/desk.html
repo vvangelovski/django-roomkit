@@ -108,6 +108,24 @@ function card(record) {
   for (const [label,value] of Object.entries(record.details)) {
     if (value) panel.append(node("p",label + " · " + value));
   }
+  if (record.attachment) {
+    const download=node("button","Download " + record.attachment.label);
+    download.onclick=async()=>{
+      busy(true);
+      try {
+        const path="records/"+encodeURIComponent(record.id)+"/evidence/"+encodeURIComponent(record.attachment.event);
+        const reply=await api(path);
+        if (!reply.ok) throw Error();
+        const link=node("a");
+        link.href=URL.createObjectURL(await reply.blob());
+        link.download=record.attachment.label;
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      } catch { message.textContent="Attachment unavailable."; }
+      finally { busy(false); }
+    };
+    panel.append(download);
+  }
   for (const op of record.operations) panel.append(action(record,op));
   if (!record.operations.length) panel.append(node("p","No actions available."));
   return panel;

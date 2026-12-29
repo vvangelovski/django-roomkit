@@ -79,7 +79,9 @@ class Contract(Fixture, TestCase):
         self.assertEqual(options(self.lead), [])
         (form,) = options(self.tech)
         self.assertEqual((form["key"], form["version"]), ("inspect", 1))
-        (field,) = form["inputs"]
+        keys = ["notes", "photo_token"] if settings.LAB_ROOMS else ["notes"]
+        self.assertEqual([item["key"] for item in form["inputs"]], keys)
+        field = form["inputs"][0]
         self.assertEqual(
             (field["key"], field["required"], field["max_length"]), ("notes", True, 300)
         )

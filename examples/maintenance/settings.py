@@ -19,3 +19,16 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 BACKEND = os.getenv("LAB_BACKEND", "simple")
 STATIC_URL = "/static/"
+
+LAB_ROOMS = os.getenv("LAB_ROOMS") == "1"
+LAB_DELIVER = False
+if LAB_ROOMS:
+    MIGRATION_MODULES = {"jobs":"jobs.rooms_migrations"}
+    INSTALLED_APPS += ["mailroom", "storeroom"]
+    STORAGES = {"default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}}
+    MAILROOM_DESTINATIONS = {
+        ("north", "dispatch"): {
+            "adapter": "jobs.rooms.destination",
+            "policy": {"quota": 100, "period": 60, "failure_limit": 3},
+        }
+    }

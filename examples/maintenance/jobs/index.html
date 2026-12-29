@@ -17,6 +17,7 @@ p{margin:0 0 30px}footer{margin-top:42px;color:#476764}
 <h1 id="asset">Work order</h1><p id="revision">Loading assignment…</p>
 <label for="notes">Inspection notes</label>
 <textarea id="notes" rows="5" maxlength="300" placeholder="What needs attention?" disabled></textarea>
+<!-- optional upload -->
 <button disabled>Submit inspection</button><output>Checking connection…</output>
 <footer><small>LOCAL DEMO · SYNTHETIC DATA ONLY</small></footer>
 </main>
@@ -25,6 +26,15 @@ const key="maintenance/north/demo/pending", url="/fieldroom/v1/resources/orders"
 const headers={Authorization:"Bearer demo","Content-Type":"application/json"};
 const notes=document.querySelector("textarea"), button=document.querySelector("button");
 const statusLine=document.querySelector("output");
+const photo = document.querySelector("input[type=file]");
+function encode(file) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result.split(",")[1]);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
 let record, pending;
 function show(message){ statusLine.textContent=message; }
 async function load(){
@@ -37,17 +47,36 @@ async function load(){
   document.querySelector("#revision").textContent="Order "+record.id+" · Revision "+record.revision;
   notes.value=pending?.body.answers.notes || "";
   notes.disabled=!!pending;
+  if (photo) {
+    photo.disabled=!!pending;
+    if (pending?.photo || pending?.body.answers.photo_token)
+      photo.parentElement.textContent="Photo saved with this submission";
+  }
   button.disabled=false;
   if (pending) button.textContent="Retry inspection";
   show(pending?"Pending on this device":"Ready");
 }
 button.onclick=async()=>{
   if (!notes.value.trim()) return show("Enter your findings.");
+  const file=photo?.files[0];
+  if (file && file.size>524288) return show("Select a photo up to 512 KiB.");
   button.disabled=notes.disabled=true;
+  if (photo) photo.disabled=true;
   try {
     if (!pending) {
-      pending={record,body:{command_id:crypto.randomUUID(),action_version:1,
+      pending={record,photo:file ? await encode(file) : null,body:{command_id:crypto.randomUUID(),action_version:1,
         base_revision:record.revision,answers:{notes:notes.value}}};
+      localStorage.setItem(key,JSON.stringify(pending));
+    }
+    if (pending.photo) {
+      const bytes=Uint8Array.from(atob(pending.photo), c=>c.charCodeAt(0));
+      const upload=await fetch("/evidence/"+record.id+"/"+record.revision+"/"+pending.body.command_id,
+        {method:"PUT",headers:{Authorization:headers.Authorization},body:bytes});
+      if (!upload.ok) return show("Photo held for review · HTTP "+upload.status);
+      const {token}=await upload.json();
+      if (!token) throw Error("No upload receipt");
+      pending.body.answers.photo_token=token;
+      pending.photo=null;
       localStorage.setItem(key,JSON.stringify(pending));
     }
     const response=await fetch(url+"/"+record.id+"/actions/inspect",

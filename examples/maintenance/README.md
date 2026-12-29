@@ -40,6 +40,41 @@ bearer token. The browser caches the empty shell and stores one submitted
 command in localStorage. Unsubmitted typing is volatile. A held command
 needs review. Clear site data only to discard the entire demo.
 
+## Photos and notifications
+
+Stop the first demo. In the same virtual environment, run
+
+```sh
+python -m pip install -r requirements-rooms.txt
+LAB_ROOMS=1 python demo.py
+```
+
+1. Open [the technician client](http://127.0.0.1:8027/) in a fresh browser profile.
+   Wait for Ready. Go offline, enter a finding, attach a synthetic JPEG or PNG
+   (up to 512 KiB and 4 million pixels) and submit.
+2. Reload offline. Confirm the photo is saved with the pending submission.
+   Reconnect and choose Retry inspection. Expect Inspection accepted.
+3. Open [the desk](http://127.0.0.1:8027/desk/), switch to Manager and check
+   for Delivered locally. Download the photo and compare it with the original.
+   Request repair to send a local notice back to the technician.
+
+Storeroom stages bytes on reconnect. The inspection transaction publishes the
+verified revision and queues a Mailroom notification together. A rollback can
+leave unpublished bytes, with no queued notification. A lost acknowledgement
+can be retried with the same command. The demo runs a local receiver after
+commit. No email or external API call leaves the demo.
+
+Use synthetic data only. The browser stores pending data unencrypted in
+localStorage. Restarting the demo loses server files and records. Use a fresh
+profile for each run so pending commands never cross demo sessions.
+
+With Chromium and Playwright installed as below, run `sh verify-rooms.sh`
+to exercise offline reload, lost acknowledgement, replay and download on
+all three implementations. For transaction tests install
+`python -m pip install 'psycopg[binary]==3.3.11'`, configure PGHOST, PGUSER
+and PGPASSWORD for a disposable PostgreSQL instance with database creation
+rights, then run `sh verify-postgres.sh`. Both scripts use in-memory file storage.
+
 ## Independent client experiment
 
 [Operations desk](jobs/desk.html) is a static browser client. It imports no

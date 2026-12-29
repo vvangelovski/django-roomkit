@@ -137,6 +137,16 @@ jobs:
         run: bash compatibility/tutorial.sh
   maintenance:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
     timeout-minutes: 12
     defaults:
       run:
@@ -158,3 +168,11 @@ jobs:
           path: fieldroom-client
           persist-credentials: false
       - run: sh rust.sh ../../fieldroom-client
+      - run: python -m pip install -r requirements-rooms.txt 'psycopg[binary]==3.3.11'
+      - run: LAB_ROOMS=1 python manage.py makemigrations --check --dry-run jobs
+      - run: sh verify-rooms.sh
+      - run: sh verify-postgres.sh
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres

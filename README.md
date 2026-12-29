@@ -13,7 +13,7 @@ Book a machine, inspect it and deliver a report. The tutorial adds optional
 [Mailroom](https://github.com/vvangelovski/mailroom) to the five projects above.
 Run `bash compatibility/tutorial.sh` from this directory with Python 3.12 and Git.
 
-[Maintenance lab](examples/maintenance/README.md) starts with Engineroom’s request API. Try one [independent browser client](examples/maintenance/README.md#independent-client-experiment) with that API, explicit Engineroom and plain Django.
+[Maintenance lab](examples/maintenance/README.md) starts with Engineroom’s request API. Try one [independent browser client](examples/maintenance/README.md#independent-client-experiment) with that API, explicit Engineroom and plain Django. Add [inspection photos and local notifications](examples/maintenance/README.md#photos-and-notifications) with Storeroom and Mailroom.
 
 Nothing here runs in your application. There is no package to install, and nothing calls an AI service.
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django import forms
 from django.db import models, transaction
 
@@ -20,8 +21,22 @@ class Event(models.Model):
     priority = models.CharField(max_length=10, default="")
 
 
+if settings.LAB_ROOMS:
+
+    class Notice(models.Model):
+        identity = models.CharField(max_length=64, unique=True)
+        event = models.OneToOneField(Event, on_delete=models.PROTECT)
+        recipient = models.IntegerField()
+
+    class Evidence(models.Model):
+        event = models.OneToOneField(Event, on_delete=models.PROTECT)
+        revision = models.OneToOneField("storeroom.Revision", on_delete=models.PROTECT)
+
+
 class Report(forms.Form):
     notes = forms.CharField(max_length=300)
+    if settings.LAB_ROOMS:
+        photo_token = forms.CharField(max_length=36, required=False)
 
 
 class Approval(forms.Form):
@@ -73,9 +88,13 @@ def apply(job, actor, action, values):
         revision=job.revision,
     ).update(**changes):
         raise Changed
-    Event.objects.create(
+    event = Event.objects.create(
         job=job,
         actor=actor,
         action=action,
         **(values if action == "request_repair" else {}),
     )
+    if settings.LAB_ROOMS:
+        from .rooms import record
+
+        record(job, event, values.get("photo_token"))

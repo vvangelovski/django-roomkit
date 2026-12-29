@@ -1,0 +1,3 @@
+-r requirements.txt
+-r ../../compatibility/extensions.txt
+Pillow==13.0.0

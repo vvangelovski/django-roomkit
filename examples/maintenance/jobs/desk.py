@@ -54,6 +54,17 @@ def records(request):
                 "operations": operations,
             }
         )
+        if settings.LAB_ROOMS:
+            from .rooms import describe
+
+            # The offline client alone supplies an upload token.
+            for operation in operations:
+                operation["inputs"] = [
+                    field
+                    for field in operation["inputs"]
+                    if field["key"] != "photo_token"
+                ]
+            describe(results[-1], job)
     return JsonResponse({"records": results})
 
 
