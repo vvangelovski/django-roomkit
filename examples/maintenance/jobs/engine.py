@@ -1,0 +1,66 @@
+from uuid import uuid4
+
+from engineroom import ActorRef, CallContext, Engine, ModelResource, operation
+
+from .models import Approval, Changed, Job, Report, allowed, apply, visible
+
+engine = Engine()
+
+
+@engine.register
+class Orders(ModelResource):
+    model = Job
+    key = "orders"
+    fields = ("state", "asset")
+    revision_field = "revision"
+
+    def scope(self, ctx):
+        return visible(ctx.workspace, int(ctx.actor.key))
+
+    @operation(
+        key="inspect",
+        version=1,
+        form=Report,
+        allowed=lambda c, j: allowed(j, int(c.actor.key), "inspect"),
+        conflict=Changed,
+    )
+    def inspect(self, ctx, job, values):
+        apply(job, int(ctx.actor.key), "inspect", values)
+
+    @operation(
+        key="approve",
+        version=1,
+        form=Approval,
+        allowed=lambda c, j: allowed(j, int(c.actor.key), "approve"),
+        conflict=Changed,
+    )
+    def approve(self, ctx, job, values):
+        apply(job, int(ctx.actor.key), "approve", values)
+
+
+staff = engine.expose(
+    name="staff",
+    resource="orders",
+    actors=("user",),
+    fields=Orders.fields,
+    operations=("inspect", "approve"),
+)
+
+
+def execute(shop, actor, key, action, revision, data, version=1):
+    ctx = CallContext(ActorRef("user", "lab", str(actor)), shop, str(uuid4()))
+    return staff.execute(
+        ctx,
+        key,
+        operation=action,
+        version=version,
+        expected_revision=revision,
+        data=data,
+        include_record=False,
+    ).status.value
+
+
+def discover(shop, actor, key):
+    ctx = CallContext(ActorRef("user", "lab", str(actor)), shop, str(uuid4()))
+    record = staff.get(ctx, key)
+    return list(record.operations) if record else None

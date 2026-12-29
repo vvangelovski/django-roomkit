@@ -1,0 +1,210 @@
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from importlib import import_module
+from uuid import uuid4
+
+from django.contrib.auth.models import User
+from django.test import LiveServerTestCase, TestCase
+
+from .models import Event, Job
+
+url = "/fieldroom/v1/resources/orders"
+headers = {"Authorization": "Bearer demo"}
+
+
+def command():
+    return dict(
+        command_id=str(uuid4()),
+        base_revision="1",
+        action_version=1,
+        answers={"notes": "Loose belt"},
+    )
+
+
+class Fixture:
+    def setUp(self):
+        super().setUp()
+        self.tech, self.lead, self.other = [
+            User.objects.create(username=name).pk for name in ("tech", "lead", "other")
+        ]
+        self.job = Job.objects.create(
+            shop="north", asset="Press 7", tech=self.tech, manager=self.lead
+        )
+        Job.objects.create(
+            shop="south", asset="Press 8", tech=self.tech, manager=self.other
+        )
+        self.path = f"{url}/{self.job.pk}/actions/inspect"
+
+    def send(self, cmd, token="demo"):
+        return self.client.post(
+            self.path,
+            cmd,
+            content_type="application/json",
+            headers={"Authorization": "Bearer " + token},
+        )
+
+    def accepted(self, cmd):
+        for _ in range(2):
+            r = self.send(cmd)
+            self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(Event.objects.count(), 1)
+        self.job.refresh_from_db()
+        self.assertEqual(
+            (self.job.state, self.job.notes, self.job.revision),
+            ("reported", "Loose belt", 2),
+        )
+
+
+class Contract(Fixture, TestCase):
+    def check_path(self, backend):
+        module = import_module("jobs." + backend)
+        execute = module.execute
+
+        def options(actor):
+            return module.discover("north", actor, self.job.pk)
+
+        self.assertIsNone(options(self.other))
+        self.assertEqual(options(self.lead), [])
+        (form,) = options(self.tech)
+        self.assertEqual((form["key"], form["version"]), ("inspect", 1))
+        (field,) = form["inputs"]
+        self.assertEqual(
+            (field["key"], field["required"], field["max_length"]), ("notes", True, 300)
+        )
+
+        def run(
+            actor, action="inspect", revision=1, data=None, shop="north", version=1
+        ):
+            return execute(
+                shop,
+                actor,
+                self.job.pk,
+                action,
+                revision,
+                {} if data is None else data,
+                version,
+            )
+
+        for expected, actual in [
+            ("unavailable", run(self.other)),
+            ("unavailable", run(self.tech, shop="south")),
+            ("unsupported_version", run(self.tech, version=2)),
+            ("invalid", run(self.tech)),
+            ("invalid", run(self.tech, data={"notes": "x", "manager": 3})),
+            ("conflict", run(self.tech, revision=0)),
+            ("forbidden", run(self.lead)),
+            ("forbidden", run(self.lead, "approve")),
+            ("unavailable", run(self.tech, "erase")),
+        ]:
+            self.assertEqual(actual, expected)
+        self.assertFalse(Event.objects.exists())
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as sql:
+            self.assertEqual(run(self.tech, data={"notes": "Leak"}), "ok")
+        print(backend, "inspect SQL including savepoints", len(sql))
+        self.assertEqual(options(self.tech), [])
+        self.assertEqual([op["key"] for op in options(self.lead)], ["approve"])
+        self.assertEqual(run(self.tech), "conflict")
+        self.assertEqual(run(self.tech, "approve", 2), "forbidden")
+        self.assertEqual(run(self.lead, "approve", 2), "ok")
+        self.assertEqual(run(self.lead, "approve", 3), "forbidden")
+        self.assertEqual(
+            list(Event.objects.order_by("pk").values_list("actor", "action")),
+            [(self.tech, "inspect"), (self.lead, "approve")],
+        )
+
+    def test_plain(self):
+        self.check_path("plain")
+
+    def test_engine(self):
+        self.check_path("engine")
+
+    def test_fieldroom(self):
+        self.assertEqual(self.client.get(url).status_code, 401)
+        rows = self.client.get(url, headers=headers).json()["records"]
+        self.assertEqual([r["values"]["asset"] for r in rows], ["Press 7"])
+        cmd = command()
+        self.assertEqual(self.send(cmd, "other").status_code, 404)
+        self.assertEqual(self.send(dict(cmd, base_revision="0")).status_code, 409)
+        self.assertEqual(self.send(dict(cmd, answers={})).status_code, 422)
+        self.accepted(cmd)
+        self.assertEqual(
+            self.send(dict(cmd, answers={"notes": "Changed"})).status_code, 409
+        )
+
+    def test_reassigned(self):
+        cmd = command()
+        Job.objects.filter(pk=self.job.pk).update(tech=self.lead, revision=2)
+        self.assertEqual(self.send(cmd).status_code, 404)
+        self.assertFalse(Event.objects.exists())
+
+
+class Native(Fixture, TestCase):
+    @unittest.skipUnless(os.getenv("DRAFT"), "Run rust.sh")
+    def test_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            args = [
+                os.environ["DRAFT"],
+                folder + "/draft.db",
+                f"north/{self.tech}/{self.job.pk}",
+            ]
+            cmd = command()
+            subprocess.run(args + ["save"], input=json.dumps(cmd).encode(), check=True)
+            stored = json.loads(subprocess.check_output(args + ["read"]))
+            self.assertEqual(stored, cmd)
+            self.accepted(stored)
+
+
+@unittest.skipUnless(os.getenv("BROWSER"), "Set BROWSER=1 with Playwright installed")
+class Browser(Fixture, LiveServerTestCase):
+    def test_mobile_width(self):
+        self.roundtrip(390)
+
+    def test_desktop_width(self):
+        self.roundtrip(1280)
+
+    def roundtrip(self, width):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
+            context = browser.new_context(viewport={"width": width, "height": 800})
+            page = context.new_page()
+            page.set_default_timeout(5000)
+            page.goto(self.live_server_url)
+            page.get_by_text("Ready", exact=True).wait_for()
+            page.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
+            page.locator("textarea").fill("Loose belt")
+            context.set_offline(True)
+            page.locator("button").click()
+            page.get_by_text("Pending on this device").wait_for()
+            page.close()
+            page = context.new_page()
+            page.set_default_timeout(5000)
+            page.goto(self.live_server_url)
+            page.get_by_text("Pending on this device").wait_for()
+            self.assertEqual(page.locator("textarea").input_value(), "Loose belt")
+            context.set_offline(False)
+            # Drop the reply after the real server committed.
+            page.evaluate("""() => {
+              const send=window.fetch;
+              window.fetch=async (...args)=>{
+                const response=await send(...args);
+                window.fetch=send;
+                window.lost=response.ok;
+                throw Error("lost response");
+              };
+            }""")
+            page.locator("button").click()
+            page.wait_for_function("window.lost === true")
+            page.locator("button").click()
+            page.get_by_text("Inspection accepted").wait_for()
+            self.assertIsNone(page.evaluate("localStorage.getItem(key)"))
+            context.close()
+            browser.close()
+        self.assertEqual(Event.objects.count(), 1)
