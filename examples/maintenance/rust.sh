@@ -19,4 +19,6 @@ serde_json="1"
 TOML
 export CARGO_TARGET_DIR="$work/target"
 cargo build --manifest-path "$work/Cargo.toml"
-DRAFT="$work/target/debug/draft" python manage.py test jobs.tests.Native
+for backend in plain engine simple; do
+    LAB_BACKEND="$backend" DRAFT="$work/target/debug/draft" python manage.py test jobs.tests.Native
+done

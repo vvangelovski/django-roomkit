@@ -1,6 +1,6 @@
-from .models import Approval, Changed, Report, allowed, apply, visible
+from .models import Approval, Changed, Repair, Report, allowed, apply, visible
 
-FORMS = {"inspect": Report, "approve": Approval}
+FORMS = {"inspect": Report, "approve": Approval, "request_repair": Repair}
 
 
 def execute(request, key, action, revision, data, version=1):
@@ -26,6 +26,18 @@ def execute(request, key, action, revision, data, version=1):
     return "ok"
 
 
+def describe(name, field):
+    result = {"key": name, "required": field.required}
+    if hasattr(field, "choices"):
+        result["type"] = "choice"
+        result["choices"] = [
+            {"value": value, "label": label} for value, label in field.choices
+        ]
+    else:
+        result.update(type="text", max_length=field.max_length)
+    return result
+
+
 def discover(request, key):
     job = visible(request.workspace, request.user.pk).filter(pk=key).first()
     if not job:
@@ -34,10 +46,7 @@ def discover(request, key):
         {
             "key": name,
             "version": 1,
-            "inputs": [
-                {"key": k, "required": f.required, "max_length": f.max_length}
-                for k, f in form().fields.items()
-            ],
+            "inputs": [describe(k, f) for k, f in form().fields.items()],
         }
         for name, form in FORMS.items()
         if allowed(job, request.user.pk, name)

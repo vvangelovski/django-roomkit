@@ -6,8 +6,9 @@ import unittest
 from importlib import import_module
 from uuid import uuid4
 
+from django.conf import settings
 from django.contrib.auth.models import User
-from django.test import LiveServerTestCase, TestCase, RequestFactory
+from django.test import LiveServerTestCase, RequestFactory, TestCase
 
 from .models import Event, Job
 
@@ -115,14 +116,71 @@ class Contract(Fixture, TestCase):
             self.assertEqual(run(self.tech, data={"notes": "Leak"}), "ok")
         print(backend, "inspect SQL including savepoints", len(sql))
         self.assertEqual(options(self.tech), [])
-        self.assertEqual([op["key"] for op in options(self.lead)], ["approve"])
+        self.assertEqual(
+            {op["key"] for op in options(self.lead)}, {"approve", "request_repair"}
+        )
         self.assertEqual(run(self.tech), "conflict")
         self.assertEqual(run(self.tech, "approve", 2), "forbidden")
-        self.assertEqual(run(self.lead, "approve", 2), "ok")
+        repair = next(op for op in options(self.lead) if op["key"] == "request_repair")
+        reason, priority = repair["inputs"]
+        self.assertEqual(
+            (reason["key"], reason["required"], reason["max_length"]),
+            ("reason", True, 240),
+        )
+        self.assertEqual(
+            (priority["key"], priority["type"], priority["required"]),
+            ("priority", "choice", True),
+        )
+        self.assertEqual(
+            priority["choices"],
+            [
+                {"value": "normal", "label": "Normal"},
+                {"value": "urgent", "label": "Urgent"},
+            ],
+        )
+        payload = {"reason": " Replace belt ", "priority": "urgent"}
+
+        def repair_as(actor, revision=2, values=payload, shop="north"):
+            return run(actor, "request_repair", revision, values, shop)
+
+        self.assertEqual(repair_as(self.tech), "forbidden")
+        self.assertEqual(repair_as(self.lead, shop="south"), "unavailable")
+        self.assertEqual(repair_as(self.lead, 1), "conflict")
+        for bad in (
+            {"priority": "now"},
+            {"reason": "   "},
+            {"reason": "x" * 241},
+            {"actor": 0},
+        ):
+            self.assertEqual(repair_as(self.lead, values=payload | bad), "invalid")
+        self.assertEqual(Event.objects.count(), 1)
+        with CaptureQueriesContext(connection) as sql:
+            self.assertEqual(repair_as(self.lead), "ok")
+        print(backend, "repair SQL including savepoints", len(sql))
+        self.assertEqual(repair_as(self.lead), "conflict")
+        self.assertEqual(repair_as(self.lead, 3), "forbidden")
         self.assertEqual(run(self.lead, "approve", 3), "forbidden")
+        self.job.refresh_from_db()
+        self.assertEqual((self.job.state, self.job.revision), ("repair_requested", 3))
+        event = Event.objects.get(action="request_repair")
+        self.assertEqual((event.reason, event.priority), ("Replace belt", "urgent"))
+        self.assertEqual([op["key"] for op in options(self.tech)], ["inspect"])
+        self.assertEqual(run(self.tech, revision=3, data={"notes": "Fixed"}), "ok")
+        self.assertEqual(run(self.lead, "approve", 4), "ok")
+        self.job.refresh_from_db()
+        self.assertEqual(
+            (self.job.state, self.job.revision, self.job.notes), ("closed", 5, "Fixed")
+        )
+        self.assertEqual(options(self.lead), [])
+        self.assertEqual(run(self.lead, "approve", 5), "forbidden")
         self.assertEqual(
             list(Event.objects.order_by("pk").values_list("actor", "action")),
-            [(self.tech, "inspect"), (self.lead, "approve")],
+            [
+                (self.tech, "inspect"),
+                (self.lead, "request_repair"),
+                (self.tech, "inspect"),
+                (self.lead, "approve"),
+            ],
         )
 
     def test_plain(self):
@@ -146,6 +204,43 @@ class Contract(Fixture, TestCase):
         self.assertEqual(
             self.send(dict(cmd, answers={"notes": "Changed"})).status_code, 409
         )
+
+    def test_manager_and_fieldroom(self):
+        execute = import_module("jobs." + settings.BACKEND).execute
+        manager = RequestFactory().post("/")
+        manager.user = User.objects.get(pk=self.lead)
+        manager.workspace = "north"
+        first = command()
+        self.accepted(first)
+        self.assertEqual(
+            execute(
+                manager,
+                self.job.pk,
+                "request_repair",
+                2,
+                {"reason": "Loose belt", "priority": "urgent"},
+            ),
+            "ok",
+        )
+        self.assertEqual(self.send(first).json()["revision"], "2")
+        rows = self.client.get(url, headers=headers).json()["records"]
+        self.assertEqual(rows[0]["actions"], ["inspect"])
+        followup = dict(
+            command(), base_revision=rows[0]["revision"], answers={"notes": "Fixed"}
+        )
+        self.assertEqual(self.send(followup).json()["revision"], "4")
+        self.assertEqual(execute(manager, self.job.pk, "approve", 4, {}), "ok")
+        self.assertEqual(Event.objects.count(), 4)
+
+    def test_direct_approval(self):
+        self.accepted(command())
+        manager = RequestFactory().post("/")
+        manager.user = User.objects.get(pk=self.lead)
+        manager.workspace = "north"
+        execute = import_module("jobs." + settings.BACKEND).execute
+        self.assertEqual(execute(manager, self.job.pk, "approve", 2, {}), "ok")
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.state, "closed")
 
     def test_reassigned(self):
         cmd = command()

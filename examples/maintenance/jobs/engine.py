@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from engineroom import ActorRef, CallContext, Engine, ModelResource, operation
 
-from .models import Approval, Changed, Job, Report, allowed, apply, visible
+from .models import Approval, Changed, Job, Repair, Report, allowed, apply, visible
 
 engine = Engine()
 
@@ -37,13 +37,23 @@ class Orders(ModelResource):
     def approve(self, ctx, job, values):
         apply(job, int(ctx.actor.key), "approve", values)
 
+    @operation(
+        key="request_repair",
+        version=1,
+        form=Repair,
+        allowed=lambda c, j: allowed(j, int(c.actor.key), "request_repair"),
+        conflict=Changed,
+    )
+    def request_repair(self, ctx, job, values):
+        apply(job, int(ctx.actor.key), "request_repair", values)
+
 
 staff = engine.expose(
     name="staff",
     resource="orders",
     actors=("user",),
     fields=Orders.fields,
-    operations=("inspect", "approve"),
+    operations=("inspect", "approve", "request_repair"),
 )
 
 

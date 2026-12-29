@@ -16,6 +16,8 @@ class Event(models.Model):
     job = models.ForeignKey(Job, on_delete=models.CASCADE)
     actor = models.IntegerField()
     action = models.CharField(max_length=16)
+    reason = models.CharField(max_length=240, default="")
+    priority = models.CharField(max_length=10, default="")
 
 
 class Report(forms.Form):
@@ -24,6 +26,11 @@ class Report(forms.Form):
 
 class Approval(forms.Form):
     pass
+
+
+class Repair(forms.Form):
+    reason = forms.CharField(max_length=240)
+    priority = forms.ChoiceField(choices=[("normal", "Normal"), ("urgent", "Urgent")])
 
 
 class Changed(Exception):
@@ -36,9 +43,9 @@ def visible(shop, actor):
 
 def allowed(job, actor, action):
     if action == "inspect":
-        return job.tech == actor and job.state == "open"
+        return job.tech == actor and job.state in ("open", "repair_requested")
     return (
-        action == "approve"
+        action in ("approve", "request_repair")
         and job.manager == actor
         and actor != job.tech
         and job.state == "reported"
@@ -48,7 +55,11 @@ def allowed(job, actor, action):
 @transaction.atomic
 def apply(job, actor, action, values):
     changes = {
-        "state": "reported" if action == "inspect" else "closed",
+        "state": {
+            "inspect": "reported",
+            "approve": "closed",
+            "request_repair": "repair_requested",
+        }[action],
         "revision": job.revision + 1,
     }
     if action == "inspect":
@@ -62,4 +73,9 @@ def apply(job, actor, action, values):
         revision=job.revision,
     ).update(**changes):
         raise Changed
-    Event.objects.create(job=job, actor=actor, action=action)
+    Event.objects.create(
+        job=job,
+        actor=actor,
+        action=action,
+        **(values if action == "request_repair" else {}),
+    )

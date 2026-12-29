@@ -2,7 +2,7 @@
 
 Can a technician inspect Press 7 offline and submit once after reconnecting?
 Can a manager discover and approve the report without giving technicians
-approval rights? This example uses one model, one transaction and two
+approval rights? This example uses one model, one transaction and three
 interchangeable dispatchers. It is a local experiment with synthetic data.
 
 ## Try the inspection
@@ -13,15 +13,15 @@ Use Python 3.12 and Git. From examples/maintenance run the following.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-LAB_BACKEND=engine python demo.py
+LAB_BACKEND=simple python demo.py
 ```
 
 Open http://127.0.0.1:8027/ in a fresh browser profile. Wait for Ready,
 go offline in developer tools, enter Loose belt and submit. Reopen the same
 address offline in that profile. Restore connectivity and retry. Expect
 Inspection accepted. Stop the server, clear site data and repeat with
-`LAB_BACKEND=plain python demo.py`. Each server starts from scratch.
-The manager's approval runs in the contract tests. The UI only handles
+`LAB_BACKEND=plain python demo.py` or `LAB_BACKEND=engine python demo.py`. Each server starts from scratch.
+Manager approval and repair requests run in the contract tests. The UI only handles
 the technician's report.
 
 Never expose this server or use real inspection data. It embeds a demo
@@ -38,7 +38,7 @@ python -m playwright install chromium --only-shell
 sh verify.sh
 ```
 
-The first command compares both dispatchers directly. The script also
+The first command compares all three dispatchers directly. The script also
 routes Fieldroom through each dispatcher. Browser tests close and reopen
 a tab offline, suppress the first successful response, retry the same UUID
 and check the database for one event at widths 390 and 1280. The HTTP
@@ -60,7 +60,7 @@ test client submits the recovered command twice and checks one event.
 ```sh
 git clone https://github.com/vvangelovski/fieldroom /tmp/maintenance-fieldroom
 git -C /tmp/maintenance-fieldroom checkout c9abd40331346b1a8ac224ae2b7a9b32f79bc3c3
-LAB_BACKEND=engine sh rust.sh /tmp/maintenance-fieldroom
+sh rust.sh /tmp/maintenance-fieldroom
 ```
 
 The Python package uses Roomkit's existing Fieldroom server pin in
@@ -69,32 +69,65 @@ client revision. The test harness supplies transport. The browser uses
 ordinary HTML and JavaScript with the same Fieldroom HTTP protocol.
 Neither path exercises NSH, a native login, camera capture or a real phone.
 
-## What changed when we added a second consumer?
+## What did the simpler API save?
 
-The technician submits through Fieldroom. A second consumer asks which
-operations the current actor may perform, including the input key, maximum
-length and required flag. It then runs manager approval directly.
-[The contract](jobs/tests.py) checks the same decisions before and after
-submission. Both dispatchers passed on SQLite and PostgreSQL 16.16 with
-Django 5.2.20. Both used five SQL statements including savepoints for
-one successful direct inspection in Django TestCase.
+All implementations take the same authenticated Django request. The test
+fixture supplies a trusted workspace and loads the users before measurement.
+The two-operation [baseline](https://github.com/vvangelovski/django-roomkit/commit/5508b3156e46498b38ec6ba0c8286c04a8223456)
+uses this same calling convention. The older explicit adapter used 52 lines
+with separate actor and shop arguments.
 
-| Nonblank lines | [Plain Django](jobs/plain.py) | [Engineroom](jobs/engine.py) |
-| --- | ---: | ---: |
-| Dispatch through execute | 23 | 48 |
-| Added discover function | 16 | 4 |
-| Total | 39 | 52 |
+| Dispatcher | Inspect and approve | With request_repair | Net change |
+| --- | ---: | ---: | ---: |
+| [Plain Django](jobs/plain.py) | 39 | 46 | +7 |
+| [Explicit Engineroom](jobs/engine.py) | 56 | 65 | +9 |
+| [Request-based Engineroom](jobs/simple.py) | 26 | 31 | +5 |
 
-Count the nonblank lines before and from `def discover` in each file.
-Shared models, policy, forms, Fieldroom transport and tests are excluded.
-The plain implementation only describes these two forms. Engineroom
-also supplies labels, types and structured errors. The comparison measures
-code size and query counts. It cannot establish developer hours saved or
-a lower defect rate. The two paths share policy, so a shared policy error
-could affect both.
+Count nonblank lines after formatting. With full Git history, run this
+from examples/maintenance to compare both snapshots.
 
-Keep plain Django for small fixed workflows. Try Engineroom when multiple
-clients need permission-aware discovery. Fieldroom currently validates
-the form before dispatch and the dispatcher validates it again. Measure
-that overlap before generalizing an integration. A useful next test is a
-third operation with a new input type and a second independently built UI.
+```sh
+for f in jobs/plain.py jobs/engine.py jobs/simple.py; do
+    echo "$f"
+    git show "5508b31:examples/maintenance/$f" | grep -cv '^$'
+    grep -cv '^$' "$f"
+done
+```
+
+These counts include the execute and discovery wrappers. They exclude
+the shared models, authorization rules, transaction, forms, tests and client.
+The plain adapter describes only the input types needed here. Engineroom
+also returns labels and structured errors. Neither line counts nor query
+counts measure developer hours or defect rates.
+
+## Exercise a repair loop
+
+A manager may approve a reported job immediately or request a repair.
+The latter requires a reason and a choice of normal or urgent priority.
+The event retains both. Approval stays blocked until a technician reports
+again. [The tests](jobs/tests.py) verify the following sequence.
+
+| Revision | State | Next step |
+| --- | --- | --- |
+| 1 | open | Technician inspects |
+| 2 | reported | Manager requests a repair |
+| 3 | repair_requested | Technician reinspects |
+| 4 | reported | Manager approves |
+| 5 | closed | Neither role has actions |
+
+The mixed-client test retries the original Fieldroom command at revision 3.
+It receives the original receipt for revision 2 and leaves the repair open.
+The subsequent inspection uses a fresh command ID. The manager calls the
+dispatcher directly. The technician uses the Fieldroom endpoint. There is
+no manager UI, external notification or real repair dispatch in this demo.
+
+In local runs with Python 3.12.9, Django 5.2.20, SQLite and PostgreSQL 16.16,
+each dispatcher used five SQL statements including savepoints for a direct
+successful inspection and five for a direct repair request. This excludes
+discovery, authentication, Fieldroom receipts and HTTP transport.
+Run the contract tests to see the measured counts.
+
+For this workflow the request API removes the explicit context and exposure
+setup. Use explicit exposures when different interfaces require different
+actors, fields or operations. The lab alone cannot establish a benefit for
+applications that do not need discovery or multiple clients.

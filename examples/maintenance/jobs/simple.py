@@ -1,7 +1,7 @@
 from engineroom import Resource, available_operations, operation, register
 from engineroom import execute as dispatch
 
-from .models import Changed, Job, Report, allowed, apply, visible
+from .models import Changed, Job, Repair, Report, allowed, apply, visible
 
 
 @register(Job)
@@ -25,6 +25,13 @@ class Orders(Resource):
     @operation
     def approve(self, request, job):
         apply(job, request.user.pk, "approve", {})
+
+    def can_request_repair(self, request, job):
+        return allowed(job, request.user.pk, "request_repair")
+
+    @operation(form=Repair)
+    def request_repair(self, request, job, **values):
+        apply(job, request.user.pk, "request_repair", values)
 
 
 def execute(request, key, action, revision, data, version=1):

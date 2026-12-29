@@ -31,7 +31,7 @@ async function load(){
   await navigator.serviceWorker.register("/worker.js");
   await navigator.serviceWorker.ready;
   pending=JSON.parse(localStorage.getItem(key));
-  record=pending?.record || (await (await fetch(url,{headers})).json()).records.find(r=>r.values.state==="open");
+  record=pending?.record || (await (await fetch(url,{headers})).json()).records.find(r=>r.actions.includes("inspect"));
   if (!record) {show("No open assignment"); return;}
   document.querySelector("h1").textContent=record.values.asset;
   document.querySelector("#revision").textContent="Order "+record.id+" · Revision "+record.revision;
