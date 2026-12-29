@@ -15,7 +15,7 @@ if not settings.LAB_ROOMS:
     raise unittest.SkipTest("Run with LAB_ROOMS=1")
 
 from PIL import Image
-from mailroom.api import work
+from mailroom.api import observe, work
 from mailroom.models import Delivery, Plan
 from storeroom.models import Upload, Revision
 from .models import Evidence, Notice
@@ -80,6 +80,22 @@ class Integration(Fixture, TransactionTestCase):
         withdraw("north", token, "staff", apply=True)
         self.assertEqual(self.client.get(path, headers=headers).status_code, 404)
 
+    def test_local_receipt_after_lost_reply(self):
+        from .rooms import Receiver
+
+        self.accepted(self.cmd)
+        deliver = Receiver.deliver
+
+        def lose_reply(receiver, message):
+            deliver(receiver, message)
+            raise TimeoutError
+
+        with patch.object(Receiver, "deliver", lose_reply):
+            self.assertEqual(work()["accepted"], 1)
+        self.assertEqual(work(), {"expired": 0})
+        self.assertEqual(Notice.objects.count(), 1)
+        self.assertEqual(Delivery.objects.get().attempts, 1)
+
     def test_wrong_order_and_reassignment(self):
         self.assertEqual(
             self.client.put(self.upload, b"bad", headers=headers).status_code, 400
@@ -118,11 +134,20 @@ class Integration(Fixture, TransactionTestCase):
 
         self.stage()
         self.accepted(self.cmd)
-        with patch.object(Receiver, "deliver", lose_reply):
+        with (
+            patch.object(Receiver, "deliver", lose_reply),
+            patch.object(Receiver, "observed", side_effect=ConnectionError),
+        ):
             self.assertEqual(work()["unknown"], 1)
+            self.assertEqual(
+                list(observe("north", apply=True))[0]["status"], "unavailable"
+            )
         self.assertEqual(work(), {"expired": 0})
         self.assertEqual(Notice.objects.count(), 1)
         self.assertEqual(Delivery.objects.get().state, "unknown")
+        self.assertEqual(list(observe("north", apply=True))[0]["status"], "confirmed")
+        self.assertEqual(Delivery.objects.get().state, "accepted")
+        self.assertEqual(Delivery.objects.get().attempts, 1)
 
 
 @unittest.skipUnless(os.getenv("BROWSER"), "Run verify-rooms.sh")
