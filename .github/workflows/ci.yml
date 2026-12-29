@@ -178,3 +178,16 @@ jobs:
           PGHOST: localhost
           PGUSER: postgres
           PGPASSWORD: postgres
+      - name: Compare delivery recovery on SQLite and PostgreSQL
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          LAB_ROOMS: "1"
+        run: |
+          python -m pip install --no-deps "django-mailroom @ git+https://github.com/vvangelovski/mailroom@d603fdf2fe60256a2ee4e40c1da9bc56118c3800"
+          for backend in plain engine simple; do
+            export LAB_BACKEND="$backend"
+            python manage.py test jobs.delivery_benchmark jobs.test_rooms.Integration
+            LAB_POSTGRES=1 python manage.py test jobs.delivery_benchmark jobs.test_rooms.Integration
+          done

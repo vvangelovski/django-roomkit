@@ -112,6 +112,14 @@ def record(job, event, token):
 
 
 class Receiver:
+    def observed(self, message):
+        return Notice.objects.filter(
+            identity=message.idempotency_key,
+            event_id=message.payload["event"],
+            event__job__shop=message.tenant,
+            recipient=message.target,
+        ).exists()
+
     def deliver(self, message):
         event = Event.objects.select_related("job").get(
             pk=message.payload["event"], job__shop=message.tenant

@@ -62,7 +62,10 @@ Storeroom stages bytes on reconnect. The inspection transaction publishes the
 verified revision and queues a Mailroom notification together. A rollback can
 leave unpublished bytes, with no queued notification. A lost acknowledgement
 can be retried with the same command. The demo runs a local receiver after
-commit. No email or external API call leaves the demo.
+commit. A lost dispatch reply can be confirmed by matching the notice,
+delivery key, shop, event and recipient. If the read fails too, the worker
+holds the attempt until a later observation confirms it. No email or external
+API call leaves the demo. See the [delivery benchmark](delivery.md).
 
 Use synthetic data only. The browser stores pending data unencrypted in
 IndexedDB. Restarting the demo loses server files and records. Use a fresh
