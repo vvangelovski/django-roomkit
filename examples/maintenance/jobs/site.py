@@ -5,6 +5,8 @@ from fieldroom import FieldroomSite
 class Site(FieldroomSite):
     def authenticate(self, request):
         name = {
+            "Bearer relief": "relief",
+            "Bearer supervisor": "supervisor",
             "Bearer demo": "tech",
             "Bearer other": "other",
             "Bearer lead": "lead",

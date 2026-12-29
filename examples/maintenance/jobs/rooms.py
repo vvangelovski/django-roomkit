@@ -99,7 +99,7 @@ def record(job, event, token):
             "number": revision.number,
             "digest": revision.upload.digest,
         }
-    recipient = job.manager if event.action == "inspect" else job.tech
+    recipient = job.manager if event.action in ("inspect", "escalate") else job.tech
     enqueue(
         tenant=job.shop,
         source="maintenance",
@@ -116,7 +116,11 @@ class Receiver:
         event = Event.objects.select_related("job").get(
             pk=message.payload["event"], job__shop=message.tenant
         )
-        recipient = event.job.manager if event.action == "inspect" else event.job.tech
+        recipient = (
+            event.job.manager
+            if event.action in ("inspect", "escalate")
+            else event.job.tech
+        )
         if str(recipient) != message.target:
             raise Rejected
         Notice.objects.get_or_create(

@@ -23,7 +23,13 @@ def authenticate(request):
 @require_GET
 def profiles(request):
     return JsonResponse(
-        {"Technician": "demo", "Manager": "lead", "Other workshop": "other"}
+        {
+            "Technician": "demo",
+            "Relief": "relief",
+            "Supervisor": "supervisor",
+            "Manager": "lead",
+            "Other workshop": "other",
+        }
     )
 
 
@@ -34,8 +40,19 @@ def records(request):
         return JsonResponse({"status": "unauthorized"}, status=401)
     backend = import_module("jobs." + settings.BACKEND)
     results = []
-    for job in visible(request.workspace, request.user.pk).order_by("pk"):
-        operations = backend.discover(request, job.pk)
+    jobs = list(visible(request.workspace, request.user.pk).order_by("pk"))
+    batch = None
+    if settings.BACKEND == "simple":
+        from engineroom import operations_for
+        from .models import Job
+
+        batch = operations_for(request, Job, [job.pk for job in jobs])
+    for job in jobs:
+        operations = (
+            batch.get(job.pk)
+            if batch is not None
+            else backend.discover(request, job.pk)
+        )
         if operations is None:
             continue
         details = {"Latest report": job.notes}

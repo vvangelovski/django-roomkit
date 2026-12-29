@@ -1,5 +1,5 @@
 // Only the empty shell is cacheable. Never cache authenticated API responses.
-const cacheName = "maintenance-shell-1";
+const cacheName = "maintenance-shell-3";
 self.oninstall = event => event.waitUntil(caches.open(cacheName).then(cache => cache.add("/")));
 self.onactivate = event => event.waitUntil(self.clients.claim());
 self.onfetch = event => {

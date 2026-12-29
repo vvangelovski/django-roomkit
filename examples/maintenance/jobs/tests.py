@@ -264,7 +264,18 @@ class Native(Fixture, TestCase):
             subprocess.run(args + ["save"], input=json.dumps(cmd).encode(), check=True)
             stored = json.loads(subprocess.check_output(args + ["read"]))
             self.assertEqual(stored, cmd)
+
+            def step(flags):
+                return int(
+                    subprocess.check_output([args[0], args[1], str(flags), "step"])
+                )
+
+            self.assertEqual(step(1), 1)
+            self.assertEqual(step(2), 2)
+            self.assertEqual(step(12), 0)
+            self.assertEqual(step(0), 2)
             self.accepted(stored)
+            self.assertEqual(step(28), 3)
 
 
 @unittest.skipUnless(os.getenv("BROWSER"), "Set BROWSER=1 with Playwright installed")
@@ -317,7 +328,7 @@ class Browser(Fixture, LiveServerTestCase):
             page.wait_for_function("window.lost === true")
             page.locator("button").click()
             page.get_by_text("Inspection accepted").wait_for()
-            self.assertIsNone(page.evaluate("localStorage.getItem(key)"))
+            self.assertEqual(page.evaluate("queue.list()"), [])
             context.close()
             browser.close()
         self.assertEqual(Event.objects.count(), 1)

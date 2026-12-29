@@ -1,6 +1,12 @@
 from .models import Approval, Changed, Repair, Report, allowed, apply, visible
 
-FORMS = {"inspect": Report, "approve": Approval, "request_repair": Repair}
+FORMS = {
+    "reassign": Approval,
+    "escalate": Approval,
+    "inspect": Report,
+    "approve": Approval,
+    "request_repair": Repair,
+}
 
 
 def execute(request, key, action, revision, data, version=1):

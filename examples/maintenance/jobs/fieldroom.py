@@ -7,8 +7,7 @@ from fieldroom import Action, Resource, site
 from .models import Job, Report, allowed
 
 
-@site.register
-class Orders(Resource):
+class ManualOrders(Resource):
     key = "orders"
     model = Job
     fields = ("asset", "state")
@@ -36,3 +35,21 @@ class Orders(Resource):
             != "ok"
         ):
             raise ValidationError("Refresh the order.")
+
+
+if settings.BACKEND == "simple":
+    from fieldroom.engineroom import FromEngineroom
+    from . import simple  # register the request API before Fieldroom checks forms
+
+    @site.register
+    class Orders(FromEngineroom):
+        key = "orders"
+        model = Job
+        fields = ("asset", "state")
+        offline = ("inspect",)
+
+        def get_queryset(self, request):
+            request.workspace = site.get_workspace(request)
+            return simple.Orders().get_queryset(request).filter(tech=request.user.pk)
+else:
+    site.register(ManualOrders)

@@ -36,8 +36,8 @@ Inspection accepted. Stop the server, clear site data and repeat with
 The offline client handles technician reports. The desk requires a connection.
 
 Never expose this server or use real inspection data. It embeds a demo
-bearer token. The browser caches the empty shell and stores one submitted
-command in localStorage. Unsubmitted typing is volatile. A held command
+bearer token. The browser caches the empty shell and stores one pending submission
+per order in IndexedDB. Unsubmitted typing is volatile. A held command
 needs review. Clear site data only to discard the entire demo.
 
 ## Photos and notifications
@@ -65,7 +65,7 @@ can be retried with the same command. The demo runs a local receiver after
 commit. No email or external API call leaves the demo.
 
 Use synthetic data only. The browser stores pending data unencrypted in
-localStorage. Restarting the demo loses server files and records. Use a fresh
+IndexedDB. Restarting the demo loses server files and records. Use a fresh
 profile for each run so pending commands never cross demo sessions.
 
 With Chromium and Playwright installed as below, run `sh verify-rooms.sh`
@@ -74,6 +74,45 @@ all three implementations. For transaction tests install
 `python -m pip install 'psycopg[binary]==3.3.11'`, configure PGHOST, PGUSER
 and PGPASSWORD for a disposable PostgreSQL instance with database creation
 rights, then run `sh verify-postgres.sh`. Both scripts use in-memory file storage.
+
+## Two orders and a change of shift
+
+Run `LAB_ROOMS=1 LAB_TEAM=1 python demo.py` in a fresh browser profile.
+Load the technician page online. Go offline and submit Press 7, then
+choose Press 9 and submit a second report. Reload offline. Reconnect
+and retry them in reverse order. Each report keeps its own photo,
+revision and command id. Only submitted orders survive an offline reload.
+A failed upload retries the whole file. After a successful upload the
+browser reuses its receipt. A stale command stays on the device for review.
+
+Restart with fresh site data. On the desk as Manager, choose Reassign for
+Press 7. As Relief, inspect it. As Manager, escalate it. The old manager
+loses access and Supervisor can approve. The rotation, job revision,
+event and notification plan commit together. The demo preassigns both
+successors. It does not implement a staff directory.
+
+The [Fieldroom adapter](jobs/fieldroom.py) opts only inspect into mobile
+discovery. The other operations stay on the desk. The two alternative
+dispatchers keep the manual adapter. The independent browser uses no
+Engineroom code.
+
+### Measure discovery
+
+Run `python manage.py test jobs.test_scale.Scale` for SQLite or use
+`sh verify-postgres.sh` above. The test compares every description for
+1,000 orders and limits batch discovery to two queries. One local
+PostgreSQL 16 run measured 1,000 queries in 1.45 seconds individually
+and one query in 0.036 seconds batched. Timings depend on the host.
+Fieldroom snapshots retain their separate 250-record limit.
+
+### Compare replay decisions
+
+Run `rustup target add wasm32-unknown-unknown` then `sh wasm.sh` in the
+browser test environment. This compiles [the Rust decision](replay.rs)
+and repeats the same three browser suites with its WebAssembly export.
+Both paths use IndexedDB and browser HTTP. The native Rust test below
+uses the same decision function and SQLite with a Django transport harness.
+It does not run an NSH screen or establish mobile transport parity.
 
 ## Independent client experiment
 
@@ -105,9 +144,9 @@ in this experiment.
 This demonstrates that one HTTP client can use all three implementations.
 Plain Django supplies its own form descriptions. The Engineroom adapters
 use built-in discovery. All three still need application code for HTTP,
-record presentation, authentication and policy. This small demo discovers
-operations one record at a time. It measures neither large queues nor the
-time a different developer would take to implement a client.
+record presentation, authentication and policy. The request API batches operation discovery.
+The comparison below measures discovery alone. Rendering dispatch and
+evidence details can still query per order.
 
 ## Repeat the comparison
 
@@ -139,18 +178,19 @@ test client submits the recovered command twice and checks one event.
 
 ```sh
 git clone https://github.com/vvangelovski/fieldroom /tmp/maintenance-fieldroom
-git -C /tmp/maintenance-fieldroom checkout c9abd40331346b1a8ac224ae2b7a9b32f79bc3c3
+git -C /tmp/maintenance-fieldroom checkout 531841d197fa724d8ef9b0266805d2016759fa1d
 sh rust.sh /tmp/maintenance-fieldroom
 ```
 
-The Python package uses Roomkit's existing Fieldroom server pin in
-[requirements.txt](requirements.txt). The Rust checkout is a separate
-client revision. The test harness supplies transport. The browser uses
+The Python package uses the lab Fieldroom server pin in
+[requirements.txt](requirements.txt). The Rust checkout is the same
+revision. The test harness supplies transport. The browser uses
 ordinary HTML and JavaScript with the same Fieldroom HTTP protocol.
 Neither path exercises NSH, a native login, camera capture or a real phone.
 
 ## What did the simpler API save?
 
+This historical comparison ends at dd9eb69, before the two handoff operations.
 All implementations take the same authenticated Django request. The test
 fixture supplies a trusted workspace and loads the users before measurement.
 The two-operation [baseline](https://github.com/vvangelovski/django-roomkit/commit/5508b3156e46498b38ec6ba0c8286c04a8223456)
@@ -170,7 +210,7 @@ from examples/maintenance to compare both snapshots.
 for f in jobs/plain.py jobs/engine.py jobs/simple.py; do
     echo "$f"
     git show "5508b31:examples/maintenance/$f" | grep -cv '^$'
-    grep -cv '^$' "$f"
+    git show "dd9eb69:examples/maintenance/$f" | grep -cv '^$'
 done
 ```
 

@@ -47,13 +47,33 @@ class Orders(ModelResource):
     def request_repair(self, ctx, job, values):
         apply(job, int(ctx.actor.key), "request_repair", values)
 
+    @operation(
+        key="reassign",
+        version=1,
+        form=Approval,
+        allowed=lambda c, j: allowed(j, int(c.actor.key), "reassign"),
+        conflict=Changed,
+    )
+    def reassign(self, ctx, job, values):
+        apply(job, int(ctx.actor.key), "reassign", values)
+
+    @operation(
+        key="escalate",
+        version=1,
+        form=Approval,
+        allowed=lambda c, j: allowed(j, int(c.actor.key), "escalate"),
+        conflict=Changed,
+    )
+    def escalate(self, ctx, job, values):
+        apply(job, int(ctx.actor.key), "escalate", values)
+
 
 staff = engine.expose(
     name="staff",
     resource="orders",
     actors=("user",),
     fields=Orders.fields,
-    operations=("inspect", "approve", "request_repair"),
+    operations=("escalate", "reassign", "inspect", "approve", "request_repair"),
 )
 
 

@@ -1,3 +1,3 @@
-engineroom @ git+https://github.com/vvangelovski/engineroom@132911f1aaa7f129c6472e3657cd68ab9271038a
-django-fieldroom @ git+https://github.com/vvangelovski/fieldroom@8e358e7c05579778979865c094da8594f31d2929#subdirectory=django-fieldroom
+engineroom @ git+https://github.com/vvangelovski/engineroom@c340157ae90a1d0c2c06207701092c8e64b58eb1
+django-fieldroom @ git+https://github.com/vvangelovski/fieldroom@531841d197fa724d8ef9b0266805d2016759fa1d#subdirectory=django-fieldroom
 Django==5.2.20

@@ -10,6 +10,23 @@ from . import desk
 
 def page(request, name):
     source = Path(__file__).with_name(name).read_text()
+    if name == "index.html":
+        from importlib.resources import files
+
+        script = files("fieldroom").joinpath("static/fieldroom/outbox.js").read_text()
+        import os
+        from base64 import b64encode
+
+        wasm = os.getenv("LAB_WASM")
+        if wasm:
+            data = b64encode(Path(wasm).read_bytes()).decode()
+            script += (
+                f'\nconst bytes=Uint8Array.from(atob("{data}"),c=>c.charCodeAt(0));'
+            )
+            script += "const nextStep=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.next_step;"
+        else:
+            script += "\nconst nextStep=undefined;"
+        source = source.replace("/* outbox */", script)
     if settings.LAB_ROOMS and name == "index.html":
         source = source.replace(
             "<!-- optional upload -->",

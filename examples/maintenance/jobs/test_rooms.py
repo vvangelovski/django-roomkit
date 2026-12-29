@@ -174,3 +174,40 @@ class PhotoBrowser(Fixture, LiveServerTestCase):
             browser.close()
         self.assertEqual(Notice.objects.count(), 1)
         self.assertEqual(Revision.objects.count(), 1)
+
+    def test_two_orders(self):
+        from playwright.sync_api import sync_playwright
+
+        Job.objects.create(
+            shop="north", asset="Press 9", tech=self.tech, manager=self.lead
+        )
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context()
+            page = ctx.new_page()
+            page.set_default_timeout(7000)
+            page.goto(self.live_server_url)
+            page.get_by_text("Ready", exact=True).wait_for()
+            ctx.set_offline(True)
+            for title in ("Press 7", "Press 9"):
+                page.get_by_label("Assignment").select_option(label=title)
+                page.locator("textarea").fill(title)
+                page.locator("input[type=file]").set_input_files(
+                    {"name": "a.png", "mimeType": "image/png", "buffer": sample()}
+                )
+                page.locator("button").click()
+                page.get_by_text("Pending on this device").wait_for()
+            page.reload()
+            page.get_by_text("Pending on this device").wait_for()
+            self.assertEqual(page.evaluate("queue.list().then(rows=>rows.length)"), 2)
+            ctx.set_offline(False)
+            for title in ("Press 9", "Press 7"):
+                page.get_by_label("Assignment").select_option(label=title)
+                self.assertEqual(page.locator("textarea").input_value(), title)
+                page.locator("button").click()
+                page.get_by_text("Inspection accepted").wait_for()
+            self.assertEqual(page.evaluate("queue.list()"), [])
+            browser.close()
+        self.assertEqual(Notice.objects.count(), 2)
+        self.assertEqual(Revision.objects.count(), 2)
+        self.assertEqual(Event.objects.count(), 2)

@@ -33,6 +33,20 @@ class Orders(Resource):
     def request_repair(self, request, job, **values):
         apply(job, request.user.pk, "request_repair", values)
 
+    def can_reassign(self, request, job):
+        return allowed(job, request.user.pk, "reassign")
+
+    @operation
+    def reassign(self, request, job):
+        apply(job, request.user.pk, "reassign", {})
+
+    def can_escalate(self, request, job):
+        return allowed(job, request.user.pk, "escalate")
+
+    @operation
+    def escalate(self, request, job):
+        apply(job, request.user.pk, "escalate", {})
+
 
 def execute(request, key, action, revision, data, version=1):
     result = dispatch(
