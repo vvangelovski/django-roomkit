@@ -13,26 +13,71 @@ Use Python 3.12 and Git. From examples/maintenance run the following.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-LAB_BACKEND=simple python demo.py
+python demo.py
 ```
 
-Open http://127.0.0.1:8027/ in a fresh browser profile. Wait for Ready,
+The default is the [request API](jobs/simple.py). For a complete online
+walkthrough, open [Operations desk](http://127.0.0.1:8027/desk/) in two tabs.
+
+1. As Technician, enter a finding and select Inspect.
+2. In both tabs switch to Manager. In the first, enter a reason, choose a
+   priority and select Request repair.
+3. In the second tab select Approve. The stale submission should be
+   refused. Check that the new revision and requested work appear.
+4. In the first tab switch to Technician and inspect again. In the other
+   tab refresh, then approve. Revision 5 should have no actions.
+
+Restart the server to reset the example. To try the original offline
+Fieldroom client open http://127.0.0.1:8027/ in a fresh browser profile. Wait for Ready,
 go offline in developer tools, enter Loose belt and submit. Reopen the same
 address offline in that profile. Restore connectivity and retry. Expect
 Inspection accepted. Stop the server, clear site data and repeat with
 `LAB_BACKEND=plain python demo.py` or `LAB_BACKEND=engine python demo.py`. Each server starts from scratch.
-Manager approval and repair requests run in the contract tests. The UI only handles
-the technician's report.
+The offline client handles technician reports. The desk requires a connection.
 
 Never expose this server or use real inspection data. It embeds a demo
 bearer token. The browser caches the empty shell and stores one submitted
 command in localStorage. Unsubmitted typing is volatile. A held command
 needs review. Clear site data only to discard the entire demo.
 
+## Independent client experiment
+
+[Operations desk](jobs/desk.html) is a static browser client. It imports no
+Django, Engineroom or Fieldroom code. All three dispatchers use the same
+[HTTP adapter](jobs/desk.py). These routes belong to the demo. Engineroom
+does not publish records automatically.
+
+| Relative URL under /desk/ | Contract |
+| --- | --- |
+| GET profiles | Demo identity labels and public test tokens. Never deploy this endpoint. |
+| GET records | Scoped records with id, title, state, details, revision and currently available operations. Each operation supplies key, version and inputs. |
+| POST records/{id} | Send action, version, revision and data as JSON. The server derives actor and workspace from a bearer token, checks authority again and returns a status. |
+
+The client handles text, choices and operations without inputs. It uses
+labels when present and falls back to field keys. Unknown field types
+disable the affected action. Validation errors keep the form open.
+A conflict refreshes the record without replaying the write. If a reply
+is lost the operator must refresh and verify the result before retrying.
+
+[Browser tests](jobs/test_desk.py) start with a Fieldroom report. After
+two manager tabs load, the test temporarily replaces the real priority
+field's choices on the server. On refresh the unchanged client offers
+Same shift and submits its new value. The test verifies the stored event,
+stale approval refusal, reinspection, approval and workshop isolation.
+The same test runs against each dispatcher. No browser responses are stubbed
+in this experiment.
+
+This demonstrates that one HTTP client can use all three implementations.
+Plain Django supplies its own form descriptions. The Engineroom adapters
+use built-in discovery. All three still need application code for HTTP,
+record presentation, authentication and policy. This small demo discovers
+operations one record at a time. It measures neither large queues nor the
+time a different developer would take to implement a client.
+
 ## Repeat the comparison
 
 ```sh
-python manage.py test jobs.tests.Contract
+python manage.py test jobs.tests.Contract jobs.test_desk.Desk
 python -m pip install playwright==1.66.1
 python -m playwright install chromium --only-shell
 sh verify.sh
@@ -117,9 +162,9 @@ again. [The tests](jobs/tests.py) verify the following sequence.
 
 The mixed-client test retries the original Fieldroom command at revision 3.
 It receives the original receipt for revision 2 and leaves the repair open.
-The subsequent inspection uses a fresh command ID. The manager calls the
-dispatcher directly. The technician uses the Fieldroom endpoint. There is
-no manager UI, external notification or real repair dispatch in this demo.
+The subsequent inspection uses a fresh command ID. The original contract test calls the dispatcher directly for manager actions.
+The desk exercises those actions through HTTP. There is no external
+notification or real repair dispatch in this demo.
 
 In local runs with Python 3.12.9, Django 5.2.20, SQLite and PostgreSQL 16.16,
 each dispatcher used five SQL statements including savepoints for a direct

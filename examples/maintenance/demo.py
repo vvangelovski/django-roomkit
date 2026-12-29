@@ -19,4 +19,5 @@ Job.objects.create(
     tech=User.objects.create(username="tech").pk,
     manager=User.objects.create(username="lead").pk,
 )
+User.objects.create(username="other")
 call_command("runserver", "127.0.0.1:8027", use_reloader=False, use_threading=False)

@@ -2,5 +2,5 @@
 set -eu
 for backend in plain engine simple; do
     echo "Fieldroom with $backend"
-    BROWSER=1 LAB_BACKEND="$backend" python manage.py test jobs.tests.Contract jobs.tests.Browser
+    BROWSER=1 LAB_BACKEND="$backend" python manage.py test jobs.tests.Contract jobs.tests.Browser jobs.test_desk
 done

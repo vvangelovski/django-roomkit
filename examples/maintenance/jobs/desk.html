@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operations desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ee;color:#143837;font:16px/1.5 system-ui}
+main{max-width:740px;margin:5vh auto;padding:20px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:16px}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:30px}
+small,output{font:600 13px/1.4 monospace}small{letter-spacing:1px}
+nav{margin:24px 0 12px}article{border-radius:16px;background:white;padding:24px;margin-top:16px;border:1px solid #d3ded8}
+select,button,input{font:inherit;border-radius:8px;padding:10px 14px;background:white;color:inherit;border:1px solid #9cb5ae}
+button{cursor:pointer;font-weight:600}button[type=submit]{background:#114943;color:white;border:none}
+button:disabled,select:disabled{opacity:.5;cursor:wait}
+label{display:grid;gap:5px;font-weight:600;min-width:0}
+input,form select{width:100%;font-weight:400}
+form{display:grid;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid #d3ded8}
+output{display:block;min-height:20px}p{margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+strong{background:#fce8ba;padding:5px 10px;border-radius:6px;font-size:14px}
+</style>
+<main>
+<header><h1>Operations desk</h1><small>LOCAL DEMO</small></header>
+<nav><label>View as<select id="profile"></select></label><button id="reload">Refresh</button></nav>
+<output aria-live="polite"></output>
+<section></section>
+</main>
+<script>
+const profile = document.querySelector("#profile"), reload = document.querySelector("#reload");
+const list = document.querySelector("section"), message = document.querySelector("output");
+function node(tag, text) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+function title(key) {
+  return key.replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+}
+function busy(value) {
+  for (const control of document.querySelectorAll("button,select,input")) control.disabled = value;
+}
+function api(path, body) {
+  const headers = {Authorization: "Bearer " + profile.value};
+  const config = {headers, credentials:"omit", redirect:"error", cache:"no-store"};
+  if (body) {
+    headers["Content-Type"]="application/json";
+    config.method="POST";
+    config.body=JSON.stringify(body);
+  }
+  return fetch(path, config);
+}
+function input(field) {
+  let control;
+  if (field.type === "text") {
+    control = node("input");
+    if (field.max_length != null) control.maxLength = field.max_length;
+    if (field.min_length != null) control.minLength = field.min_length;
+  } else if (field.type === "choice") {
+    control = node("select");
+    control.add(new Option("Choose…",""));
+    for (const item of field.choices) control.add(new Option(item.label,item.value));
+  } else return null;
+  control.name = field.key;
+  control.required = field.required;
+  const label = node("label", field.label || title(field.key));
+  label.append(control);
+  return label;
+}
+function action(record, op) {
+  const form = node("form");
+  for (const field of op.inputs) {
+    const label = input(field);
+    if (!label) return node("p", title(op.key) + " requires an unsupported field.");
+    form.append(label);
+  }
+  const submit = node("button", title(op.key));
+  submit.type = "submit";
+  form.append(submit);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    busy(true);
+    try {
+      const response = await api("records/" + encodeURIComponent(record.id),
+        {action:op.key, version:op.version, revision:record.revision, data});
+      if (response.status === 422) {
+        message.textContent="Check your answers and try again.";
+        return;
+      }
+      if (response.status === 409) await refresh("The form or record changed. Review the latest version.");
+      else if (response.status === 403 || response.status === 404) await refresh("Action unavailable.");
+      else if (response.ok && (await response.json()).status === "ok") await refresh("Saved.");
+      else throw Error();
+    } catch {
+      list.replaceChildren();
+      message.textContent="Outcome unknown. Refresh before acting again.";
+    } finally { busy(false); }
+  });
+  return form;
+}
+function card(record) {
+  const panel = node("article"), row=node("div");
+  row.className = "row";
+  row.append(node("h2",record.title),node("strong",title(record.state)));
+  panel.append(node("small","REVISION " + record.revision),row);
+  for (const [label,value] of Object.entries(record.details)) {
+    if (value) panel.append(node("p",label + " · " + value));
+  }
+  for (const op of record.operations) panel.append(action(record,op));
+  if (!record.operations.length) panel.append(node("p","No actions available."));
+  return panel;
+}
+async function refresh(notice="") {
+  list.replaceChildren();
+  message.textContent="Loading…";
+  busy(true);
+  try {
+    const response=await api("records");
+    if (!response.ok) throw Error();
+    const {records}=await response.json();
+    list.replaceChildren(...records.map(card));
+    message.textContent=notice || (records.length ? "" : "No records available.");
+  } catch {
+    message.textContent="Unable to load records. Refresh to try again.";
+  } finally { busy(false); }
+}
+async function start() {
+  busy(true);
+  const response=await fetch("profiles",{credentials:"omit"});
+  for (const [label,value] of Object.entries(await response.json())) profile.add(new Option(label,value));
+  profile.onchange=reload.onclick=()=>refresh();
+  await refresh();
+}
+start().catch(()=>{message.textContent="Unable to load demo profiles. Reload the page.";});
+</script>
+</html>
