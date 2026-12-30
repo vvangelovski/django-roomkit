@@ -206,7 +206,7 @@ Run it from a commit, save the output in `evidence/`, and say in `limitations` w
 
 ## Five projects
 
-[rooms.txt](rooms.txt) pins the five upstream commits for one Makerroom scenario.
+[rooms.txt](rooms.txt) pins four upstream commits and Ledgerroom 0.1.0b4 from PyPI for one Makerroom scenario.
 From the Roomkit root with Python 3.12 and Git, run the following against a disposable
 PostgreSQL database with permission to create test databases. Set PGPASSWORD if needed.
 
@@ -215,7 +215,7 @@ MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres bash compatibility/
 ```
 
 Omit the database variables for SQLite, which skips races. The script installs the pins in
-a temporary environment, verifies the installed Git revisions and runs the integrated tests.
+a temporary environment, verifies the Git revisions and Ledgerroom index installation and runs the integrated tests.
 Keep the existing downstream pair and Engineroom comparison requirements separate.
 When refreshing a pin, rerun the whole scenario and record a new evidence row.
 
@@ -228,8 +228,8 @@ Use a fresh database. There is no history backfill, device test or archive verif
 
 Run `bash compatibility/tutorial.sh` from the repository root with Git and
 Python 3.12. It installs [the five core pins](rooms.txt) and [two optional
-extensions](extensions.txt) in a disposable environment, checks all seven
-installed Git revisions and executes the [tutorial](../examples/makerroom-integrated/GETTING_STARTED.md).
+extensions](extensions.txt) in a disposable environment, checks six Git revisions
+and the Ledgerroom index installation and executes the [tutorial](../examples/makerroom-integrated/GETTING_STARTED.md).
 Expect one passing Django test. An installation or revision error occurs
 before the tutorial starts. For a failing example, the traceback identifies
 the Markdown block. Keep assertions enabled.

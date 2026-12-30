@@ -1,4 +1,4 @@
-"""Check a clean installation of the requested Git pins before running Makerroom."""
+"""Check a clean installation of the requested Git and PyPI pins before running Makerroom."""
 import argparse
 import json
 import re
@@ -20,6 +20,14 @@ if parser.parse_args().extensions:
     pins.extend(Path(__file__).with_name("extensions.txt").read_text().splitlines())
 remaining = projects.copy()
 for line in pins:
+    if line.startswith("ledgerroom=="):
+        remaining.pop("ledgerroom")
+        version = line.removeprefix("ledgerroom==")
+        package = distribution("ledgerroom")
+        if package.version != version or package.read_text("direct_url.json") is not None:
+            raise SystemExit(f"Expected an index installation of {line}")
+        print("ledgerroom", package.version, "index")
+        continue
     name, ref = line.split(" @ git+")
     repo = remaining.pop(name)
     url = f"https://github.com/vvangelovski/{repo}"
