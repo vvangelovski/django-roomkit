@@ -316,3 +316,45 @@ limitations = "One Django test with synthetic delivery and in-memory files. No d
 "vvangelovski/fieldroom" = "8e358e7c05579778979865c094da8594f31d2929"
 "vvangelovski/mailroom" = "b4b429270c344031f5d2890053b2f848e42c35d4"
 "vvangelovski/storeroom" = "a612e0fbbc155ff2ae1092b7f11df8100c375561"
+
+[[rows]]
+id = "RC-14"
+roomkit_commit = "362590f12ba4d615dc18b8573ab280059fdd8abd"
+status = "integration-verified"
+date = 2026-12-30
+summary = "The five-project booking and cancellation suite passes with Ledgerroom 0.1.0b4 from PyPI."
+scenarios = ["examples/makerroom-integrated/rooms/checks.py"]
+python = "3.12.16"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b10", frontroom = "0.1.0b3", engineroom = "0.1.0.dev0", ledgerroom = "0.1.0b4", django-fieldroom = "0.0.0", wagtail = "8.1.1" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres bash compatibility/test-rooms.sh"
+evidence = "compatibility/evidence/RC-14.txt"
+limitations = "Django test client and test tokens on a fresh database. No device, external archive or backfill. Installed with pip."
+[rows.revisions]
+"vvangelovski/django-backroom" = "e949427f2410770aaadf2203f8575b01ddb1a8b1"
+"vvangelovski/frontroom" = "79f5c96919e12f7189f72eb876dc6f2853521515"
+"vvangelovski/engineroom" = "c74b9f560cca7bb3f9eb00010fb7b47e8a6a0c23"
+"vvangelovski/fieldroom" = "8e358e7c05579778979865c094da8594f31d2929"
+
+[[rows]]
+id = "RC-15"
+roomkit_commit = "362590f12ba4d615dc18b8573ab280059fdd8abd"
+status = "integration-verified"
+date = 2026-12-30
+summary = "The seven-project tutorial passes with Ledgerroom 0.1.0b4 from PyPI."
+scenarios = ["examples/makerroom-integrated/GETTING_STARTED.md"]
+python = "3.12.16"
+django = "5.2.20"
+database = "PostgreSQL 16.16"
+packages = { django-backroom = "0.1.0b10", frontroom = "0.1.0b3", engineroom = "0.1.0.dev0", ledgerroom = "0.1.0b4", django-fieldroom = "0.0.0", django-mailroom = "0.1.0.dev0", django-storeroom = "0.1.0.dev1", wagtail = "8.1.1" }
+command = "MAKERROOM_DATABASE=postgres PGHOST=localhost PGUSER=postgres bash compatibility/tutorial.sh"
+evidence = "compatibility/evidence/RC-15.txt"
+limitations = "One Django test with synthetic delivery and in-memory files. No device or live provider. Installed with uv."
+[rows.revisions]
+"vvangelovski/django-backroom" = "e949427f2410770aaadf2203f8575b01ddb1a8b1"
+"vvangelovski/frontroom" = "79f5c96919e12f7189f72eb876dc6f2853521515"
+"vvangelovski/engineroom" = "c74b9f560cca7bb3f9eb00010fb7b47e8a6a0c23"
+"vvangelovski/fieldroom" = "8e358e7c05579778979865c094da8594f31d2929"
+"vvangelovski/mailroom" = "b4b429270c344031f5d2890053b2f848e42c35d4"
+"vvangelovski/storeroom" = "a612e0fbbc155ff2ae1092b7f11df8100c375561"

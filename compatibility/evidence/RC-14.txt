@@ -1,0 +1,14 @@
+django-backroom 0.1.0b10 e949427f2410770aaadf2203f8575b01ddb1a8b1
+frontroom 0.1.0b3 79f5c96919e12f7189f72eb876dc6f2853521515
+engineroom 0.1.0.dev0 c74b9f560cca7bb3f9eb00010fb7b47e8a6a0c23
+ledgerroom 0.1.0b4 index
+django-fieldroom 0.0.0 8e358e7c05579778979865c094da8594f31d2929
+Creating test database for alias 'default'...
+...............................................................
+----------------------------------------------------------------------
+Ran 63 tests in 17.745s
+
+OK
+Destroying test database for alias 'default'...
+Found 63 test(s).
+System check identified no issues (0 silenced).

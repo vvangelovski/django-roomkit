@@ -21,6 +21,8 @@ command, the output and what it doesn't show. Nothing follows from two rows abou
 | RC-11 | RC-10 with Ledgerroom `c4e26f4` on PostgreSQL 16.16 | All 63 integrated tests passed. [Output](evidence/RC-11.txt) |
 | RC-12 | RC-11 plus Mailroom and Storeroom on PostgreSQL 16.16 | [Seven-project tutorial passed](evidence/RC-12.txt) |
 | RC-13 | RC-12 with Mailroom M21 and Storeroom M19 | [Seven-project tutorial passed](evidence/RC-13.txt) |
+| RC-14 | Five projects with Ledgerroom 0.1.0b4 from PyPI | [63 PostgreSQL tests passed](evidence/RC-14.txt) |
+| RC-15 | Seven projects with Ledgerroom 0.1.0b4 from PyPI | [Tutorial passed on PostgreSQL](evidence/RC-15.txt) |
 | EN-1 | Engineroom's own discovery example at `f604b74`, without Backroom and Frontroom | Works: [output](evidence/EN-1.txt) |
 
 ## Status of a row
