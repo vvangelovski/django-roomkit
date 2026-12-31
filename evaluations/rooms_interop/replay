@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+dir=$(mktemp -d)
+first=$(./run restart.py begin "$dir/flow.db")
+second=$(./run restart.py resume "$dir/flow.db")
+test "$first" = "$second"
+printf 'Matching vote snapshots %s\n' "$first"

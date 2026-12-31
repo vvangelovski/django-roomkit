@@ -1,0 +1,9 @@
+[
+  {"revision":1,"kind":"receive","state":"received","tenant":"north","code":"PIN-7","supplier":"new","spec":1,"limits":[995,1005],"count":2,"roles":[1,2,3]},
+  {"revision":2,"kind":"sample","state":"quarantine","actor":1,"values":[995,1006],"ncr":"NCR-1"},
+  {"revision":3,"kind":"correct","state":"corrected","actor":2,"action":"Regrind pins"},
+  {"revision":4,"kind":"prevent","state":"retest","actor":2,"action":"Add tool-wear check"},
+  {"revision":5,"kind":"sample","state":"eligible","actor":1,"values":[995,1005],"ncr":null},
+  {"revision":6,"kind":"vote","state":"review","actor":2},
+  {"revision":7,"kind":"vote","state":"released","actor":3}
+]
