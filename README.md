@@ -73,6 +73,7 @@ show that the packages work together or that a skill helps. The report says apar
 | Makerroom | Plain Django. Its rules are tested, with races on PostgreSQL |
 | [Makerroom with Backroom and Frontroom](examples/makerroom-integrated/README.md) | Two interfaces for one reservation service, with a race between them on PostgreSQL |
 | [Makerroom through Engineroom](examples/makerroom-integrated/COMPARISON.md) | An optional way to the same service, compared with the direct one. The advice for Makerroom is to do without |
+| [Rooms interoperability](evaluations/rooms_interop/README.md) | Rehearse offline inspections, approvals and document recovery across nine Rooms with pinned public sources. |
 | [Evaluation of skills](evaluations/README.md) | Scripts and checks for two tasks: one that compares work with and without a skill, and one with two requests in a row that shows what a later change breaks. Tried with submissions made by hand. No agent has done either yet, and [the plan for the first five pairs](evaluations/pilot/RK-01.md) is fixed |
 | Fieldroom | Read-only booking history in Makerroom. [A small probe](compatibility/probes/fieldroom_snapshot/run.py) reads through its Django package |
 | Ledgerroom | [Test all five pinned commits](compatibility/README.md#five-projects) with booking and cancellation events |
